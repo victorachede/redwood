@@ -263,6 +263,18 @@ export type Database = {
     }
     Views: Record<never, never>
     Functions: {
+      board_week: {
+        Args: { subject?: string | null; limit_n?: number }
+        Returns: { rank: number; user_id: string; display_name: string; avatar_color: string | null; correct: number; total: number; streak: number; is_me: boolean }[]
+      }
+      board_flames: {
+        Args: { limit_n?: number }
+        Returns: { rank: number; user_id: string; display_name: string; avatar_color: string | null; streak: number; is_me: boolean }[]
+      }
+      student_profile: {
+        Args: { uid: string }
+        Returns: { display_name: string; avatar_color: string | null; streak: number; week_correct: number; all_correct: number; all_total: number; joined: string; on_board: boolean; is_me: boolean }[]
+      }
       leaderboard_week: {
         Args: { limit_n?: number }
         Returns: {

@@ -15,6 +15,8 @@ const OPT_IN = 'ewin-leaderboard-optin-v1'
 
 export type LeaderboardRow = {
   rank: number
+  userId: string
+  avatarColor: string | null
   name: string
   correct: number
   total: number
@@ -52,28 +54,80 @@ export function cachedBoard(): LeaderboardRow[] {
  * and "you are offline" — telling a student the first when the truth is the
  * second is a small lie the UI has no business telling.
  */
-export async function fetchBoard(limit = 50): Promise<LeaderboardRow[] | null> {
+export async function fetchBoard(subject: string | null = null, limit = 50): Promise<LeaderboardRow[] | null> {
   if (!isCloudConfigured) return null
   const sb = createBrowserClient()
   if (!sb) return null
 
-  const { data, error } = await sb.rpc('leaderboard_week', { limit_n: limit })
+  const { data, error } = await sb.rpc('board_week', { subject, limit_n: limit })
   if (error || !data) return null
 
-  const rows: LeaderboardRow[] = (
-    data as { rank: number; display_name: string; correct: number; total: number; accuracy: number; streak: number; is_me: boolean }[]
-  ).map((r) => ({
+  const rows: LeaderboardRow[] = data.map((r) => ({
     rank: Number(r.rank),
+    userId: r.user_id,
+    avatarColor: r.avatar_color,
     name: r.display_name,
     correct: Number(r.correct),
     total: Number(r.total),
-    accuracy: Number(r.accuracy),
+    accuracy: r.total ? Math.round((100 * Number(r.correct)) / Number(r.total)) : 0,
     streak: Number(r.streak ?? 0),
     isMe: Boolean(r.is_me),
   }))
 
-  writeLocal(CACHE, rows)
+  // Today reads the cached rank, which is always the all-subjects one.
+  if (!subject) writeLocal(CACHE, rows)
   return rows
+}
+
+export type FlameRow = { rank: number; userId: string; name: string; avatarColor: string | null; streak: number; isMe: boolean }
+
+export async function fetchFlames(limit = 50): Promise<FlameRow[] | null> {
+  const sb = isCloudConfigured ? createBrowserClient() : null
+  if (!sb) return null
+  const { data, error } = await sb.rpc('board_flames', { limit_n: limit })
+  if (error || !data) return null
+  return data.map((r) => ({
+    rank: Number(r.rank),
+    userId: r.user_id,
+    name: r.display_name,
+    avatarColor: r.avatar_color,
+    streak: Number(r.streak),
+    isMe: Boolean(r.is_me),
+  }))
+}
+
+export type StudentProfile = {
+  name: string
+  avatarColor: string | null
+  streak: number
+  weekCorrect: number
+  allCorrect: number
+  allTotal: number
+  joined: string
+  onBoard: boolean
+  isMe: boolean
+}
+
+/** 'private' covers both "does not exist" and "has not joined the board". */
+export async function fetchProfile(id: string): Promise<StudentProfile | 'private' | null> {
+  const sb = isCloudConfigured ? createBrowserClient() : null
+  if (!sb) return null
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return 'private'
+  const { data, error } = await sb.rpc('student_profile', { uid: id })
+  if (error || !data) return null
+  const r = data[0]
+  if (!r) return 'private'
+  return {
+    name: r.display_name,
+    avatarColor: r.avatar_color,
+    streak: Number(r.streak),
+    weekCorrect: Number(r.week_correct),
+    allCorrect: Number(r.all_correct),
+    allTotal: Number(r.all_total),
+    joined: r.joined,
+    onBoard: Boolean(r.on_board),
+    isMe: Boolean(r.is_me),
+  }
 }
 
 /* ── Opt-in ───────────────────────────────────────────────────────────── */

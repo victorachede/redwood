@@ -202,3 +202,59 @@ AS $$
 $$;
 REVOKE ALL ON FUNCTION public.leaderboard_week(INT) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.leaderboard_week(INT) TO authenticated;
+
+-- ── Competitive boards and public profiles ──────────────────────────────
+-- All three run as the owner and hand back a first name and totals, never an
+-- email or school, and only for students who joined the board.
+CREATE OR REPLACE FUNCTION public.board_week(subject TEXT DEFAULT NULL, limit_n INT DEFAULT 50)
+RETURNS TABLE (rank BIGINT, user_id UUID, display_name TEXT, avatar_color TEXT, correct BIGINT, total BIGINT, streak INT, is_me BOOLEAN)
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public, pg_temp
+AS $$
+  SELECT rank() OVER (ORDER BY sum(a.correct) DESC, sum(a.total) ASC),
+         p.id, split_part(coalesce(p.display_name, 'Student'), ' ', 1), p.avatar_color,
+         sum(a.correct), sum(a.total),
+         CASE WHEN p.streak_last >= (now() AT TIME ZONE 'utc')::date - 1 THEN p.streak_count ELSE 0 END,
+         p.id = auth.user_id()::uuid
+  FROM practice_attempts a
+  JOIN profiles p ON p.id = a.user_id
+  WHERE p.leaderboard_opt_in
+    AND (board_week.subject IS NULL OR a.subject_id = board_week.subject)
+    AND a.at >= (date_trunc('week', now() AT TIME ZONE 'Africa/Lagos') AT TIME ZONE 'Africa/Lagos')
+  GROUP BY p.id
+  ORDER BY 1
+  LIMIT least(greatest(limit_n, 1), 100)
+$$;
+
+CREATE OR REPLACE FUNCTION public.board_flames(limit_n INT DEFAULT 50)
+RETURNS TABLE (rank BIGINT, user_id UUID, display_name TEXT, avatar_color TEXT, streak INT, is_me BOOLEAN)
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public, pg_temp
+AS $$
+  SELECT rank() OVER (ORDER BY p.streak_count DESC),
+         p.id, split_part(coalesce(p.display_name, 'Student'), ' ', 1), p.avatar_color,
+         p.streak_count, p.id = auth.user_id()::uuid
+  FROM profiles p
+  WHERE p.leaderboard_opt_in AND p.streak_count > 0
+    AND p.streak_last >= (now() AT TIME ZONE 'utc')::date - 1
+  ORDER BY 1
+  LIMIT least(greatest(limit_n, 1), 100)
+$$;
+
+CREATE OR REPLACE FUNCTION public.student_profile(uid UUID)
+RETURNS TABLE (display_name TEXT, avatar_color TEXT, streak INT, week_correct BIGINT, all_correct BIGINT, all_total BIGINT, joined TIMESTAMPTZ, on_board BOOLEAN, is_me BOOLEAN)
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public, pg_temp
+AS $$
+  SELECT split_part(coalesce(p.display_name, 'Student'), ' ', 1), p.avatar_color,
+         CASE WHEN p.streak_last >= (now() AT TIME ZONE 'utc')::date - 1 THEN p.streak_count ELSE 0 END,
+         coalesce(sum(a.correct) FILTER (WHERE a.at >= (date_trunc('week', now() AT TIME ZONE 'Africa/Lagos') AT TIME ZONE 'Africa/Lagos')), 0),
+         coalesce(sum(a.correct), 0), coalesce(sum(a.total), 0),
+         p.created_at, p.leaderboard_opt_in, p.id = auth.user_id()::uuid
+  FROM profiles p
+  LEFT JOIN practice_attempts a ON a.user_id = p.id
+  WHERE p.id = uid AND (p.leaderboard_opt_in OR p.id = auth.user_id()::uuid)
+  GROUP BY p.id
+$$;
+
+REVOKE ALL ON FUNCTION public.board_week(TEXT, INT) FROM PUBLIC;
+REVOKE ALL ON FUNCTION public.board_flames(INT) FROM PUBLIC;
+REVOKE ALL ON FUNCTION public.student_profile(UUID) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.board_week(TEXT, INT), public.board_flames(INT), public.student_profile(UUID) TO authenticated;

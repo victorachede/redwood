@@ -189,8 +189,8 @@ export default function RoomPage({ params }: { params: Promise<{ subjectId: stri
       <div className="mx-auto max-w-2xl px-4 pb-8 pt-6">
         {/* ── The table: who is sitting at it right now ─────────────────── */}
         <section
-          className="rounded-2xl p-4"
-          style={{ background: `color-mix(in srgb, ${subject.accent} 9%, var(--paper))` }}
+          className="sticker p-4"
+          style={{ background: `color-mix(in srgb, ${subject.accent} 18%, var(--paper))`, '--sticker': subject.accent } as React.CSSProperties}
         >
           <div className="flex items-baseline justify-between gap-3">
             <p className="margin-label">
@@ -210,8 +210,10 @@ export default function RoomPage({ params }: { params: Promise<{ subjectId: stri
           <ul className="room-seats">
             {visiblePeople.map((p) => (
               <li key={p.userId} className="room-seat">
-                <Avatar name={p.name} size={56} color={p.userId === meId ? undefined : p.color} />
-                <span>{p.userId === meId ? 'You' : p.name.split(' ')[0]}</span>
+                <Link href={`/u/${p.userId}`} className="room-person press">
+                  <Avatar name={p.name} size={56} color={p.userId === meId ? undefined : p.color} />
+                  <span>{p.userId === meId ? 'You' : p.name.split(' ')[0]}</span>
+                </Link>
               </li>
             ))}
             {alone && mate && (

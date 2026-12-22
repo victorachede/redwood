@@ -1,15 +1,14 @@
-/** An open seat at the study table, drawn by hand. */
+/** An open seat at the study table: white shapes, an ink line, colour set off-register. */
 export function EmptyChair() {
   return (
-    <svg viewBox="0 0 56 56" width="56" height="56" fill="none" aria-hidden>
-      <path d="M10 34c6-3 30-3 37 1-2 5-35 6-37-1Z" fill="#ecd9a8" />
-      <path
-        d="M16 31c-1-7-2-15 0-21 6-3 17-3 23 0 2 6 1 14 0 21M11 32c8-2 26-2 34 0 1 2 0 4-2 4-9 2-21 2-30 0-2 0-3-2-2-4ZM16 37l-3 13M40 37l3 13M22 16c4-1 8-1 12 0M22 23c4-1 8-1 12 0"
-        stroke="#8b8577"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
+    <svg viewBox="0 0 56 56" width="56" height="56" aria-hidden>
+      <path d="M19 8c7-2 17-2 22 1l-2 23c10 0 14 2 12 6-8 4-28 5-36 1 1-5 3-5 7-6Z" fill="#a9d5b5" />
+      <g stroke="#1a1714" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M14 36l-3 15M40 36l3 15" fill="none" />
+        <path d="M16 6c7-2 16-2 22 0 2 8 2 17 0 25-7 1-15 1-22 0-2-8-2-17 0-25Z" fill="#fff" />
+        <path d="M9 31c9-2 27-2 36 0 2 2 1 5-1 6-10 2-24 2-34 0-2-1-3-4-1-6Z" fill="#fff" />
+        <path d="M21 14c4-1 8-1 12 0M21 21c4-1 8-1 12 0" fill="none" />
+      </g>
     </svg>
   )
 }
