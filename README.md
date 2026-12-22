@@ -1,6 +1,6 @@
 # Ewin (redwood)
 
-AI tutor for Nigerian secondary students preparing for **WAEC** and **JAMB**.
+AI tutor for Nigerian secondary students preparing for **JAMB**.
 
 Ewin teaches one concept at a time, then asks a question to check understanding — Mathematics, Physics, Chemistry, Biology, English, Economics.
 

@@ -4,7 +4,7 @@
  * Run: npm test
  *
  * Every case here is a way a generated question can be quietly broken while
- * still rendering perfectly in the UI. A student revising for WAEC cannot
+ * still rendering perfectly in the UI. A student revising for JAMB cannot
  * tell any of them from a good question, so these are the only thing that
  * can.
  */

@@ -54,7 +54,7 @@ function art(id: SubjectId, accent: string): string {
   const S = `fill='none' stroke='${line}' stroke-linecap='round' stroke-linejoin='round'`
 
   switch (id) {
-    // Graph paper, and the parabola every WAEC candidate has drawn on it.
+    // Graph paper, and the parabola every JAMB candidate has drawn on it.
     case 'mathematics':
       return `
         <defs><pattern id='g' width='20' height='20' patternUnits='userSpaceOnUse'>

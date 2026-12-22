@@ -174,7 +174,6 @@ export default function SettingsPage() {
 
   const [displayName, setDisplayName] = useState('')
   const [school, setSchool] = useState('')
-  const [examFocus, setExamFocus] = useState('WAEC & JAMB')
   const [profileErr, setProfileErr] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
 
@@ -196,7 +195,6 @@ export default function SettingsPage() {
     if (u) {
       setDisplayName(u.displayName)
       setSchool(u.school || '')
-      setExamFocus(u.examFocus || 'WAEC & JAMB')
     }
     setStats(getUsageStats())
     setDue(dueCards().length)
@@ -220,7 +218,7 @@ export default function SettingsPage() {
     e.preventDefault()
     setSaving(true)
     setProfileErr(null)
-    const res = updateProfile({ displayName, school, examFocus })
+    const res = updateProfile({ displayName, school })
     setSaving(false)
     if (!res.ok) {
       setProfileErr(res.error)
@@ -346,11 +344,7 @@ export default function SettingsPage() {
               <p className="truncate text-[13px] text-ink-muted">
                 {user?.email || 'Learning on this device only'}
               </p>
-              {user && examFocus && (
-                <span className="mt-2 inline-flex rounded-full bg-primary-soft px-2.5 py-0.5 text-[11px] font-medium text-primary">
-                  {examFocus}
-                </span>
-              )}
+              
             </div>
           </div>
           {!user && (
@@ -435,23 +429,6 @@ export default function SettingsPage() {
                       onChange={(e) => setSchool(e.target.value)}
                       placeholder="Optional"
                     />
-                  </Field>
-                </Row>
-                <Row>
-                  <Field label="Exams">
-                    <div className="relative">
-                      <select
-                        className={`${inputClass} appearance-none pr-8`}
-                        value={examFocus}
-                        onChange={(e) => setExamFocus(e.target.value)}
-                      >
-                        <option>WAEC & JAMB</option>
-                        <option>WAEC only</option>
-                        <option>JAMB only</option>
-                        <option>NECO</option>
-                      </select>
-                      <ChevronRight className="pointer-events-none absolute right-2.5 top-1/2 h-4 w-4 -translate-y-1/2 rotate-90 text-ink-muted" />
-                    </div>
                   </Field>
                 </Row>
                 <Row last>

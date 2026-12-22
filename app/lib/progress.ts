@@ -128,7 +128,7 @@ export function savePractice(rec: PracticeRecord) {
       void sb.from('practice_attempts').insert({
         user_id: uid,
         subject_id: rec.subjectId,
-        exam: rec.exam || 'ALL',
+        exam: rec.exam || 'JAMB',
         correct: rec.correct,
         total: rec.total,
         timed: rec.timed ?? false,

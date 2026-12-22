@@ -29,7 +29,7 @@ export const PLANS: Record<PlanId, Plan> = {
       'Tutor sessions (fair use)',
       'Practice questions',
       'Study cards, synced across your devices',
-      'JAMB · WAEC · NECO style drills',
+      'JAMB style drills',
     ],
     cta: 'Stay on Free',
   },
@@ -41,7 +41,7 @@ export const PLANS: Record<PlanId, Plan> = {
     blurb: 'Timed mocks, deeper practice, and priority tutor.',
     features: [
       'Everything in Free',
-      'Timed full mocks (JAMB / WAEC / NECO)',
+      'Timed JAMB mocks',
       'Unlimited practice & weak-spot drills',
       'Exam-mode filters + score history',
       'Priority tutor responses',

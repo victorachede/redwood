@@ -104,7 +104,7 @@ async function profileFromAuthUser(
     (typeof meta?.display_name === 'string' && meta.display_name) ||
     (email ? email.split('@')[0] : 'Student')
   let plan: 'free' | 'pro' | 'voice' = 'free'
-  let examFocus = 'WAEC & JAMB'
+  let examFocus = 'JAMB'
   let school: string | undefined
   let focusSubjects: string[] | undefined
   let createdAt = Date.now()
@@ -179,7 +179,7 @@ export async function signUp(input: {
     displayName,
     password,
     createdAt: Date.now(),
-    examFocus: 'WAEC & JAMB',
+    examFocus: 'JAMB',
     plan: 'free',
   }
   s.users.push(user)

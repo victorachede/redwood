@@ -481,7 +481,7 @@ export default function LearnPage({ params }: { params: Promise<{ subject: strin
             <div className="min-w-0 flex-1 pt-0.5">
               <h1 className="font-display text-[26px] leading-tight text-ink">{subjectLabel}</h1>
               <p className="text-[12.5px] uppercase tracking-wide text-ink-muted">
-                {meta?.exam ?? 'WAEC · JAMB'}
+                {meta?.exam ?? 'JAMB'}
               </p>
             </div>
           </div>

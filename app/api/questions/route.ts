@@ -23,7 +23,7 @@ export const maxDuration = 120
    Three decisions shape the whole route:
 
    1. The bank is SHARED, not per-student. A good question about Trigonometry
-      in WAEC style is equally good for everyone, so one generation serves the
+      in JAMB style is equally good for everyone, so one generation serves the
       whole user base. Per-student generation would multiply cost by user
       count and buy nothing.
 
@@ -32,7 +32,7 @@ export const maxDuration = 120
       which is exactly the situation where a plausible wrong key survives. The
       verifier sees only the stem and the options — never the proposed answer
       — and anything it disagrees with, or flags as ambiguous, is thrown away.
-      A wrong answer taught confidently to someone revising for WAEC is worse
+      A wrong answer taught confidently to someone revising for JAMB is worse
       than having no question at all, and this is the cheapest possible
       insurance against it.
 
@@ -75,7 +75,7 @@ export async function POST(req: NextRequest) {
   const subject = getSubject(body.subjectId)
   if (!subject) return NextResponse.json({ error: 'Unknown subject' }, { status: 400 })
 
-  const exam: ExamBoard = body.exam && body.exam !== 'ALL' ? body.exam : 'WAEC'
+  const exam: ExamBoard = 'JAMB'
   const topic =
     body.topic && subject.topics.includes(body.topic)
       ? body.topic

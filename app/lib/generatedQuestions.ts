@@ -49,11 +49,10 @@ export function cachedQuestions(
 
 /** Everything cached for a subject, whatever the topic. */
 export function allCachedForSubject(subjectId: string, exam: ExamBoard): PastQuestion[] {
-  const want = exam === 'ALL' ? null : exam
   return readCache()
     .filter((c) => c.k.startsWith(`${subjectId}|`))
     .flatMap((c) => c.questions)
-    .filter((q) => (want ? q.exam === want : true))
+    .filter((q) => q.exam === exam)
 }
 
 function cache(subjectId: string, topic: string, exam: ExamBoard, questions: PastQuestion[]) {
@@ -83,7 +82,7 @@ function toPastQuestion(r: Row, subjectId: string): PastQuestion {
     // real paper, so they carry the current year rather than claiming to be
     // a past question from one.
     year: new Date().getFullYear(),
-    exam: r.exam as 'JAMB' | 'WAEC' | 'NECO',
+    exam: 'JAMB',
     question: r.question,
     options: r.options,
     answer: r.answer as 'A' | 'B' | 'C' | 'D',
@@ -110,7 +109,7 @@ export async function fetchBank(
     .eq('verified', true)
     .limit(40)
   if (topic) q = q.eq('topic', topic)
-  if (exam !== 'ALL') q = q.eq('exam', exam)
+  q = q.eq('exam', exam)
 
   const { data, error } = await q
   if (error || !data) return []
@@ -138,7 +137,7 @@ export async function topUpBank(input: {
       body: JSON.stringify({
         subjectId: input.subjectId,
         topic: input.topic,
-        exam: input.exam === 'ALL' ? undefined : input.exam,
+        exam: input.exam,
         weakTopics: input.weakTopics,
       }),
     })
@@ -157,7 +156,7 @@ export async function topUpBank(input: {
 /** Pulls the whole subject's bank down once, so later drills work offline. */
 export async function warmSubject(subjectId: string): Promise<void> {
   if (!isSupabaseConfigured) return
-  await fetchBank(subjectId, '', 'ALL').then((qs) => {
+  await fetchBank(subjectId, '', 'JAMB').then((qs) => {
     if (!qs.length) return
     const byTopic = new Map<string, PastQuestion[]>()
     for (const q of qs) {
@@ -165,7 +164,7 @@ export async function warmSubject(subjectId: string): Promise<void> {
       byTopic.set(t, [...(byTopic.get(t) ?? []), q])
     }
     for (const [t, list] of byTopic) {
-      if (t) cache(subjectId, t, 'ALL', list)
+      if (t) cache(subjectId, t, 'JAMB', list)
     }
   })
 }

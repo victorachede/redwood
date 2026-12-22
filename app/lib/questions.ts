@@ -7,11 +7,11 @@ export type PastQuestion = {
   subjectId: string
   /** Syllabus topic from subjects.ts, so a miss can be retaught in context. */
   topic?: string
-  /** Optional figure, rendered by components/Diagram — many real WAEC and
-   *  JAMB questions carry one. */
+  /** Optional figure, rendered by components/Diagram — many JAMB
+   *  questions carry one. */
   figure?: DiagramSpec
   year: number
-  exam: 'JAMB' | 'WAEC' | 'NECO'
+  exam: 'JAMB'
   question: string
   options: Record<'A' | 'B' | 'C' | 'D', string>
   answer: 'A' | 'B' | 'C' | 'D'
@@ -35,7 +35,7 @@ export const PAST_QUESTIONS: PastQuestion[] = [
     subjectId: 'mathematics',
     topic: 'Statistics & probability',
     year: 2022,
-    exam: 'WAEC',
+    exam: 'JAMB',
     question: 'The mean of 3, 5, 7, 9 is:',
     options: { A: '5', B: '6', C: '7', D: '8' },
     answer: 'B',
@@ -68,7 +68,7 @@ export const PAST_QUESTIONS: PastQuestion[] = [
     subjectId: 'physics',
     topic: 'Mechanics',
     year: 2022,
-    exam: 'WAEC',
+    exam: 'JAMB',
     question: 'Which of the following is a vector quantity?',
     options: { A: 'Mass', B: 'Temperature', C: 'Velocity', D: 'Time' },
     answer: 'C',
@@ -101,7 +101,7 @@ export const PAST_QUESTIONS: PastQuestion[] = [
     subjectId: 'chemistry',
     topic: 'Acids, bases & salts',
     year: 2022,
-    exam: 'WAEC',
+    exam: 'JAMB',
     question: 'A Brønsted-Lowry acid is a substance that:',
     options: {
       A: 'Accepts protons',
@@ -139,7 +139,7 @@ export const PAST_QUESTIONS: PastQuestion[] = [
     subjectId: 'biology',
     topic: 'Cell biology',
     year: 2022,
-    exam: 'WAEC',
+    exam: 'JAMB',
     question: 'Photosynthesis takes place in the:',
     options: { A: 'Mitochondria', B: 'Chloroplast', C: 'Nucleus', D: 'Ribosome' },
     answer: 'B',
@@ -172,7 +172,7 @@ export const PAST_QUESTIONS: PastQuestion[] = [
     subjectId: 'english',
     topic: 'Lexis & structure',
     year: 2022,
-    exam: 'WAEC',
+    exam: 'JAMB',
     question: 'The opposite of “generous” is:',
     options: { A: 'Kind', B: 'Stingy', C: 'Wealthy', D: 'Friendly' },
     answer: 'B',
@@ -200,7 +200,7 @@ export const PAST_QUESTIONS: PastQuestion[] = [
     subjectId: 'mathematics',
     topic: 'Number & numeration',
     year: 2020,
-    exam: 'WAEC',
+    exam: 'JAMB',
     question: 'Factorize: x² − 5x + 6',
     options: { A: '(x−2)(x−3)', B: '(x+2)(x+3)', C: '(x−1)(x−6)', D: '(x+1)(x−6)' },
     answer: 'A',
@@ -222,7 +222,7 @@ export const PAST_QUESTIONS: PastQuestion[] = [
     subjectId: 'physics',
     topic: 'Electricity',
     year: 2020,
-    exam: 'WAEC',
+    exam: 'JAMB',
     question: 'Ohm’s law states that V is proportional to I when:',
     options: { A: 'Temperature is constant', B: 'Pressure is high', C: 'Mass is zero', D: 'Time is short' },
     answer: 'A',
@@ -244,7 +244,7 @@ export const PAST_QUESTIONS: PastQuestion[] = [
     subjectId: 'chemistry',
     topic: 'Particulate nature of matter',
     year: 2020,
-    exam: 'WAEC',
+    exam: 'JAMB',
     question: 'Which gas is produced when dilute HCl reacts with zinc?',
     options: { A: 'Oxygen', B: 'Hydrogen', C: 'Chlorine', D: 'Nitrogen' },
     answer: 'B',
@@ -266,7 +266,7 @@ export const PAST_QUESTIONS: PastQuestion[] = [
     subjectId: 'biology',
     topic: 'Transport systems',
     year: 2020,
-    exam: 'WAEC',
+    exam: 'JAMB',
     question: 'How many chambers does the human heart have?',
     options: { A: '2', B: '3', C: '4', D: '5' },
     answer: 'C',
@@ -299,7 +299,7 @@ export const PAST_QUESTIONS: PastQuestion[] = [
     subjectId: 'english',
     topic: 'Lexis & structure',
     year: 2020,
-    exam: 'WAEC',
+    exam: 'JAMB',
     question: '“She has sung the song” is in the:',
     options: { A: 'Simple past', B: 'Present perfect', C: 'Past perfect', D: 'Future perfect' },
     answer: 'B',
@@ -321,7 +321,7 @@ export const PAST_QUESTIONS: PastQuestion[] = [
     subjectId: 'economics',
     topic: 'Money & banking',
     year: 2020,
-    exam: 'WAEC',
+    exam: 'JAMB',
     question: 'Inflation is a sustained increase in:',
     options: { A: 'Unemployment', B: 'General price level', C: 'Exports only', D: 'Population' },
     answer: 'B',
@@ -332,7 +332,7 @@ export const PAST_QUESTIONS: PastQuestion[] = [
     subjectId: 'economics',
     topic: 'Basic economic problems',
     year: 2022,
-    exam: 'WAEC',
+    exam: 'JAMB',
     question: 'The basic economic problem is:',
     options: {
       A: 'Inflation',
@@ -348,7 +348,7 @@ export const PAST_QUESTIONS: PastQuestion[] = [
     subjectId: 'mathematics',
     topic: 'Number & numeration',
     year: 2023,
-    exam: 'NECO',
+    exam: 'JAMB',
     question: 'Evaluate 3/4 + 1/6',
     options: { A: '5/12', B: '11/12', C: '1/2', D: '2/3' },
     answer: 'B',
@@ -359,7 +359,7 @@ export const PAST_QUESTIONS: PastQuestion[] = [
     subjectId: 'mathematics',
     topic: 'Number & numeration',
     year: 2022,
-    exam: 'NECO',
+    exam: 'JAMB',
     question: 'If the probability of an event is 0.35, the probability it does not occur is:',
     options: { A: '0.35', B: '0.65', C: '1.35', D: '0' },
     answer: 'B',
@@ -370,7 +370,7 @@ export const PAST_QUESTIONS: PastQuestion[] = [
     subjectId: 'physics',
     topic: 'Mechanics',
     year: 2023,
-    exam: 'NECO',
+    exam: 'JAMB',
     question: 'Which of the following is a renewable energy source?',
     options: { A: 'Coal', B: 'Crude oil', C: 'Solar', D: 'Natural gas' },
     answer: 'C',
@@ -381,7 +381,7 @@ export const PAST_QUESTIONS: PastQuestion[] = [
     subjectId: 'physics',
     topic: 'Electricity',
     year: 2021,
-    exam: 'NECO',
+    exam: 'JAMB',
     question: 'The unit of electric current is the:',
     options: { A: 'Volt', B: 'Ohm', C: 'Ampere', D: 'Watt' },
     answer: 'C',
@@ -392,7 +392,7 @@ export const PAST_QUESTIONS: PastQuestion[] = [
     subjectId: 'chemistry',
     topic: 'Particulate nature of matter',
     year: 2022,
-    exam: 'NECO',
+    exam: 'JAMB',
     question: 'The most abundant gas in the atmosphere is:',
     options: { A: 'Oxygen', B: 'Carbon dioxide', C: 'Nitrogen', D: 'Hydrogen' },
     answer: 'C',
@@ -403,7 +403,7 @@ export const PAST_QUESTIONS: PastQuestion[] = [
     subjectId: 'biology',
     topic: 'Cell biology',
     year: 2023,
-    exam: 'NECO',
+    exam: 'JAMB',
     question: 'Photosynthesis takes place mainly in the:',
     options: { A: 'Roots', B: 'Leaves', C: 'Flowers', D: 'Stem bark' },
     answer: 'B',
@@ -414,7 +414,7 @@ export const PAST_QUESTIONS: PastQuestion[] = [
     subjectId: 'english',
     topic: 'Lexis & structure',
     year: 2022,
-    exam: 'NECO',
+    exam: 'JAMB',
     question: 'Choose the word nearest in meaning to "benevolent":',
     options: { A: 'Cruel', B: 'Kind', C: 'Lazy', D: 'Angry' },
     answer: 'B',
@@ -425,7 +425,7 @@ export const PAST_QUESTIONS: PastQuestion[] = [
     subjectId: 'economics',
     topic: 'Demand & supply',
     year: 2021,
-    exam: 'NECO',
+    exam: 'JAMB',
     question: 'A market with only one seller is called a:',
     options: { A: 'Oligopoly', B: 'Monopoly', C: 'Perfect competition', D: 'Duopoly' },
     answer: 'B',
@@ -438,31 +438,7 @@ export function questionsForSubject(subjectId: string): PastQuestion[] {
   return PAST_QUESTIONS.filter((q) => q.subjectId === subjectId)
 }
 
-export type ExamBoard = 'JAMB' | 'WAEC' | 'NECO' | 'ALL'
+export type ExamBoard = 'JAMB'
 
-export function questionsForExam(
-  subjectId: string,
-  exam: ExamBoard = 'ALL'
-): PastQuestion[] {
-  const all = PAST_QUESTIONS.filter((q) => q.subjectId === subjectId)
-  if (exam === 'ALL') return all
-  return all.filter((q) => q.exam === exam)
-}
-
-export function countByExam(subjectId: string): Record<ExamBoard, number> {
-  const all = PAST_QUESTIONS.filter((q) => q.subjectId === subjectId)
-  return {
-    ALL: all.length,
-    JAMB: all.filter((q) => q.exam === 'JAMB').length,
-    WAEC: all.filter((q) => q.exam === 'WAEC').length,
-    NECO: all.filter((q) => q.exam === 'NECO').length,
-  }
-}
-
-/** Suggested seconds per question by board (for timed practice). */
-export function secondsPerQuestion(exam: ExamBoard): number {
-  if (exam === 'JAMB') return 50
-  if (exam === 'WAEC') return 75
-  if (exam === 'NECO') return 70
-  return 60
-}
+/** Seconds a question gets in timed practice, about the real CBT pace. */
+export const SECONDS_PER_QUESTION = 50

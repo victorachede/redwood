@@ -38,7 +38,7 @@ const SEED_SESSION = () => {
       displayName: 'Gate Runner',
       password: 'gate',
       plan: 'free',
-      examFocus: 'WAEC & JAMB',
+      examFocus: 'JAMB',
       createdAt: Date.now(),
     }
     localStorage.setItem(

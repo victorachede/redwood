@@ -95,7 +95,7 @@ export type Rejection = { question: string; why: string }
  * Every rule here is a way a generated question can be quietly broken while
  * still looking fine in a UI: four options where two are the same word, an
  * answer key pointing at an empty string, an "explanation" that just repeats
- * the letter. A student sitting WAEC cannot tell any of these from a good
+ * the letter. A student sitting JAMB cannot tell any of these from a good
  * question, which is exactly why the code has to.
  */
 export function validateQuestion(q: unknown): { ok: true; value: GeneratedQuestion } | { ok: false; why: string } {
@@ -147,16 +147,7 @@ export function validateQuestion(q: unknown): { ok: true; value: GeneratedQuesti
   }
 }
 
-/** Board-specific voice. A WAEC stem does not read like a JAMB one. */
+/** The house voice for a JAMB stem. */
 export function examStyle(exam: ExamBoard): string {
-  switch (exam) {
-    case 'JAMB':
-      return 'JAMB CBT objectives: short, computational, one clean step or two. Distractors are the answers you get from the common slips — sign errors, using diameter for radius, forgetting to convert units.'
-    case 'WAEC':
-      return 'WAEC objectives: slightly longer stems, more words, often set in a described situation. Distractors reflect real misconceptions, not random numbers.'
-    case 'NECO':
-      return 'NECO objectives: close to WAEC in shape, plain wording, straightforward recall and application.'
-    default:
-      return 'Nigerian senior secondary objective questions.'
-  }
+  return `${exam} CBT objectives: short, computational, one clean step or two. Distractors are the answers you get from the common slips — sign errors, using diameter for radius, forgetting to convert units.`
 }

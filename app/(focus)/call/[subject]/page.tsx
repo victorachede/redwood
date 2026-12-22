@@ -92,7 +92,7 @@ function planFor(subjectId: string, subjectName: string): string {
   if (here?.weak.length) return `Last time ${here.weak[0]} gave you trouble. We'll fix that first, then work an exam-style question together.`
   if (p?.recentMisses[0]?.topic) return `You recently missed a question on ${p.recentMisses[0].topic}. We'll start there, then try one like it.`
   if (p?.lastTopic && p.lastTopic.subject === subjectName) return `We'll pick up from ${p.lastTopic.topic}, check it stuck, then go one step further.`
-  return `Tell EWIN what you're working on, or let it pick a WAEC topic to start with.`
+  return `Tell EWIN what you're working on, or let it pick a JAMB topic to start with.`
 }
 
 export default function CallPage({ params }: { params: Promise<{ subject: string }> }) {

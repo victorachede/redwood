@@ -6,11 +6,9 @@ import { Calculator } from '@/components/Calculator'
 import { ArrowLeft, Check, Clock, Sparkles, X } from '@/components/icons'
 import { getSubject } from '@/app/lib/subjects'
 import {
-  questionsForExam,
-  countByExam,
-  secondsPerQuestion,
+  questionsForSubject,
+  SECONDS_PER_QUESTION,
   type PastQuestion,
-  type ExamBoard,
 } from '@/app/lib/questions'
 import { savePractice, saveMisses, loadMisses, loadMastery } from '@/app/lib/progress'
 import {
@@ -18,7 +16,6 @@ import {
   fetchBank,
   topUpBank,
 } from '@/app/lib/generatedQuestions'
-import { ExamBadge } from '@/components/ExamBadges'
 import { SubjectIcon } from '@/components/SubjectIcon'
 import { AppHeader } from '@/components/ui/AppHeader'
 import { MilestonePopup, useMilestoneCheck } from '@/components/MilestonePopup'
@@ -31,17 +28,6 @@ import { getCharacter } from '@/app/lib/cast'
 const ZAINAB = getCharacter('zainab')
 
 type Phase = 'idle' | 'active' | 'done'
-
-/** A single-board default filter from the onboarding/settings exam-focus
- *  string. "WAEC & JAMB" has no honest single-board answer, so it — and
- *  anything unset or unrecognised — falls back to 'ALL' rather than
- *  guessing one board over the other. */
-function defaultExamFromFocus(focus: string | undefined): ExamBoard {
-  if (focus === 'WAEC only') return 'WAEC'
-  if (focus === 'JAMB only') return 'JAMB'
-  if (focus === 'NECO') return 'NECO'
-  return 'ALL'
-}
 
 /** Fisher-Yates. A fresh order each round so the seed bank never leads. */
 function shuffle<T>(list: T[]): T[] {
@@ -59,7 +45,7 @@ export default function PracticePage({ params }: { params: Promise<{ subject: st
   const subjectLabel = meta?.name ?? subject
   const accent = meta?.accent ?? '#0e1b3a'
 
-  const [exam, setExam] = useState<ExamBoard>(() => defaultExamFromFocus(getSession()?.examFocus))
+  const exam = 'JAMB'
   const [timed, setTimed] = useState(false)
   const [secondsLeft, setSecondsLeft] = useState(0)
 
@@ -67,24 +53,15 @@ export default function PracticePage({ params }: { params: Promise<{ subject: st
   const [generated, setGenerated] = useState<PastQuestion[]>([])
   const [topping, setTopping] = useState(false)
 
-  const seed = useMemo(() => questionsForExam(subject, exam), [subject, exam])
+  const seed = useMemo(() => questionsForSubject(subject), [subject])
 
   const bank = useMemo(() => {
-    const gen = generated.filter((g) => exam === 'ALL' || g.exam === exam)
+    const gen = generated.filter((g) => g.exam === exam)
     // Shuffled together rather than appended, so a student does not do the
     // same six hand-written questions first every single time.
     return shuffle([...seed, ...gen])
   }, [seed, generated, exam])
 
-  const counts = useMemo(() => {
-    const base = countByExam(subject)
-    const out = { ...base }
-    for (const g of generated) {
-      out[g.exam] = (out[g.exam] ?? 0) + 1
-      out.ALL = (out.ALL ?? 0) + 1
-    }
-    return out
-  }, [subject, generated])
 
   /** Topics this student has actually got wrong — what a drill should target. */
   const weakTopics = useMemo(() => {
@@ -107,8 +84,8 @@ export default function PracticePage({ params }: { params: Promise<{ subject: st
     // render time gives the server an empty bank and the client a full one,
     // which is a hydration mismatch. One extra render is the cheaper bug.
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setGenerated(allCachedForSubject(subject, 'ALL'))
-    void fetchBank(subject, '', 'ALL').then((qs) => {
+    setGenerated(allCachedForSubject(subject, exam))
+    void fetchBank(subject, '', exam).then((qs) => {
       if (qs.length) setGenerated(qs)
     })
   }, [subject])
@@ -145,7 +122,7 @@ export default function PracticePage({ params }: { params: Promise<{ subject: st
 
   const q: PastQuestion | undefined = bank[index]
   const total = bank.length
-  const perQ = secondsPerQuestion(exam)
+  const perQ = SECONDS_PER_QUESTION
 
   useEffect(() => {
     if (phase !== 'active' || !timed || revealed) return
@@ -226,7 +203,7 @@ export default function PracticePage({ params }: { params: Promise<{ subject: st
     setPhase('done')
   }
 
-  if (!counts.ALL) {
+  if (!questionsForSubject(subject).length) {
     return (
       <main className="min-h-dvh bg-paper px-4 py-16 text-center text-ink">
         <p className="text-sm text-ink-muted">No practice questions for this subject yet.</p>
@@ -248,35 +225,9 @@ export default function PracticePage({ params }: { params: Promise<{ subject: st
             <div className="min-w-0">
               <p className="font-display text-[22px] leading-tight text-ink">{total} questions</p>
               <p className="text-[13px] text-ink-muted">
-                {exam === 'ALL' ? 'Mixed boards' : `${exam} style`} · feedback after each answer
+                JAMB style · feedback after each answer
               </p>
             </div>
-          </div>
-
-          {/* Board filter */}
-          <p className="mt-7 margin-label">
-            Exam board
-          </p>
-          <div className="mt-2.5 flex gap-1.5 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-            {(['ALL', 'JAMB', 'WAEC', 'NECO'] as ExamBoard[]).map((e) => {
-              const on = exam === e
-              return (
-                <button
-                  key={e}
-                  type="button"
-                  onClick={() => setExam(e)}
-                  className="press shrink-0 rounded-full border px-4 py-2 text-[13.5px] font-medium whitespace-nowrap"
-                  style={{
-                    background: on ? accent : 'var(--surface)',
-                    borderColor: on ? accent : 'var(--line)',
-                    color: on ? '#fff' : 'var(--ink-muted)',
-                  }}
-                >
-                  {e === 'ALL' ? 'All' : e}
-                  <span className="tnum ml-1.5 opacity-65">{counts[e]}</span>
-                </button>
-              )
-            })}
           </div>
 
           {/* Timed */}
@@ -336,7 +287,7 @@ export default function PracticePage({ params }: { params: Promise<{ subject: st
               <div className="min-w-0 flex-1">
                 <p className="text-[14.5px] font-medium text-ink">Run out of questions?</p>
                 <p className="mt-1 text-[13px] leading-relaxed text-ink-muted">
-                  EWIN writes fresh ones in {exam === 'ALL' ? 'exam' : exam} style and checks
+                  EWIN writes fresh ones in JAMB style and checks
                   each answer before you see it.
                 </p>
 
@@ -533,7 +484,7 @@ export default function PracticePage({ params }: { params: Promise<{ subject: st
           {q && (
             <>
               <p className="text-[12px] font-medium uppercase tracking-wide text-ink-faint">
-                {q.exam} · {q.year}
+                JAMB style
                 {q.topic ? ` · ${q.topic}` : ''}
               </p>
               <h2 className="mt-2 font-display text-[20px] leading-snug text-ink">{q.question}</h2>

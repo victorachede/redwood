@@ -18,8 +18,8 @@ export function ShareStreakCard() {
 
   const text =
     streak > 0
-      ? `I'm on a ${streak}-day study streak with EWIN 🔥 WAEC/JAMB prep, one idea at a time.`
-      : `I'm studying with EWIN for WAEC & JAMB — short lessons, real checks.`
+      ? `I'm on a ${streak}-day study streak with EWIN 🔥 JAMB prep, one idea at a time.`
+      : `I'm studying with EWIN for JAMB — short lessons, real checks.`
 
   async function share() {
     if (navigator.share) {

@@ -32,7 +32,7 @@ export const SUBJECTS: Subject[] = [
     accent: '#3b6fd4',
     icon: 'Sigma',
     name: 'Mathematics',
-    exam: 'WAEC · JAMB',
+    exam: 'JAMB',
     blurb: 'From number bases to calculus — one idea at a time.',
     topics: [
       'Number & numeration',
@@ -47,7 +47,7 @@ export const SUBJECTS: Subject[] = [
     accent: '#7c4dd4',
     icon: 'Atom',
     name: 'Physics',
-    exam: 'WAEC · JAMB',
+    exam: 'JAMB',
     blurb: 'Mechanics, waves, electricity — pictured, then tested.',
     topics: ['Mechanics', 'Heat & temperature', 'Waves & sound', 'Electricity', 'Modern physics'],
   },
@@ -56,7 +56,7 @@ export const SUBJECTS: Subject[] = [
     accent: '#16a394',
     icon: 'FlaskConical',
     name: 'Chemistry',
-    exam: 'WAEC · JAMB',
+    exam: 'JAMB',
     blurb: 'Atoms, bonds, equations that finally make sense.',
     topics: [
       'Particulate nature of matter',
@@ -71,7 +71,7 @@ export const SUBJECTS: Subject[] = [
     accent: '#2f9e5f',
     icon: 'Leaf',
     name: 'Biology',
-    exam: 'WAEC · JAMB',
+    exam: 'JAMB',
     blurb: 'Cells to systems — clear language, real examples.',
     topics: [
       'Cell biology',
@@ -86,7 +86,7 @@ export const SUBJECTS: Subject[] = [
     accent: '#d4763b',
     icon: 'PenLine',
     name: 'English',
-    exam: 'WAEC · JAMB',
+    exam: 'JAMB',
     blurb: 'Grammar, comprehension, and writing that scores.',
     topics: [
       'Lexis & structure',
@@ -101,7 +101,7 @@ export const SUBJECTS: Subject[] = [
     accent: '#c4485f',
     icon: 'TrendingUp',
     name: 'Economics',
-    exam: 'WAEC · JAMB',
+    exam: 'JAMB',
     blurb: 'Demand, supply, national income — in plain English.',
     topics: [
       'Basic economic problems',

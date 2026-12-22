@@ -25,7 +25,7 @@ const CONFETTI = [
 const SHARE_URL = 'https://ewin.academy'
 
 function shareText(m: Milestone) {
-  return `${m.emoji} ${m.title} on EWIN — learning one idea at a time for WAEC, NECO and JAMB.`
+  return `${m.emoji} ${m.title} on EWIN — learning one idea at a time for JAMB.`
 }
 
 /**

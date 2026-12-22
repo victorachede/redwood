@@ -4,7 +4,6 @@ import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { Check, Loader2 } from '@/components/icons'
 import { SiteHeader } from '@/components/SiteHeader'
-import { ExamBadgeRow } from '@/components/ExamBadges'
 import { PLANS, formatNgn, setPlan as savePlan, type PlanId } from '@/app/lib/billing'
 import { getSession, refreshSession } from '@/app/lib/auth'
 import { SiteFooter } from '@/components/SiteFooter'
@@ -136,13 +135,12 @@ export default function PricingPage() {
         
         <div className="relative mx-auto max-w-5xl px-5 pb-14 pt-14 text-center sm:px-8">
           
-            <ExamBadgeRow className="justify-center" variant="dark" />
             <h1 className="mt-6 font-display text-[clamp(2rem,4.4vw,3rem)] text-on-hero">
               Simple pricing
             </h1>
             <p className="mx-auto mt-4 max-w-md text-[15px] leading-relaxed text-on-hero opacity-80">
               Free to start. Pro when you want timed mocks and unlimited
-              drills for JAMB, WAEC and NECO.
+              drills for JAMB.
             </p>
 
             {/* Interval toggle */}
@@ -328,7 +326,7 @@ export default function PricingPage() {
 
         
           <p className="mt-12 text-center text-[12px] text-ink-muted">
-            Not affiliated with JAMB, WAEC, or NECO. Practice materials are for learning only.
+            Not affiliated with JAMB. Practice materials are for learning only.
           </p>
           <p className="mt-3 text-center">
             <Link
