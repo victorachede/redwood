@@ -39,7 +39,7 @@ export const metadata: Metadata = {
     locale: 'en_NG',
     siteName: 'EWIN',
     title: 'EWIN — learn one idea, then prove it',
-    description: 'Free AI tutor for JAMB.',
+    description: 'AI tutor for JAMB. Free to start.',
   },
   twitter: { card: 'summary_large_image' },
   icons: {

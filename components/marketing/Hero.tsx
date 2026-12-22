@@ -83,7 +83,7 @@ export function Hero() {
 
         <div className="hx-copy">
           <h1 data-hero-item className="hx-title">
-            The free, fun way to pass JAMB.
+            The fun way to pass JAMB.
           </h1>
           <div data-hero-item className="hx-actions">
             <Link href={cta.href} className="hx-btn hx-btn-primary press no-underline">
@@ -96,7 +96,7 @@ export function Hero() {
             )}
           </div>
           <p data-hero-item className="hx-note">
-            Free forever. No card, ever.
+            Free to start. No card needed.
           </p>
         </div>
       </div>

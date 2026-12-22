@@ -141,7 +141,7 @@ export default function PricingPage() {
               Simple pricing
             </h1>
             <p className="mx-auto mt-4 max-w-md text-[15px] leading-relaxed text-on-hero opacity-80">
-              Free forever for serious daily practice. Pro when you want timed mocks and unlimited
+              Free to start. Pro when you want timed mocks and unlimited
               drills for JAMB, WAEC and NECO.
             </p>
 

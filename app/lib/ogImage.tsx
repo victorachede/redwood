@@ -99,7 +99,7 @@ export async function renderOgImage() {
               color: primary,
             }}
           >
-            Free · JAMB
+            Free to start · JAMB
           </span>
           <span
             style={{
@@ -201,7 +201,7 @@ export async function renderOgImage() {
           }}
         >
           <div style={{ width: 8, height: 8, borderRadius: 999, background: '#2f9e5f', display: 'flex' }} />
-          <span style={{ fontSize: 16, fontWeight: 600, color: inkMuted }}>Free forever — no card, ever.</span>
+          <span style={{ fontSize: 16, fontWeight: 600, color: inkMuted }}>Free to start. No card needed.</span>
         </div>
       </div>
     ),

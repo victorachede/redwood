@@ -53,7 +53,7 @@ export default function SignupPage() {
   return (
     <AuthShell
       title="Start for free."
-      subtitle="Twenty seconds. Six subjects, the tutor and practice, all free."
+      subtitle="Twenty seconds. Six subjects, the tutor and practice, free to start."
       footer={
         <>
           Already have an account?{' '}

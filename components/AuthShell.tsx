@@ -72,7 +72,7 @@ export function AuthShell({
               />
             ))}
             <span className="ml-1 text-[12.5px] font-semibold text-on-hero-dim">
-              All {SUBJECTS.length} subjects, free
+              All {SUBJECTS.length} subjects, free to start
             </span>
           </div>
         </div>
