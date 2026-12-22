@@ -226,6 +226,7 @@ import {
   LoaderCircleIcon, LockPasswordIcon, Logout01Icon, Mic01Icon, MicOff01Icon, SentIcon,
   Share01Icon, Share08Icon, Target01Icon, Task01Icon, Tick02Icon, UserGroupIcon, UserIcon,
   ViewIcon, ViewOffSlashIcon,
+  ArrowUp02Icon,
 } from '@hugeicons/core-free-icons'
 
 type HugeIconData = Parameters<typeof HugeiconsIcon>[0]['icon']
@@ -245,6 +246,7 @@ function make(icon: HugeIconData, name: string) {
 export const AlertTriangle = make(Alert02Icon, 'AlertTriangle')
 export const ArrowLeft = make(ArrowLeft02Icon, 'ArrowLeft')
 export const ArrowRight = make(ArrowRight02Icon, 'ArrowRight')
+export const ArrowUp = make(ArrowUp02Icon, 'ArrowUp')
 export const BookOpen = make(BookOpen01Icon, 'BookOpen')
 export const Calendar = make(Calendar03Icon, 'Calendar')
 export const Camera = make(Camera01Icon, 'Camera')

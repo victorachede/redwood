@@ -6,13 +6,12 @@ import { useRouter } from 'next/navigation'
 import { Caveat, STIX_Two_Text } from 'next/font/google'
 import {
   AlertTriangle,
+  ArrowUp,
   Calendar,
   Check,
   ClipboardList,
   Hand,
   Mic,
-  MicOff,
-  PhoneOff,
   Radio,
   StickyNote,
   X,
@@ -110,7 +109,8 @@ export default function CallPage({ params }: { params: Promise<{ subject: string
   const [mouth, setMouth] = useState(false)
   const [draft, setDraft] = useState('')
   const [hearing, setHearing] = useState(false)
-  const [muted, setMuted] = useState(false)
+  // Read after mount: the server cannot know whether this phone can listen.
+  const [canListen, setCanListen] = useState(false)
   const [handUp, setHandUp] = useState(false)
   const [elapsed, setElapsed] = useState(0)
   const [summary, setSummary] = useState<CallSummary>(EMPTY_SUMMARY)
@@ -129,6 +129,7 @@ export default function CallPage({ params }: { params: Promise<{ subject: string
     // rather than during render.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setDemo(wantsDemo)
+    setCanListen('SpeechRecognition' in window || 'webkitSpeechRecognition' in window)
     setPlan(planFor(subject, subjectLabel))
     setTeacher(teacherFor(subject))
     setScreen(wantsDemo || getSession()?.plan === 'voice' ? 'ready' : 'not-voice-plan')
@@ -235,7 +236,6 @@ export default function CallPage({ params }: { params: Promise<{ subject: string
     setSummary(EMPTY_SUMMARY)
     setCaption(null)
     setElapsed(0)
-    setMuted(false)
     setScreen('connecting')
 
     unlockSpeech()
@@ -256,12 +256,6 @@ export default function CallPage({ params }: { params: Promise<{ subject: string
     if (tick.current) clearInterval(tick.current)
     tick.current = setInterval(() => setElapsed((s) => s + 1), 1000)
     session.current.start()
-  }
-
-  function toggleMute() {
-    const next = !muted
-    setMuted(next)
-    session.current?.setMuted(next)
   }
 
   function raiseHand() {
@@ -339,11 +333,9 @@ export default function CallPage({ params }: { params: Promise<{ subject: string
 
   const phase = phaseIndex(board.phase)
   const live = screen === 'live'
-  const turnLabel =
-    !live ? (screen === 'connecting' ? 'Connecting…' : screen === 'ended' ? 'Call ended' : 'Ready')
-    : turn === 'speaking' ? `${teacher.name} is explaining`
-    : turn === 'listening' ? (asking?.label ? 'EWIN paused for you' : 'Your turn')
-    : 'Thinking…'
+  const placeholder = asking
+    ? hearing ? 'Listening…' : asking.label ? 'Go ahead…' : 'Your answer…'
+    : turn === 'speaking' ? `${teacher.name} is explaining` : 'Thinking…'
 
   return (
     <main className={`vc ${fonts} ${live && turn === 'speaking' ? 'vc-speaking' : ''} ${live && turn === 'listening' ? 'vc-listening' : ''}`}>
@@ -404,48 +396,40 @@ export default function CallPage({ params }: { params: Promise<{ subject: string
         )}
       </div>
 
-      {live && asking && (
+      {/* One bar, ASKTC's way: a pill and a single button that does the next thing. */}
+      {live && (
         <form
-          className="vc-answers vc-reply"
+          className="vc-ask pb-safe"
           onSubmit={(e) => {
             e.preventDefault()
-            send(draft)
+            if (asking) send(draft)
           }}
         >
-          <button type="button" onClick={talk} className="vc-round press" aria-label="Say your answer" aria-pressed={hearing}>
-            <Mic className="h-5 w-5" />
-          </button>
-          <input
-            value={draft}
-            onChange={(e) => setDraft(e.target.value)}
-            placeholder={hearing ? 'Listening…' : 'Say it or type it'}
-            aria-label="Your answer"
-            autoComplete="off"
-          />
-          <button type="submit" className="vc-send press" disabled={!draft.trim()}>Send</button>
+          <div className="vc-pill">
+            <input
+              value={draft}
+              onChange={(e) => setDraft(e.target.value)}
+              placeholder={placeholder}
+              aria-label="Your answer"
+              autoComplete="off"
+              disabled={!asking}
+            />
+            {!asking ? (
+              <button type="button" onClick={raiseHand} disabled={turn !== 'speaking'} className="vc-act vc-act-quiet press" aria-pressed={handUp} aria-label="Raise your hand to interrupt">
+                <Hand className="h-5 w-5" />
+              </button>
+            ) : canListen && !draft.trim() ? (
+              <button type="button" onClick={talk} className="vc-act press" aria-pressed={hearing} aria-label="Say your answer">
+                <Mic className="h-5 w-5" />
+              </button>
+            ) : (
+              <button type="submit" className="vc-act press" disabled={!draft.trim()} aria-label="Send your answer">
+                <ArrowUp className="h-5 w-5" />
+              </button>
+            )}
+          </div>
         </form>
       )}
-
-      <footer className="vc-dock pb-safe">
-        <div className="min-w-0 flex-1">
-          <p className="text-[13.5px] font-semibold text-ink">{turnLabel}</p>
-          {live && turn === 'speaking' && <p className="text-[11.5px] text-ink-faint">Speak or raise your hand to interrupt</p>}
-          {live && turn === 'listening' && (
-            <span className="vc-wave" aria-hidden><i /><i /><i /><i /><i /></span>
-          )}
-        </div>
-        <div className="flex gap-2.5">
-          <button type="button" onClick={toggleMute} disabled={!live} className="vc-round press" aria-pressed={muted} aria-label={muted ? 'Unmute' : 'Mute'}>
-            {muted ? <MicOff className="h-5 w-5" /> : <Mic className="h-5 w-5" />}
-          </button>
-          <button type="button" onClick={raiseHand} disabled={!live || turn !== 'speaking'} className="vc-round vc-hand press" aria-pressed={handUp} aria-label="Raise your hand to interrupt">
-            <Hand className="h-5 w-5" />
-          </button>
-          <button type="button" onClick={finish} disabled={!live} className="vc-round vc-end press" aria-label="End call">
-            <PhoneOff className="h-5 w-5" />
-          </button>
-        </div>
-      </footer>
 
       {(screen === 'ready' || screen === 'connecting') && (
         <div className="vc-sheet">
