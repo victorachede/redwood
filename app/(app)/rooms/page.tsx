@@ -5,6 +5,9 @@ import { useEffect, useState } from 'react'
 import { AppHeader } from '@/components/ui/AppHeader'
 import { SubjectIcon } from '@/components/SubjectIcon'
 import { SUBJECTS } from '@/app/lib/subjects'
+import { Portrait } from '@/components/cast/Portrait'
+import { getCharacter } from '@/app/lib/cast'
+import { ROOM_MATES } from '@/app/lib/roomMates'
 import { canJoinRoom, watchRoomCount } from '@/app/lib/rooms'
 
 /**
@@ -36,8 +39,8 @@ export default function RoomsPage() {
             <span className="text-primary">someone else.</span>
           </h2>
           <p className="mt-4 max-w-md text-[15px] leading-relaxed text-ink-muted">
-            See who else is working on a subject right now and focus next to them. No chat —
-            just presence, a shared timer, and a few quick reactions.
+            See who else is working on a subject right now. Share a timer, say hello, and get
+            your head down together.
           </p>
         </header>
 
@@ -71,9 +74,12 @@ export default function RoomsPage() {
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-[14.5px] font-semibold text-ink">{s.name}</p>
                   <p className="mt-0.5 text-[11.5px] text-ink-muted">
-                    {n === 0 ? 'Nobody here yet' : n === 1 ? '1 person studying' : `${n} people studying`}
+                    {n === 0 ? `${getCharacter(ROOM_MATES[s.id].id)?.name} (AI) is holding a seat` : n === 1 ? '1 person studying' : `${n} people studying`}
                   </p>
                 </div>
+                {n === 0 && getCharacter(ROOM_MATES[s.id].id) && (
+                  <Portrait character={getCharacter(ROOM_MATES[s.id].id)!} className="dash-face" />
+                )}
                 {n > 0 && (
                   <span
                     aria-hidden

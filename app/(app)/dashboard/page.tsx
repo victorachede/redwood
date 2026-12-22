@@ -9,7 +9,10 @@ import { SubjectIcon } from '@/components/SubjectIcon'
 import { StreakFlame } from '@/components/StreakFlame'
 import { Avatar } from '@/components/ui/Avatar'
 import { Portrait } from '@/components/cast/Portrait'
-import { defaultTeacher, teacherFor, type Character } from '@/app/lib/cast'
+import { defaultTeacher, getCharacter, teacherFor, type Character } from '@/app/lib/cast'
+import { StreakPop } from '@/components/StreakPop'
+import { dayKey as studyDay } from '@/app/lib/progress'
+import { kemiLine } from '@/app/lib/kemi'
 import {
   getStreakInfo,
   loadPractice,
@@ -100,6 +103,9 @@ function plural(n: number, one: string, many = `${one}s`) {
 const DEFAULT_TEACHERS: Record<string, Character> = Object.fromEntries(
   SUBJECTS.map((s) => [s.id, defaultTeacher(s.id)]),
 )
+
+const KEMI = getCharacter('kemi')
+const CHIDI = getCharacter('chidi')
 
 export default function TodayPage() {
   const [sessions, setSessions] = useState<SessionRecord[]>([])
@@ -217,6 +223,7 @@ export default function TodayPage() {
 
   return (
     <main className="bg-paper text-ink">
+      <StreakPop />
       {milestone && <MilestonePopup milestone={milestone} onDismiss={dismissMilestone} />}
       <AppHeader
         title="Today"
@@ -259,6 +266,15 @@ export default function TodayPage() {
               ))}
             </ol>
           </div>
+          {ready && KEMI && (
+            <div className="dash-kemi">
+              <Portrait character={KEMI} className="dash-face" />
+              <p>
+                <b>Coach Kemi</b>
+                {kemiLine({ count: streak, last: streakLast, today: studyDay(), hasStudied: sessions.length + practice.length > 0 })}
+              </p>
+            </div>
+          )}
         </section>
 
         <InstallPrompt />
@@ -452,6 +468,16 @@ export default function TodayPage() {
                   </ul>
                 </>
             </section>
+            )}
+
+            {CHIDI && (
+              <Link href="/spot" className="dash-card press order-2 flex items-center gap-3 px-4 py-3.5 no-underline lg:order-none">
+                <Portrait character={CHIDI} className="dash-face dash-face-lg" />
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[14.5px] font-semibold text-ink">Spot Chidi&rsquo;s mistake</span>
+                  <span className="block text-[12.5px] text-ink-muted">He solved it. One line is wrong. Find it.</span>
+                </span>
+              </Link>
             )}
 
             {/* ── Shortcuts ────────────────────────────────────────────── */}

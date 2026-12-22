@@ -6,6 +6,9 @@ import { AppHeader } from '@/components/ui/AppHeader'
 import { Avatar } from '@/components/ui/Avatar'
 import { getSubject } from '@/app/lib/subjects'
 import { getSession } from '@/app/lib/auth'
+import { Portrait } from '@/components/cast/Portrait'
+import { getCharacter } from '@/app/lib/cast'
+import { ROOM_MATES } from '@/app/lib/roomMates'
 import {
   activeTimer,
   blockedIds,
@@ -49,6 +52,7 @@ export default function RoomPage({ params }: { params: Promise<{ subjectId: stri
   const [reported, setReported] = useState(false)
   const [joinable, setJoinable] = useState(true)
   const [ready, setReady] = useState(false)
+  const [copied, setCopied] = useState(false)
   const [now, setNow] = useState(() => Date.now())
   const handleRef = useRef<RoomHandle | null>(null)
   const chatEndRef = useRef<HTMLDivElement>(null)
@@ -104,6 +108,20 @@ export default function RoomPage({ params }: { params: Promise<{ subjectId: stri
     setDraft('')
   }
 
+  async function invite() {
+    const url = window.location.href
+    try {
+      if (navigator.share) await navigator.share({ title: 'Study with me on EWIN', url })
+      else {
+        await navigator.clipboard.writeText(url)
+        setCopied(true)
+        setTimeout(() => setCopied(false), 2000)
+      }
+    } catch {
+      // Closing the share sheet is not an error.
+    }
+  }
+
   function doBlock(userId: string) {
     blockUser(userId)
     setBlocked(blockedIds())
@@ -145,6 +163,9 @@ export default function RoomPage({ params }: { params: Promise<{ subjectId: stri
   }
 
   const timer = activeTimer(people)
+  const mate = getCharacter(ROOM_MATES[subject.id].id)
+  // A session that was running and has now ended.
+  const finished = !timer && people.some((p) => p.timerEndsAt && p.timerEndsAt <= now)
   const remaining = timer ? mmss((timer.timerEndsAt ?? 0) - now) : null
   const visiblePeople = people.filter((p) => !blocked.has(p.userId))
   const visibleMessages = messages.filter((m) => !blocked.has(m.fromId))
@@ -163,34 +184,53 @@ export default function RoomPage({ params }: { params: Promise<{ subjectId: stri
       <AppHeader title={`${subject.name} room`} subtitle={ready ? undefined : 'Connecting…'} back="/rooms" />
 
       <div className="mx-auto max-w-2xl px-4 pb-8 pt-6">
-        {/* ── Presence ─────────────────────────────────────────────────── */}
+        {/* ── The table: who is sitting at it right now ─────────────────── */}
         <section
-          className="rounded-2xl p-5"
-          style={{ background: `color-mix(in srgb, ${subject.accent} 8%, var(--paper))` }}
+          className="rounded-2xl p-4"
+          style={{ background: `color-mix(in srgb, ${subject.accent} 9%, var(--paper))` }}
         >
-          <p className="margin-label">
-            {ready
-              ? visiblePeople.length === 0
-                ? 'Nobody here yet'
-                : visiblePeople.length === 1
-                  ? '1 person here'
-                  : `${visiblePeople.length} people here`
-              : 'Loading'}
-          </p>
-          <div className="mt-3 flex flex-wrap items-center gap-2">
-            {visiblePeople.map((p) => (
-              <div key={p.userId} className="flex items-center gap-2 rounded-full bg-surface py-1 pl-1 pr-3 shadow-[var(--shadow-sm)]">
-                <Avatar name={p.name} size={26} color={p.userId === meId ? undefined : p.color} />
-                <span className="text-[12.5px] font-medium text-ink">
-                  {p.userId === meId ? 'You' : p.name.split(' ')[0]}
-                </span>
-              </div>
-            ))}
+          <div className="flex items-baseline justify-between gap-3">
+            <p className="margin-label">
+              {!ready
+                ? 'Loading'
+                : visiblePeople.length === 0
+                  ? 'Nobody here yet'
+                  : visiblePeople.length === 1
+                    ? '1 student here'
+                    : `${visiblePeople.length} students here`}
+            </p>
+            <button type="button" onClick={invite} className="press text-[12.5px] font-semibold text-primary">
+              {copied ? 'Link copied' : 'Invite a friend'}
+            </button>
           </div>
-          {alone && (
-            <p className="mt-3 text-[13px] leading-relaxed text-ink-muted">
-              Be the first one here — start a session below and anyone who joins will see it
-              running.
+
+          <ul className="room-seats">
+            {visiblePeople.map((p) => (
+              <li key={p.userId} className="room-seat">
+                <Avatar name={p.name} size={56} color={p.userId === meId ? undefined : p.color} />
+                <span>{p.userId === meId ? 'You' : p.name.split(' ')[0]}</span>
+              </li>
+            ))}
+            {alone && mate && (
+              <li className="room-seat">
+                <Portrait character={mate} className="room-mate-face" />
+                <span>
+                  {mate.name} <em>AI</em>
+                </span>
+              </li>
+            )}
+            {Array.from({ length: Math.max(0, 4 - visiblePeople.length - (alone && mate ? 1 : 0)) }, (_, i) => (
+              <li key={`open-${i}`} className="room-seat">
+                <i aria-hidden />
+                <span className="text-ink-faint">Open seat</span>
+              </li>
+            ))}
+          </ul>
+
+          {alone && mate && (
+            <p className="room-say" aria-live="polite">
+              <b>{mate.name}</b>
+              {timer ? ROOM_MATES[subject.id].working : finished ? ROOM_MATES[subject.id].done : ROOM_MATES[subject.id].waiting}
             </p>
           )}
         </section>

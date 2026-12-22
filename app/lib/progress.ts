@@ -53,7 +53,7 @@ const SESSIONS_KEY = 'ewin-sessions'
 const PRACTICE_KEY = 'ewin-practice'
 const STREAK_KEY = 'ewin-streak'
 
-function dayKey(d = new Date()) {
+export function dayKey(d = new Date()) {
   return d.toISOString().slice(0, 10)
 }
 
@@ -140,6 +140,20 @@ function pushStreak(count: number, last: string) {
   )
 }
 
+const FLAME_POP_KEY = 'ewin_flame_pop'
+
+/** Today's waiting flame celebration, handed out once. */
+export function takeFlamePop(): number | null {
+  if (typeof window === 'undefined') return null
+  try {
+    const raw = JSON.parse(localStorage.getItem(FLAME_POP_KEY) || 'null') as { day?: string; count?: number } | null
+    localStorage.removeItem(FLAME_POP_KEY)
+    return raw && raw.day === dayKey() && raw.count ? raw.count : null
+  } catch {
+    return null
+  }
+}
+
 export function touchStreak(): number {
   if (typeof window === 'undefined') return 0
   try {
@@ -158,6 +172,8 @@ export function touchStreak(): number {
       count = 1
     }
     localStorage.setItem(STREAK_KEY, JSON.stringify({ last: today, count }))
+    // First study of the day: leave a celebration for the next quiet screen.
+    if (raw.last !== today) localStorage.setItem(FLAME_POP_KEY, JSON.stringify({ day: today, count }))
     pushStreak(count, today)
     return count
   } catch {

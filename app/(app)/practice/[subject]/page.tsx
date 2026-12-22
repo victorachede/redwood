@@ -10,6 +10,7 @@ import {
   SECONDS_PER_QUESTION,
   type PastQuestion,
 } from '@/app/lib/questions'
+import { StreakPop } from '@/components/StreakPop'
 import { savePractice, saveMisses, loadMisses, loadMastery } from '@/app/lib/progress'
 import {
   allCachedForSubject,
@@ -342,6 +343,7 @@ export default function PracticePage({ params }: { params: Promise<{ subject: st
 
     return (
       <main className="bg-paper text-ink">
+        <StreakPop />
         {milestone && <MilestonePopup milestone={milestone} onDismiss={dismissMilestone} />}
         <AppHeader title="Results" subtitle={subjectLabel} back="/dashboard" />
 
