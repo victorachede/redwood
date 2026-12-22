@@ -1,7 +1,6 @@
 'use client'
 
 import Link from 'next/link'
-import Image from 'next/image'
 import { SUBJECTS, type SubjectId } from '@/app/lib/subjects'
 import { SiteHeader } from '@/components/SiteHeader'
 import { SiteFooter } from '@/components/SiteFooter'
@@ -9,21 +8,17 @@ import { Motion } from '@/components/marketing/Motion'
 import { Blob } from '@/components/Blob'
 import { PhotoSlot } from '@/components/marketing/PhotoSlot'
 import { SubjectArt } from '@/components/marketing/SubjectArt'
+import { SubjectDemo } from '@/components/marketing/SubjectDemo'
+import { Doodle } from '@/components/marketing/Doodle'
 import { Hero } from '@/components/marketing/Hero'
 import { useAuthCta } from '@/components/useAuthCta'
 import {
   ArrowIcon,
-  AtomIcon,
-  BookIcon,
   CrossIcon,
-  FlaskIcon,
-  LeafIcon,
   MagnifierIcon,
   PencilIcon,
   RingDotIcon,
-  SigmaIcon,
   TickIcon,
-  TrendIcon,
 } from '@/components/icons'
 
 /**
@@ -75,14 +70,6 @@ const FEATURES = [
   },
 ]
 
-const SUBJECT_ICONS: Record<SubjectId, (props: { size?: number; className?: string }) => React.ReactElement> = {
-  mathematics: SigmaIcon,
-  physics: AtomIcon,
-  chemistry: FlaskIcon,
-  biology: LeafIcon,
-  english: BookIcon,
-  economics: TrendIcon,
-}
 
 const NOTS = [
   'Give you answers to copy into your assignment',
@@ -90,13 +77,7 @@ const NOTS = [
   'Sit the exam for you — that part is yours',
 ]
 
-const BOARDS = [
-  { id: 'WAEC', logo: '/marketing/boards/waec.png' },
-  { id: 'NECO', logo: '/marketing/boards/neco.png' },
-  { id: 'JAMB', logo: '/marketing/boards/jamb.png' },
-]
-
-/** The subject grid is a real course catalog — WAEC/JAMB syllabus per
+/** The subject grid is a real course catalog — JAMB syllabus per
  *  subject, already modelled in subjects.ts — so it earns Course markup
  *  rather than being decorative. Built from the same data the grid
  *  renders, not a separate copy that could drift out of sync. */
@@ -108,7 +89,7 @@ const courseListSchema = {
     position: i + 1,
     item: {
       '@type': 'Course',
-      name: `${s.name} — ${s.exam}`,
+      name: `${s.name} — JAMB`,
       description: s.blurb,
       provider: { '@type': 'EducationalOrganization', name: 'EWIN', url: 'https://ewin.academy' },
     },
@@ -130,7 +111,10 @@ export default function Home() {
       <Hero />
 
       {/* ── How a session goes ───────────────────────────────────────── */}
-      <section id="how-it-works" className="lp-section bg-sunken">
+      <section id="how-it-works" className="lp-band lp-band-sky">
+        <div className="lp-section relative">
+        <Doodle name="bulb" className="doodle-l" />
+        <Doodle name="pencil" className="doodle-r" />
         <div data-reveal className="lp-head">
           <span className="lp-eyebrow">How a session goes</span>
           <h2 className="mt-4 font-marketing text-[28px] font-bold leading-[1.18] tracking-tight lg:text-[34px]">
@@ -162,24 +146,26 @@ export default function Home() {
             ))}
           </div>
         </div>
+        </div>
       </section>
 
       {/* ── Subjects ──────────────────────────────────────────────────── */}
-      <section id="subjects" className="lp-section bg-paper">
+      <section id="subjects" className="lp-band lp-band-dots">
+        <div className="lp-section relative">
+        <Doodle name="book" className="doodle-l" />
+        <Doodle name="star" className="doodle-r" />
         <div data-reveal className="lp-head">
           <span className="lp-eyebrow">What you can study</span>
           <h2 className="mt-4 font-marketing text-[28px] font-bold leading-[1.18] tracking-tight lg:text-[34px]">
             Six subjects. Thirty topics.
           </h2>
           <p className="mt-3.5 text-[15.5px] leading-relaxed text-ink-muted">
-            Practice written in the style of each board, so a WAEC theory question reads like one
-            and a JAMB objective reads like one.
+            Practice written the way JAMB asks it, so what you practise reads like the real objective paper.
           </p>
         </div>
 
         <div data-reveal-group className="lp-subj-grid">
           {SUBJECTS.map((s) => {
-            const Icon = SUBJECT_ICONS[s.id]
             return (
               <Link
                 key={s.id}
@@ -188,31 +174,24 @@ export default function Home() {
               >
                 <div className="relative">
                   <SubjectArt subject={s} className="lp-subj-photo" />
-                  {/* Subject accent sits over the art as its own element,
-                      so SubjectArt stays a pure drawing with nothing else
-                      depending on its internals. */}
-                  <span
-                    className="absolute left-1/2 top-1/2 flex h-[36px] w-[36px] -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-[10px] text-on-dark"
-                    style={{ background: s.accent }}
-                    aria-hidden
-                  >
-                    <Icon size={17} />
-                  </span>
+                  <SubjectDemo subject={s.id} />
                 </div>
                 <div className="p-[18px]">
                   <p className="text-[16px] font-bold text-ink">{s.name}</p>
                   <p className="mt-1 text-[12.5px] text-ink-faint">
-                    {s.topics.length} topics · {s.exam}
+                    {s.topics.length} topics · JAMB
                   </p>
                 </div>
               </Link>
             )
           })}
         </div>
+        </div>
       </section>
 
-      {/* ── Why it's different (trust row + board credential) ───────── */}
-      <section className="lp-section bg-sunken">
+      {/* ── Why it's different ──────────────────────────────────────── */}
+      <section className="lp-band lp-band-green">
+        <div className="lp-section">
         <div data-reveal className="lp-head">
           <span className="lp-eyebrow">Why it&rsquo;s different</span>
           <h2 className="mt-4 font-marketing text-[28px] font-bold leading-[1.18] tracking-tight lg:text-[34px]">
@@ -250,32 +229,17 @@ export default function Home() {
           />
         </div>
 
-        <div data-reveal className="mt-14 text-center">
-          <p className="text-[12px] font-bold uppercase tracking-[0.1em] text-ink-faint">
-            Written for
-          </p>
-          <div className="lp-board-row mt-5">
-            {BOARDS.map((b) => (
-              <div
-                key={b.id}
-                className="flex items-center gap-2.5 text-[14px] font-semibold text-ink-muted"
-              >
-                <span className="relative h-[26px] w-[26px] overflow-hidden rounded-[7px] bg-white">
-                  <Image src={b.logo} alt={`${b.id} logo`} fill className="object-contain p-px" />
-                </span>
-                {b.id}
-              </div>
-            ))}
-          </div>
         </div>
       </section>
 
       {/* ── Where it stops ───────────────────────────────────────────── */}
-      <section className="lp-section pt-0 bg-paper">
-        <div data-reveal-group className="mx-auto grid max-w-xl gap-2.5">
+      <section className="lp-band lp-band-coral relative">
+        <Doodle name="pencil" className="doodle-l" />
+        <Doodle name="book" className="doodle-r" />
+        <div data-reveal-group className="mx-auto grid max-w-xl gap-2.5 px-5 py-16">
           {NOTS.map((n) => (
-            <div key={n} className="flex items-center gap-3 rounded-2xl bg-wrong-soft px-5 py-4">
-              <span className="flex h-[26px] w-[26px] shrink-0 items-center justify-center rounded-lg bg-surface">
+            <div key={n} className="flex items-center gap-3 rounded-2xl bg-surface px-5 py-4">
+              <span className="flex h-[26px] w-[26px] shrink-0 items-center justify-center rounded-lg bg-wrong-soft">
                 <CrossIcon />
               </span>
               <p className="text-[14.5px] font-semibold text-ink">{n}</p>
@@ -285,7 +249,7 @@ export default function Home() {
       </section>
 
       {/* ── Closing CTA ───────────────────────────────────────────────── */}
-      <section className="relative mt-5 overflow-hidden bg-sunken pt-24 text-center">
+      <section className="lp-band lp-band-violet relative overflow-hidden pt-24 text-center">
         <div data-reveal className="relative z-[3] mx-auto max-w-[600px] px-5">
           <span className="lp-eyebrow">Before the exam, not the night before</span>
           <h2 className="mt-5 font-marketing text-[28px] font-bold leading-[1.18] tracking-tight lg:text-[34px]">

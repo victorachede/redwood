@@ -104,7 +104,7 @@ export function SiteFooter() {
             </span>
             <p className="mt-4 max-w-xs text-[14.5px] leading-relaxed text-ink-muted">
               An AI tutor that teaches one idea, then makes you prove you got it. Built for
-              Nigerian students sitting WAEC, NECO and JAMB.
+              Nigerian students preparing for JAMB.
             </p>
 
             <div className="mt-5 flex gap-2.5">
@@ -136,7 +136,7 @@ export function SiteFooter() {
             © {new Date().getFullYear()} EWIN Academy. Made in Nigeria.
           </p>
           <p className="text-[13px] text-ink-faint">
-            Not affiliated with WAEC, JAMB or NECO.
+            Not affiliated with JAMB.
           </p>
         </div>
       </div>

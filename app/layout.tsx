@@ -27,11 +27,11 @@ const sora = Sora({
 export const metadata: Metadata = {
   title: { default: 'EWIN — learn one idea, then prove it', template: '%s · EWIN' },
   description:
-    'An AI tutor that teaches one idea, then checks you got it. Built for Nigerian secondary students preparing for WAEC, NECO and JAMB.',
+    'An AI tutor that teaches one idea, then checks you got it. Built for Nigerian secondary students preparing for JAMB.',
   applicationName: 'EWIN',
   manifest: '/manifest.webmanifest',
   appleWebApp: { capable: true, title: 'EWIN', statusBarStyle: 'default' },
-  keywords: ['WAEC', 'JAMB', 'NECO', 'AI tutor', 'Nigeria', 'exam prep', 'EWIN'],
+  keywords: ['JAMB', 'UTME', 'AI tutor', 'Nigeria', 'exam prep', 'EWIN'],
   authors: [{ name: 'EWIN Academy' }],
   metadataBase: new URL('https://ewin.academy'),
   openGraph: {
@@ -39,7 +39,7 @@ export const metadata: Metadata = {
     locale: 'en_NG',
     siteName: 'EWIN',
     title: 'EWIN — learn one idea, then prove it',
-    description: 'Free AI tutor for WAEC, NECO and JAMB.',
+    description: 'Free AI tutor for JAMB.',
   },
   twitter: { card: 'summary_large_image' },
   icons: {
@@ -69,7 +69,7 @@ const organizationSchema = {
   url: 'https://ewin.academy',
   logo: 'https://ewin.academy/icon-512.png',
   description:
-    'An AI tutor that teaches one idea, then checks you got it. Built for Nigerian secondary students preparing for WAEC, NECO and JAMB.',
+    'An AI tutor that teaches one idea, then checks you got it. Built for Nigerian secondary students preparing for JAMB.',
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

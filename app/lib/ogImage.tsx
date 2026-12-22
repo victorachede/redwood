@@ -99,7 +99,7 @@ export async function renderOgImage() {
               color: primary,
             }}
           >
-            Free · WAEC · NECO · JAMB
+            Free · JAMB
           </span>
           <span
             style={{
@@ -186,7 +186,7 @@ export async function renderOgImage() {
           {['#3b6fd4', '#2f9e5f', '#c4485f'].map((c) => (
             <div key={c} style={{ width: 22, height: 22, borderRadius: 7, background: c, display: 'flex' }} />
           ))}
-          <span style={{ marginLeft: 6, fontSize: 15, fontWeight: 700, color: ink }}>WAEC · NECO · JAMB</span>
+          <span style={{ marginLeft: 6, fontSize: 15, fontWeight: 700, color: ink }}>JAMB</span>
         </div>
 
         {/* Footer line */}

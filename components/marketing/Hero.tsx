@@ -83,7 +83,7 @@ export function Hero() {
 
         <div className="hx-copy">
           <h1 data-hero-item className="hx-title">
-            The free, fun way to pass WAEC, NECO and JAMB.
+            The free, fun way to pass JAMB.
           </h1>
           <div data-hero-item className="hx-actions">
             <Link href={cta.href} className="hx-btn hx-btn-primary press no-underline">
