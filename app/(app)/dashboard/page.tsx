@@ -6,6 +6,8 @@ import { ArrowRight, BarsIcon, BookOpen, Flame, Layers, Mic, Target, TickIcon, U
 import { SUBJECTS, getSubject } from '@/app/lib/subjects'
 import { AppHeader } from '@/components/ui/AppHeader'
 import { SubjectIcon } from '@/components/SubjectIcon'
+import { SubjectArt } from '@/components/marketing/SubjectArt'
+import { Doodle } from '@/components/marketing/Doodle'
 import { Avatar } from '@/components/ui/Avatar'
 import { Portrait } from '@/components/cast/Portrait'
 import { defaultTeacher, getCharacter, teacherFor, type Character } from '@/app/lib/cast'
@@ -230,7 +232,8 @@ export default function TodayPage() {
       />
 
       <div className="mx-auto max-w-5xl px-4 pb-10 pt-6">
-        <header className="mb-6">
+        <header className="dash-hello mb-6">
+          <Doodle name="bulb" className="doodle-hello" />
           <p className="margin-label">{todayLabel()}</p>
           <h2 className="mt-4 font-display text-[clamp(1.9rem,6vw,2.6rem)] leading-[1.05] text-ink">
             {greeting()}
@@ -277,7 +280,7 @@ export default function TodayPage() {
         <div className="dash-grid">
           <div className="dash-col">
             {/* ── Today's plan: real work only, never invented counts ───── */}
-            <section className="order-1 lg:order-none" aria-labelledby="plan-h">
+            <section className="dash-plan order-1 lg:order-none" aria-labelledby="plan-h">
               <div className="flex items-baseline justify-between">
                 <h2 id="plan-h" className="margin-label">Today&rsquo;s plan</h2>
                 {planCount > 0 && (
@@ -386,11 +389,14 @@ export default function TodayPage() {
                   const pct = Math.round((started / s.topics.length) * 100)
                   return (
                     <li key={s.id}>
-                      <Link href={`/learn/${s.id}`} className="dash-card press flex h-full flex-col p-3.5 no-underline hover:border-line-strong">
-                        <span className="flex items-start justify-between gap-2">
+                      <Link href={`/learn/${s.id}`} className="dash-card dash-subject press flex h-full flex-col overflow-hidden p-3.5 no-underline hover:border-line-strong">
+                        <span className="dash-subject-art" aria-hidden>
+                          <SubjectArt subject={s} className="h-full w-full" />
+                        </span>
+                        <span className="relative flex items-start justify-between gap-2">
                           <SubjectIcon icon={s.icon} accent={s.accent} size={36} tone="solid" />
                           {pr?.pct != null && (
-                            <span className="text-right">
+                            <span className="dash-subject-score text-right">
                               <span className="tnum block text-[15px] font-semibold leading-tight text-ink">{pr.pct}%</span>
                               <span className="block text-[10.5px] text-ink-faint">accuracy</span>
                             </span>
@@ -416,7 +422,7 @@ export default function TodayPage() {
 
           <div className="dash-col">
             {/* ── Streak, with the coach who keeps it ──────────────────── */}
-            <section className="dash-card order-2 p-4 lg:order-none" aria-labelledby="streak-h">
+            <section className="dash-card dash-streak order-2 p-4 lg:order-none" aria-labelledby="streak-h">
               <div className="flex items-start gap-3">
                 {KEMI && <Portrait character={KEMI} className="dash-face dash-face-lg" />}
                 <div className="min-w-0 flex-1">
@@ -455,7 +461,7 @@ export default function TodayPage() {
             </section>
 
             {/* ── Practice accuracy, labelled per subject ──────────────── */}
-            <section className="dash-card order-5 p-4 lg:order-none" aria-labelledby="acc-h">
+            <section className="dash-card dash-acc order-5 p-4 lg:order-none" aria-labelledby="acc-h">
               <h2 id="acc-h" className="margin-label">Practice accuracy</h2>
               {accuracy === null ? (
                 <p className="mt-3 text-[13.5px] leading-relaxed text-ink-muted">
