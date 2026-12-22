@@ -8,7 +8,7 @@ import { Motion } from '@/components/marketing/Motion'
 import { Blob } from '@/components/Blob'
 import { PhotoSlot } from '@/components/marketing/PhotoSlot'
 import { SubjectArt } from '@/components/marketing/SubjectArt'
-import { SubjectDemo } from '@/components/marketing/SubjectDemo'
+import { SubjectLive } from '@/components/marketing/SubjectLive'
 import { Doodle } from '@/components/marketing/Doodle'
 import { Hero } from '@/components/marketing/Hero'
 import { useAuthCta } from '@/components/useAuthCta'
@@ -174,7 +174,7 @@ export default function Home() {
               >
                 <div className="relative">
                   <SubjectArt subject={s} className="lp-subj-photo" />
-                  <SubjectDemo subject={s.id} />
+                  <SubjectLive subject={s.id} accent={s.accent} />
                 </div>
                 <div className="p-[18px]">
                   <p className="text-[16px] font-bold text-ink">{s.name}</p>
