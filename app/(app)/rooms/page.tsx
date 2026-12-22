@@ -6,7 +6,7 @@ import { AppHeader } from '@/components/ui/AppHeader'
 import { SubjectIcon } from '@/components/SubjectIcon'
 import { SUBJECTS } from '@/app/lib/subjects'
 import { Portrait } from '@/components/cast/Portrait'
-import { getCharacter } from '@/app/lib/cast'
+import { getCharacter, defaultTeacher } from '@/app/lib/cast'
 import { ROOM_MATES } from '@/app/lib/roomMates'
 import { canJoinRoom, watchRoomCount } from '@/app/lib/rooms'
 
@@ -60,6 +60,19 @@ export default function RoomsPage() {
           </section>
         )}
 
+        <div className="mb-5">
+          <p className="margin-label">Group classes</p>
+          <div className="mt-3 grid grid-cols-3 gap-2.5">
+            {SUBJECTS.map((s) => (
+              <Link key={s.id} href={`/class/${s.id}`} className="sticker press flex flex-col items-center gap-1.5 px-2 py-3 text-center text-ink no-underline" style={{ '--sticker': s.accent } as React.CSSProperties}>
+                <Portrait character={defaultTeacher(s.id)} className="dash-face dash-face-lg" />
+                <span className="text-[12px] font-bold leading-tight">{s.name}</span>
+              </Link>
+            ))}
+          </div>
+        </div>
+
+        <p className="margin-label mb-3">Study rooms</p>
         <div className="flex flex-col gap-2.5">
           {SUBJECTS.map((s) => {
             const n = counts[s.id] ?? 0

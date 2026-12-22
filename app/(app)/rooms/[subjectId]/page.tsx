@@ -10,7 +10,7 @@ import { Mark } from '@/components/ui/Mark'
 import { EmptyChair } from '@/components/ui/EmptyChair'
 import { X } from '@/components/icons'
 import { Portrait } from '@/components/cast/Portrait'
-import { getCharacter } from '@/app/lib/cast'
+import { getCharacter, teacherFor } from '@/app/lib/cast'
 import { ROOM_MATES } from '@/app/lib/roomMates'
 import {
   activeTimer,
@@ -239,6 +239,16 @@ export default function RoomPage({ params }: { params: Promise<{ subjectId: stri
             </p>
           )}
         </section>
+
+        {joinable && (
+          <Link href={`/class/${subject.id}`} className="sticker class-result mt-5 text-ink no-underline press" style={{ '--sticker': '#f2c14e' } as React.CSSProperties}>
+            <Portrait character={teacherFor(subject.id)} className="dash-face dash-face-lg" />
+            <span className="min-w-0 flex-1">
+              <span className="block font-semibold">Group class with {teacherFor(subject.id).name}</span>
+              <span className="block text-[12.5px] text-ink-muted">A lesson, then everyone gets asked by name</span>
+            </span>
+          </Link>
+        )}
 
         {/* ── Shared timer ─────────────────────────────────────────────── */}
         <section className="mt-4 rounded-2xl border border-line bg-surface p-5">

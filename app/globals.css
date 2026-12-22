@@ -1174,8 +1174,7 @@ nav .dash-tile span { font-size: 12.5px; }
 .league-card { display: flex; align-items: center; gap: 14px; padding: 16px; color: #1a1714; }
 .league-bar { display: block; height: 10px; margin-top: 8px; overflow: hidden; border: 2px solid #1a1714; border-radius: var(--r-full); background: #ffffff; }
 .league-bar i { display: block; height: 100%; background: #1a1714; }
-.board-tabs { display: flex; gap: 8px; margin-top: 24px; padding-bottom: 4px; overflow-x: auto; }
-.board-tabs > * { flex: none; }
+.board-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
 .rival { --sticker: #f6b9a0; display: flex; align-items: center; gap: 12px; margin-top: 14px; padding: 11px 14px; font-size: 12.5px; color: #1a1714; text-decoration: none; }
 .rival b { display: block; font-size: 15px; }
 .podium { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; gap: 10px; margin-top: 18px; }
@@ -1200,3 +1199,32 @@ nav .dash-tile span { font-size: 12.5px; }
 .spot-step { border-color: #1a1714; box-shadow: 4px 4px 0 var(--line-strong); }
 .spot-step[data-state='wrong'] { box-shadow: 4px 4px 0 var(--wrong); }
 .spot-bubble { border: 2px solid #1a1714; }
+
+/* ── Group class and audio lessons ──────────────────────────────────── */
+.class-board { position: relative; display: flex; flex-direction: column; align-items: center; padding: 16px; text-align: center; color: #1a1714; }
+.class-teacher { width: 128px; height: 128px; flex: none; border: 2.5px solid #1a1714; border-radius: 50%; }
+.class-teacher svg { width: 130%; bottom: -18%; }
+.class-teacher-name { margin-top: 8px; font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.class-speech { width: 100%; margin-top: 8px; padding: 14px; border: 2px solid #1a1714; border-radius: 16px; background: #ffffff; font-size: 16px; line-height: 1.45; }
+.class-mute { margin-top: 10px; font-size: 12px; font-weight: 700; text-decoration: underline; }
+.class-input { width: 100%; padding: 14px; border: 2px solid #1a1714; border-radius: var(--r-lg); background: #ffffff; font-size: 16px; color: #1a1714; }
+.class-go, .class-second { display: block; width: 100%; padding: 14px; border: 2.5px solid #1a1714; border-radius: var(--r-full); font-size: 15px; font-weight: 800; text-align: center; }
+.class-go { background: #1a1714; color: #ffffff; box-shadow: 0 5px 0 #a9d5b5; }
+.class-second { background: #ffffff; color: #1a1714; }
+.class-go:disabled { opacity: .5; }
+.class-roster { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 18px; }
+.class-roster li { display: flex; flex: none; flex-direction: column; align-items: center; gap: 3px; min-width: 66px; padding: 8px 6px; border: 2px solid transparent; border-radius: var(--r-lg); font-size: 12px; font-weight: 700; }
+.class-roster li[data-turn='true'] { border-color: #1a1714; background: #ffffff; box-shadow: 4px 4px 0 #f2c14e; }
+.class-roster b { font-size: 14px; }
+.class-option { display: flex; width: 100%; align-items: center; gap: 12px; padding: 14px; border: 2px solid #1a1714; border-radius: var(--r-lg); background: #ffffff; text-align: left; font-size: 15px; color: #1a1714; }
+.class-option b { display: flex; width: 28px; height: 28px; flex: none; align-items: center; justify-content: center; border-radius: 50%; background: var(--sunken); font-size: 13px; }
+.class-option[data-mark='right'] { background: #dff1e4; box-shadow: 4px 4px 0 #2f8f5b; }
+.class-option[data-mark='wrong'] { background: #fdeceb; box-shadow: 4px 4px 0 var(--wrong); }
+.class-result { display: flex; align-items: center; gap: 12px; padding: 12px 14px; }
+.listen-lines { width: 100%; margin-top: 10px; text-align: left; }
+.listen-lines button { width: 100%; padding: 9px 12px; border: 2px solid transparent; border-radius: 12px; text-align: left; font-size: 14.5px; line-height: 1.45; color: #1a1714; }
+.listen-lines button[data-on='true'] { border-color: #1a1714; background: #ffffff; font-weight: 700; }
+.listen-bar { display: grid; grid-template-columns: 2fr 1fr; gap: 10px; width: 100%; margin-top: 14px; }
+.listen-pick { display: flex; width: 100%; align-items: center; gap: 14px; padding: 14px; text-align: left; }
+.listen-pick b { display: block; font-size: 15px; color: #1a1714; }
+.listen-pick span span { display: block; font-size: 12.5px; color: var(--ink-muted); }

@@ -50,7 +50,7 @@ const SEED_SESSION = () => {
   } catch {}
 }
 
-const ROUTES = ['/', '/pricing', '/dashboard', '/leaderboard', '/cards', '/settings', '/login', '/support', '/rooms', '/rooms/mathematics', '/spot', '/u/x', '/cast']
+const ROUTES = ['/', '/pricing', '/dashboard', '/leaderboard', '/cards', '/settings', '/login', '/support', '/rooms', '/rooms/mathematics', '/spot', '/u/x', '/class/mathematics', '/listen', '/cast']
 
 const PROBE = () => {
   const parse = (c) => {

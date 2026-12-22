@@ -480,6 +480,17 @@ export default function TodayPage() {
               </Link>
             )}
 
+            <div className="order-2 grid grid-cols-2 gap-3 lg:order-none">
+              <Link href="/rooms" className="sticker press px-4 py-3.5 text-ink no-underline" style={{ '--sticker': '#f2c14e' } as React.CSSProperties}>
+                <span className="block text-[15px] font-bold">Group class</span>
+                <span className="block text-[12px] text-ink-muted">Learn with friends</span>
+              </Link>
+              <Link href="/listen" className="sticker press px-4 py-3.5 text-ink no-underline" style={{ '--sticker': '#f6b9a0' } as React.CSSProperties}>
+                <span className="block text-[15px] font-bold">Listen</span>
+                <span className="block text-[12px] text-ink-muted">Audio lessons</span>
+              </Link>
+            </div>
+
             {/* ── Shortcuts ────────────────────────────────────────────── */}
             <nav className="order-2 grid grid-cols-4 gap-2 lg:order-none" aria-label="Shortcuts">
               <Link href={`/practice/${practiceTarget}`} className="dash-tile press no-underline">
