@@ -51,7 +51,11 @@ function toPublic(u: LocalUser & { password: string }): LocalUser {
 
 function cacheSession(user: LocalUser | null) {
   if (typeof window === 'undefined') return
-  if (user) localStorage.setItem(CACHE_KEY, JSON.stringify(user))
+  const next = user ? JSON.stringify(user) : null
+  // Announce real changes only. Listeners answer by re-reading the profile,
+  // which lands back here, so announcing every read never stops.
+  if (next === localStorage.getItem(CACHE_KEY)) return
+  if (next) localStorage.setItem(CACHE_KEY, next)
   else localStorage.removeItem(CACHE_KEY)
   window.dispatchEvent(new Event('ewin-auth'))
 }
@@ -107,7 +111,8 @@ async function profileFromAuthUser(
   let examFocus = 'JAMB'
   let school: string | undefined
   let focusSubjects: string[] | undefined
-  let createdAt = Date.now()
+  // A fixed fallback, so two reads of the same account compare as equal.
+  let createdAt = 0
 
   if (sb) {
     const { data } = await sb.from('profiles').select('*').eq('id', id).maybeSingle()
