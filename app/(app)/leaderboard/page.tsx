@@ -245,7 +245,7 @@ export default function LeaderboardPage() {
                         <span className="tnum">{r.sub}</span>
                         {tab !== 'flames' && r.streak > 0 && (
                           <span className="inline-flex items-center gap-1">
-                            <StreakFlame lit size={11} face={false} />
+                            <StreakFlame lit size={15} />
                             <span className="tnum">{r.streak}</span>
                           </span>
                         )}

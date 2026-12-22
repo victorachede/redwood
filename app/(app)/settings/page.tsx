@@ -239,7 +239,7 @@ export default function SettingsPage() {
             <div>
               <dt>Day streak</dt>
               <dd>
-                <StreakFlame lit={(stats?.streak ?? 0) > 0} size={22} face={false} />
+                <StreakFlame lit={(stats?.streak ?? 0) > 0} size={22} />
                 {stats?.streak ?? 0}
               </dd>
             </div>

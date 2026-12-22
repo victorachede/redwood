@@ -1,10 +1,9 @@
 'use client'
 
 import Link from 'next/link'
-import type { ComponentType } from 'react'
 import { SUBJECTS, type SubjectId } from '@/app/lib/subjects'
 import { useAuthCta } from '@/components/useAuthCta'
-import { AtomIcon, BookIcon, FlaskIcon, LeafIcon, SigmaIcon, TrendIcon } from '@/components/icons'
+import { Doodle } from '@/components/ui/Doodle'
 
 /**
  * The landing hero.
@@ -17,15 +16,6 @@ import { AtomIcon, BookIcon, FlaskIcon, LeafIcon, SigmaIcon, TrendIcon } from '@
  * The speech bubble is the product in one line: EWIN does not just mark you wrong, it tells you where.
  */
 
-type IconProps = { size?: number; className?: string }
-const ICON: Record<SubjectId, ComponentType<IconProps>> = {
-  mathematics: SigmaIcon,
-  physics: AtomIcon,
-  chemistry: FlaskIcon,
-  biology: LeafIcon,
-  english: BookIcon,
-  economics: TrendIcon,
-}
 
 /** Where each tile sits in the 520 x 460 stage, how big it is, and how it is tilted. */
 const TILES: Array<{ id: SubjectId; size: number; x: number; y: number; rot: number; z: number; delay: number }> = [
@@ -55,8 +45,7 @@ export function Hero() {
             {TILES.map((t) => {
               const s = SUBJECTS.find((q) => q.id === t.id)
               if (!s) return null
-              const Icon = ICON[t.id]
-              return (
+                            return (
                 <div
                   key={t.id}
                   className="hx-tile"
@@ -67,13 +56,13 @@ export function Hero() {
                     height: t.size,
                     zIndex: t.z,
                     borderRadius: t.size * 0.28,
-                    background: s.accent,
+                    background: `color-mix(in srgb, ${s.accent} 22%, #ffffff)`,
                     boxShadow: `0 ${Math.round(t.size * 0.07)}px 0 ${darker(s.accent)}`,
                     ['--tilt' as string]: `${t.rot}deg`,
                     animationDelay: `${t.delay}s`,
                   }}
                 >
-                  <Icon size={Math.round(t.size * 0.4)} className="text-white" />
+                  <Doodle name={t.id} size={Math.round(t.size * 0.74)} colour={s.accent} />
                 </div>
               )
             })}
@@ -103,11 +92,10 @@ export function Hero() {
 
       <nav className="hx-strip" aria-label="Subjects">
         {SUBJECTS.map((s) => {
-          const Icon = ICON[s.id]
-          return (
+                    return (
             <Link key={s.id} href="/#subjects" className="hx-sub no-underline">
-              <span className="hx-sub-dot" style={{ background: s.accent, boxShadow: `0 2px 0 ${darker(s.accent)}` }}>
-                <Icon size={14} className="text-white" />
+              <span className="hx-sub-dot" style={{ background: `color-mix(in srgb, ${s.accent} 22%, #ffffff)`, boxShadow: `0 2px 0 ${darker(s.accent)}` }}>
+                <Doodle name={s.id} size={20} colour={s.accent} />
               </span>
               {s.name}
             </Link>

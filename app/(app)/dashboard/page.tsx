@@ -260,7 +260,7 @@ export default function TodayPage() {
             <ol className="mt-2 flex justify-between gap-1" aria-label="This week">
               {week.map((d, i) => (
                 <li key={i} className="dash-day" data-today={d.isToday} aria-label={`${d.letter}${d.studied ? ', studied' : ''}${d.isToday ? ', today' : ''}`}>
-                  <StreakFlame lit={d.studied} size={22} face={false} />
+                  <StreakFlame lit={d.studied} size={22} />
                   <span>{d.letter}</span>
                 </li>
               ))}

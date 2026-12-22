@@ -1075,9 +1075,9 @@ button.press:focus-visible {
 nav .dash-tile { align-items: center; padding: 12px 4px; text-align: center; }
 nav .dash-tile svg { margin-bottom: 4px; }
 nav .dash-tile span { font-size: 12.5px; }
-.sf-lit .sf-core { transform-origin: 50% 100%; animation: sf-flicker 1.6s ease-in-out infinite; }
-@keyframes sf-flicker { 50% { transform: scale(0.94, 1.06); } }
-@media (prefers-reduced-motion: reduce) { .sf-lit .sf-core { animation: none; } }
+.sf-lit { transform-origin: 50% 90%; animation: sf-flicker 1.6s ease-in-out infinite; }
+@keyframes sf-flicker { 50% { transform: scale(0.96, 1.05); } }
+@media (prefers-reduced-motion: reduce) { .sf-lit { animation: none; } }
 
 /* ── Settings ───────────────────────────────────────────────────────── */
 .set-hero { padding: 20px 16px; border-radius: var(--r-xl); background: #dfeafb; }
@@ -1228,3 +1228,7 @@ nav .dash-tile span { font-size: 12.5px; }
 .listen-pick { display: flex; width: 100%; align-items: center; gap: 14px; padding: 14px; text-align: left; }
 .listen-pick b { display: block; font-size: 15px; color: #1a1714; }
 .listen-pick span span { display: block; font-size: 12.5px; color: var(--ink-muted); }
+
+/* ── Drawings ───────────────────────────────────────────────────────── */
+.art { display: inline-block; overflow: visible; }
+.art-small .x { display: none; }

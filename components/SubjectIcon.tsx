@@ -1,19 +1,19 @@
-import { AtomIcon, BookIcon, FlaskIcon, LeafIcon, SigmaIcon, TrendIcon } from '@/components/icons'
+import { Doodle } from '@/components/ui/Doodle'
+import type { DoodleName } from '@/app/lib/doodles'
 import type { SubjectIconName } from '@/app/lib/subjects'
 
-const ICONS = {
-  Sigma: SigmaIcon,
-  Atom: AtomIcon,
-  FlaskConical: FlaskIcon,
-  Leaf: LeafIcon,
-  PenLine: BookIcon,
-  TrendingUp: TrendIcon,
-} as const
+const DRAWINGS: Record<SubjectIconName, DoodleName> = {
+  Sigma: 'mathematics',
+  Atom: 'physics',
+  FlaskConical: 'chemistry',
+  Leaf: 'biology',
+  PenLine: 'english',
+  TrendingUp: 'economics',
+}
 
 /**
- * Subject glyph in a tinted rounded square using that subject's accent.
- * `tone="solid"` fills with the accent for use on light cards; `tone="soft"`
- * tints at low alpha for dense lists.
+ * A subject's drawing on a tile washed in its accent. `tone="solid"` gives the
+ * tile an ink edge for use on cards; `tone="soft"` keeps it quiet in lists.
  */
 export function SubjectIcon({
   icon,
@@ -28,22 +28,18 @@ export function SubjectIcon({
   tone?: 'soft' | 'solid'
   className?: string
 }) {
-  const Icon = ICONS[icon] ?? SigmaIcon
-  const solid = tone === 'solid'
-
   return (
     <span
       className={`inline-flex shrink-0 items-center justify-center rounded-xl ${className}`}
       style={{
         width: size,
         height: size,
-        background: solid ? accent : `color-mix(in srgb, ${accent} 12%, transparent)`,
-        boxShadow: solid ? `0 6px 18px -6px ${accent}` : undefined,
-        color: solid ? '#fff' : accent,
+        background: `color-mix(in srgb, ${accent} 16%, #ffffff)`,
+        border: tone === 'solid' ? '2px solid #1a1714' : undefined,
       }}
       aria-hidden
     >
-      <Icon size={size * 0.48} />
+      <Doodle name={DRAWINGS[icon] ?? 'mathematics'} size={Math.round(size * 0.74)} colour={accent} />
     </span>
   )
 }

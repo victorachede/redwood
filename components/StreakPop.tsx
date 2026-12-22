@@ -50,7 +50,7 @@ export function StreakPop() {
             const lit = i <= todayIndex && todayIndex - i < count
             return (
               <li key={i} data-today={i === todayIndex}>
-                <StreakFlame lit={lit} size={28} face={false} />
+                <StreakFlame lit={lit} size={28} />
                 <span>{letter}</span>
               </li>
             )
