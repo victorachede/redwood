@@ -2,6 +2,7 @@
 
 import Link from 'next/link'
 import { use, useEffect, useRef, useState } from 'react'
+import { authHeaders } from '@/app/lib/authHeaders'
 import { ArrowLeft, Camera, Lock, Reply, Send, X } from '@/components/icons'
 import { EwinAvatar } from '@/components/EwinAvatar'
 import { ListenButton } from '@/components/ListenButton'
@@ -113,7 +114,7 @@ export default function WorkPage({ params }: { params: Promise<{ slug: string }>
     try {
       const res = await fetch('/api/tutor', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', ...(await authHeaders()) },
         body: JSON.stringify({
           subject: meta.title,
           topic: slug,

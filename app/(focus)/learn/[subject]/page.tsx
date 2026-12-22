@@ -2,7 +2,8 @@
 
 import Link from 'next/link'
 import { use, useEffect, useRef, useState } from 'react'
-import { ArrowLeft, ArrowRight, Camera, FileText, Mic, Plus, Reply, X, BookOpen } from '@/components/icons'
+import { authHeaders } from '@/app/lib/authHeaders'
+import { ArrowLeft, ArrowRight, Camera, FileText, Plus, Reply, X, BookOpen, Phone } from '@/components/icons'
 import { getSubject } from '@/app/lib/subjects'
 import {
   saveSession,
@@ -339,7 +340,7 @@ export default function LearnPage({ params }: { params: Promise<{ subject: strin
     try {
       const res = await fetch('/api/tutor', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', ...(await authHeaders()) },
         body: JSON.stringify({
           subject: subjectLabel,
           topic: chosenTopic,
@@ -402,7 +403,7 @@ export default function LearnPage({ params }: { params: Promise<{ subject: strin
     try {
       const res = await fetch('/api/tutor', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', ...(await authHeaders()) },
         body: JSON.stringify({
           subject: subjectLabel,
           topic,
@@ -499,7 +500,7 @@ export default function LearnPage({ params }: { params: Promise<{ subject: strin
             </div>
             <div className="flex shrink-0 flex-col items-end gap-1.5">
               <Link href={`/call/${subject}`} className="press inline-flex items-center gap-1.5 rounded-full bg-primary px-3 py-1.5 text-[12.5px] font-semibold text-on-primary no-underline">
-                <Mic className="h-3.5 w-3.5" />
+                <Phone className="h-3.5 w-3.5" />
                 Call
               </Link>
               <Link href={`/cast?subject=${subject}`} className="text-[12px] font-semibold text-primary no-underline">Change</Link>
@@ -623,7 +624,7 @@ export default function LearnPage({ params }: { params: Promise<{ subject: strin
             className="press flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-ink-muted no-underline hover:bg-sunken"
             aria-label={`Call ${teacher.name}`}
           >
-            <Mic className="h-5 w-5" />
+            <Phone className="h-5 w-5" />
           </Link>
         </div>
       </header>

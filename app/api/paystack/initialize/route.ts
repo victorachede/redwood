@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { demoPaymentsAllowed } from '@/app/lib/payments'
 import { PLANS, type PlanId } from '@/app/lib/billing'
 
 /**
@@ -30,6 +31,10 @@ export async function POST(req: NextRequest) {
     const amountKobo = amountNgn * 100
 
     const secret = process.env.PAYSTACK_SECRET_KEY
+
+    if (!secret && !demoPaymentsAllowed()) {
+      return NextResponse.json({ error: 'Payments aren’t open yet. You can keep learning on Free.' }, { status: 503 })
+    }
 
     if (!secret) {
       // Absentia / demo mode — frontend can still complete the UX path

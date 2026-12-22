@@ -1,6 +1,7 @@
 import Anthropic from '@anthropic-ai/sdk'
 import { NextRequest, NextResponse, after } from 'next/server'
 import { createServiceClient } from '@/app/lib/supabase'
+import { guardAi } from '@/app/lib/aiGuard'
 import { getSubject } from '@/app/lib/subjects'
 import {
   QUESTION_TOOL,
@@ -91,7 +92,7 @@ export async function POST(req: NextRequest) {
   // live generation again — serve instantly and top the bank up in the
   // background if it's thin. Only a genuinely cold topic (0 rows) blocks.
   if (existing.length > 0) {
-    if (existing.length < ENOUGH && key) {
+    if (existing.length < ENOUGH && key && !(await guardAi(req, 'questions'))) {
       const client = new Anthropic({ apiKey: key })
       after(() =>
         generateAndStore(client, sb, body.subjectId, subject.name, topic, exam, existing.map((q) => q.question)),
@@ -106,6 +107,9 @@ export async function POST(req: NextRequest) {
       { status: 503 },
     )
   }
+
+  const refused = await guardAi(req, 'questions')
+  if (refused) return refused
 
   const client = new Anthropic({ apiKey: key })
   try {

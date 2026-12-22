@@ -22,6 +22,7 @@ export default function PricingPage() {
 
   async function confirmPayment(reference: string | null) {
     if (!reference) {
+      if (process.env.NODE_ENV === 'production') return
       // demo success without ref
       savePlan({ plan: 'pro', interval })
       setPlan('pro')

@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useEffect, useMemo, useState } from 'react'
-import { ArrowRight, BarsIcon, Layers, Mic, Target, TickIcon, Users } from '@/components/icons'
+import { ArrowRight, BarsIcon, Layers, Target, TickIcon, Users, Phone } from '@/components/icons'
 import { SUBJECTS, getSubject } from '@/app/lib/subjects'
 import { AppHeader } from '@/components/ui/AppHeader'
 import { SubjectIcon } from '@/components/SubjectIcon'
@@ -284,7 +284,7 @@ export default function TodayPage() {
                 <ArrowRight className="h-4 w-4" />
               </Link>
               <Link href={`/call/${nextSubjectId}`} className="dash-btn dash-btn-ghost press no-underline">
-                <Mic className="h-4 w-4" />
+                <Phone className="h-4 w-4" />
                 Call {nextTeacher.name}
               </Link>
           </div>

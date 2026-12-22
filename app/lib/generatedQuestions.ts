@@ -13,6 +13,7 @@
  *     bank and the student never learns anything went wrong.
  */
 
+import { authHeaders } from './authHeaders'
 import { readLocal, writeLocal, isCloud } from '@/app/lib/sync'
 import { createBrowserClient, isSupabaseConfigured } from '@/app/lib/supabase'
 import type { ExamBoard, PastQuestion } from '@/app/lib/questions'
@@ -133,7 +134,7 @@ export async function topUpBank(input: {
   try {
     const res = await fetch('/api/questions', {
       method: 'POST',
-      headers: { 'content-type': 'application/json' },
+      headers: { 'content-type': 'application/json', ...(await authHeaders()) },
       body: JSON.stringify({
         subjectId: input.subjectId,
         topic: input.topic,

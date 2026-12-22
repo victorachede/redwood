@@ -1,6 +1,7 @@
 import Anthropic from '@anthropic-ai/sdk'
 import { NextRequest, NextResponse } from 'next/server'
 import { encodeEvent, type TutorEvent } from '@/app/lib/tutorProtocol'
+import { guardAi } from '@/app/lib/aiGuard'
 import { TUTOR_TOOLS, WORK_TOOLS } from '@/app/lib/tutorTools'
 import { renderProfile, type LearnerProfile } from '@/app/lib/learnerProfile'
 
@@ -162,7 +163,8 @@ export async function POST(req: NextRequest) {
 
     const isWork = action === 'work_start' || action === 'work_respond'
     const apiKey = process.env.ANTHROPIC_API_KEY
-    const history = messages ?? []
+    // A long chat keeps its recent turns; one message cannot be a whole book.
+    const history = (messages ?? []).slice(-30).map((m) => ({ ...m, content: String(m.content ?? '').slice(0, 6000) }))
 
     /* ── Demo mode ──────────────────────────────────────────────────────── */
     if (!apiKey) {
@@ -171,6 +173,9 @@ export async function POST(req: NextRequest) {
       if (action === 'start') return demoStream(demoStart(subject, topic, focus))
       return demoStream(demoRespond(lastStudent?.content || 'your answer'))
     }
+
+    const refused = await guardAi(req, 'tutor')
+    if (refused) return refused
 
     const client = new Anthropic({ apiKey })
 

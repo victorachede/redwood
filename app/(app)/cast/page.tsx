@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { AppHeader } from '@/components/ui/AppHeader'
-import { Check, Mic, X } from '@/components/icons'
+import { Check, X, Phone } from '@/components/icons'
 import { Portrait } from '@/components/cast/Portrait'
 import { useCharacterVoice } from '@/components/cast/useCharacterVoice'
 import {
@@ -170,7 +170,7 @@ export default function CastPage() {
                 )}
                 {subjectId && isChosen && (
                   <Link href={`/call/${subjectId}`} className="ct-call press no-underline">
-                    <Mic className="h-4 w-4" />Back to the call
+                    <Phone className="h-4 w-4" />Back to the call
                   </Link>
                 )}
               </div>

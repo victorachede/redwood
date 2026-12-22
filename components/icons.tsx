@@ -223,7 +223,7 @@ import {
   ArrowRight01Icon, ArrowRight02Icon, ArrowTurnBackwardIcon, BookOpen01Icon, CallEnd01Icon,
   Camera01Icon, Cancel01Icon, Clock01Icon, Copy01Icon, Delete02Icon, Download01Icon,
   File01Icon, FireIcon, Home01Icon, Image01Icon, InternetAntenna01Icon, Layers01Icon,
-  LoaderCircleIcon, LockPasswordIcon, Logout01Icon, Mic01Icon, MicOff01Icon, SentIcon,
+  LoaderCircleIcon, LockPasswordIcon, Logout01Icon, Call02Icon, Mic01Icon, MicOff01Icon, SentIcon,
   Share01Icon, Share08Icon, Target01Icon, Task01Icon, Tick02Icon, UserGroupIcon, UserIcon,
   ViewIcon, ViewOffSlashIcon,
   ArrowUp02Icon,
@@ -268,6 +268,7 @@ export const Layers = make(Layers01Icon, 'Layers')
 export const Loader2 = make(LoaderCircleIcon, 'Loader2')
 export const Lock = make(LockPasswordIcon, 'Lock')
 export const LogOut = make(Logout01Icon, 'LogOut')
+export const Phone = make(Call02Icon, 'Phone')
 export const Mic = make(Mic01Icon, 'Mic')
 export const MicOff = make(MicOff01Icon, 'MicOff')
 export const PhoneOff = make(CallEnd01Icon, 'PhoneOff')
