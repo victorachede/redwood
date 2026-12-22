@@ -334,7 +334,7 @@ export default function PricingPage() {
               href="/dashboard"
               className="text-[14px] font-medium text-primary no-underline hover:underline"
             >
-              ← Back to dashboard
+              Back to dashboard
             </Link>
           </p>
         

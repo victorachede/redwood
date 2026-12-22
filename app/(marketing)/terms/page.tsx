@@ -53,7 +53,7 @@ export default function TermsPage() {
         </div>
         <p className="mt-10 text-sm">
           <Link href="/" className="text-primary no-underline hover:underline">
-            ← Home
+            Home
           </Link>
         </p>
       </article>

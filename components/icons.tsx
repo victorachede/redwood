@@ -22,23 +22,6 @@ type IconProps = {
   className?: string
 }
 
-/** The CTA arrow — a 45° dart with a swept tail. Deliberately thin (1.1px
- *  at a 15px box); a thick stroke here read as heavy-handed next to Sora's
- *  own weight. */
-export function ArrowIcon({ size = 15, className = '' }: IconProps) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 16 16" fill="none" className={className} aria-hidden>
-      <path
-        d="M4 12L12 4M12 4H6.5M12 4V9.5"
-        stroke="currentColor"
-        strokeWidth="1.1"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  )
-}
-
 /** Subject-card tick — a reduced version of the Ewin mark's own checkmark,
  *  so every small glyph on the page traces back to one shape rather than
  *  each being invented separately. */

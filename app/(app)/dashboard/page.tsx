@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useEffect, useMemo, useState } from 'react'
-import { ArrowRight, BarsIcon, Layers, Target, TickIcon, Users, Phone } from '@/components/icons'
+import { BarsIcon, Layers, Target, TickIcon, Users, Phone } from '@/components/icons'
 import { SUBJECTS, getSubject } from '@/app/lib/subjects'
 import { AppHeader } from '@/components/ui/AppHeader'
 import { SubjectIcon } from '@/components/SubjectIcon'
@@ -281,7 +281,6 @@ export default function TodayPage() {
           <div className="dash-next-actions">
               <Link href={`/learn/${nextSubjectId}`} className="dash-btn dash-btn-light press no-underline">
                 {last ? 'Continue lesson' : 'Start lesson'}
-                <ArrowRight className="h-4 w-4" />
               </Link>
               <Link href={`/call/${nextSubjectId}`} className="dash-btn dash-btn-ghost press no-underline">
                 <Phone className="h-4 w-4" />
@@ -357,7 +356,6 @@ export default function TodayPage() {
                           <span className="block text-[14px] font-medium text-ink">Review {plural(due, 'study card')}</span>
                           <span className="block text-[12px] text-ink-muted">A few minutes, and they stick</span>
                         </span>
-                        <ArrowRight className="h-4 w-4 text-ink-faint" />
                       </Link>
                     </li>
                   )}
@@ -388,7 +386,6 @@ export default function TodayPage() {
                               {t ? ` · go over it with ${t.name}` : ''}
                             </span>
                           </span>
-                          <ArrowRight className="h-4 w-4 shrink-0 text-ink-faint" />
                         </Link>
                       </li>
                     )
@@ -424,7 +421,6 @@ export default function TodayPage() {
                           )}
                         </span>
                         {pr?.pct != null && <span className="tnum text-[14px] font-semibold text-ink">{pr.pct}%</span>}
-                        <ArrowRight className="h-4 w-4 shrink-0 text-ink-faint" />
                       </Link>
                     </li>
                   )

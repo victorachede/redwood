@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { use, useEffect, useRef, useState } from 'react'
 import { authHeaders } from '@/app/lib/authHeaders'
-import { ArrowLeft, ArrowRight, Camera, FileText, Plus, Reply, X, BookOpen, Phone } from '@/components/icons'
+import { ArrowLeft, Camera, FileText, Plus, Reply, X, BookOpen, Phone } from '@/components/icons'
 import { getSubject } from '@/app/lib/subjects'
 import {
   saveSession,
@@ -560,7 +560,6 @@ export default function LearnPage({ params }: { params: Promise<{ subject: strin
                         In progress
                       </span>
                     )}
-                    <ArrowRight className="h-4 w-4 shrink-0 self-center text-ink-faint" />
                   </button>
 
                   {saved && (

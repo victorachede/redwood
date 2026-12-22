@@ -208,7 +208,7 @@ export default function PracticePage({ params }: { params: Promise<{ subject: st
       <main className="min-h-dvh bg-paper px-4 py-16 text-center text-ink">
         <p className="text-sm text-ink-muted">No practice questions for this subject yet.</p>
         <Link href="/dashboard" className="mt-4 inline-block text-sm text-primary">
-          ← Dashboard
+          Dashboard
         </Link>
       </main>
     )

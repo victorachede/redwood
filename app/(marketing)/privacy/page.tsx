@@ -43,7 +43,7 @@ export default function PrivacyPage() {
         </div>
         <p className="mt-10 text-sm">
           <Link href="/" className="text-primary no-underline hover:underline">
-            ← Home
+            Home
           </Link>
         </p>
         </div>

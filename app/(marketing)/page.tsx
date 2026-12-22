@@ -13,7 +13,6 @@ import { Doodle } from '@/components/marketing/Doodle'
 import { Hero } from '@/components/marketing/Hero'
 import { useAuthCta } from '@/components/useAuthCta'
 import {
-  ArrowIcon,
   CrossIcon,
   MagnifierIcon,
   PencilIcon,
@@ -261,7 +260,6 @@ export default function Home() {
           <div className="mt-7 flex justify-center">
             <Link href={heroCta.href} className="lp-cta press no-underline">
               {heroCta.signedIn ? 'Back to Today' : 'Start with one topic'}
-              <ArrowIcon className="text-on-dark" />
             </Link>
           </div>
         </div>

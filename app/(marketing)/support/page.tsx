@@ -33,7 +33,7 @@ export default function SupportPage() {
               rel="noopener noreferrer"
               className="mt-3 inline-block font-medium text-primary no-underline hover:underline"
             >
-              Join the server →
+              Join the server
             </a>
           </li>
           <li className="press rounded-2xl border border-line bg-surface p-5 shadow-[var(--shadow-sm)]">
@@ -46,7 +46,7 @@ export default function SupportPage() {
         </ul>
         <p className="mt-10 text-sm">
           <Link href="/" className="text-primary no-underline hover:underline">
-            ← Home
+            Home
           </Link>
         </p>
       </div>

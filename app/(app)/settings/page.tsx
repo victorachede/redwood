@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
-import { ArrowLeft, BookOpen, Check, ChevronRight, LayersIcon, LogOut, PencilIcon, Lock } from '@/components/icons'
+import { ArrowLeft, BookOpen, Check, LayersIcon, LogOut, PencilIcon, Lock } from '@/components/icons'
 import { EwinAvatar } from '@/components/EwinAvatar'
 import {
   changePassword,
@@ -87,7 +87,6 @@ function Panel({ title, sub, icon, open, onToggle, children }: {
           <span className="block text-[15px] font-semibold text-ink">{title}</span>
           {sub && <span className="block truncate text-[12.5px] text-ink-muted">{sub}</span>}
         </span>
-        <ChevronRight className={`h-4 w-4 shrink-0 text-ink-faint transition-transform ${open ? 'rotate-90' : ''}`} />
       </button>
       {open && <div className="border-t border-line bg-paper/60">{children}</div>}
     </div>
@@ -328,7 +327,6 @@ export default function SettingsPage() {
           <Link href="/cast" className="set-row press border-b border-line no-underline">
             <span className="set-icon"><BookOpen className="h-[17px] w-[17px]" /></span>
             <span className="min-w-0 flex-1 text-[15px] font-semibold text-ink">Your teachers</span>
-            <ChevronRight className="h-4 w-4 text-ink-faint" />
           </Link>
           <Panel title="History and account" sub="Clear your history or delete your account" icon={<LayersIcon size={17} />} open={open === 'data'} onToggle={() => flip('data')}>
           <Row>
