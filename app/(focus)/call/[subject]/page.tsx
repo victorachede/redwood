@@ -17,6 +17,8 @@ import {
   X,
 } from '@/components/icons'
 import { getSubject } from '@/app/lib/subjects'
+import { Calculator } from '@/components/Calculator'
+import { MathKeys, usesMathKeys } from '@/components/MathKeys'
 import { getSession } from '@/app/lib/auth'
 import { unlockSpeech } from '@/app/lib/speak'
 import { NextClassPicker } from '@/components/call/NextClassPicker'
@@ -118,6 +120,10 @@ export default function CallPage({ params }: { params: Promise<{ subject: string
   // pick is read from storage once mounted.
   const [teacher, setTeacher] = useState<Character>(() => defaultTeacher(subject))
 
+  // The maths keypad opens with the field; "ABC" swaps in the phone's own.
+  const [pad, setPad] = useState(false)
+  const [abc, setAbc] = useState(false)
+  const field = useRef<HTMLInputElement>(null)
   const session = useRef<CallSession | null>(null)
   const tick = useRef<ReturnType<typeof setInterval> | null>(null)
   const reveal = useRef<ReturnType<typeof setInterval> | null>(null)
@@ -349,6 +355,7 @@ export default function CallPage({ params }: { params: Promise<{ subject: string
           <p className="truncate text-[14.5px] font-semibold leading-tight text-ink">{subjectLabel}</p>
           <p className="truncate text-[12px] leading-tight text-ink-muted">{board.title || `Live call with ${teacher.name}`}</p>
         </div>
+        {subject !== 'english' && <Calculator />}
         {live && (
           <span className="vc-timer tnum" aria-label={`Call time ${formatElapsed(elapsed)}`}>
             <i aria-hidden />
@@ -400,6 +407,11 @@ export default function CallPage({ params }: { params: Promise<{ subject: string
       {live && (
         <form
           className="vc-ask pb-safe"
+          // Tapping Send must not blur the field first: the keypad would close
+          // and move the button out from under the finger.
+          onPointerDown={(e) => {
+            if (!(e.target instanceof HTMLInputElement)) e.preventDefault()
+          }}
           onSubmit={(e) => {
             e.preventDefault()
             if (asking) send(draft)
@@ -407,6 +419,10 @@ export default function CallPage({ params }: { params: Promise<{ subject: string
         >
           <div className="vc-pill">
             <input
+              ref={field}
+              inputMode={usesMathKeys(subject) && !abc ? 'none' : 'text'}
+              onFocus={() => setPad(true)}
+              onBlur={() => setPad(false)}
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
               placeholder={placeholder}
@@ -428,6 +444,24 @@ export default function CallPage({ params }: { params: Promise<{ subject: string
               </button>
             )}
           </div>
+          {pad && asking && usesMathKeys(subject) && !abc && (
+            <MathKeys
+              field={field}
+              value={draft}
+              onChange={setDraft}
+              onAbc={() => {
+                // Refocus so the phone brings its keyboard up.
+                setAbc(true)
+                field.current?.blur()
+                setTimeout(() => field.current?.focus(), 50)
+              }}
+            />
+          )}
+          {abc && asking && usesMathKeys(subject) && (
+            <button type="button" className="mt-2 text-[12.5px] font-semibold text-primary" onPointerDown={(e) => e.preventDefault()} onClick={() => setAbc(false)}>
+              Maths keys
+            </button>
+          )}
         </form>
       )}
 

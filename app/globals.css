@@ -1102,3 +1102,19 @@ nav .dash-tile:nth-child(5) span, nav .dash-tile:nth-child(5) small, nav .dash-t
 .vc-act:disabled { opacity: 0.4; }
 .vc-act-quiet { background: var(--primary-soft); color: var(--primary); }
 .vc-act[aria-pressed='true'] { background: var(--ink); color: var(--paper); }
+/* ── Maths keypad and calculator ────────────────────────────────────── */
+.mk { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; margin-top: 8px; }
+.mk button { min-height: 40px; border-radius: 10px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink); font-size: 17px; font-weight: 500; }
+.mk button:first-child, .mk button[aria-label='ABC'] { font-size: 14px; }
+.mk .mk-wide { grid-column: span 2; font-size: 13px; }
+.calc-open { flex: none; min-height: 36px; padding: 0 12px; border-radius: var(--r-full); background: var(--primary-soft); color: var(--primary); font-size: 12.5px; font-weight: 700; }
+.calc { position: fixed; z-index: 60; left: 50%; bottom: calc(12px + env(safe-area-inset-bottom)); width: min(320px, calc(100vw - 24px)); transform: translateX(-50%); padding: 12px; border: 1px solid var(--line-strong); border-radius: 20px; background: var(--paper); box-shadow: var(--shadow-lg); }
+.calc-head { display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; font-weight: 700; color: var(--ink-muted); }
+.calc-head button { min-height: 32px; padding: 0 8px; color: var(--primary); }
+.calc-screen { margin: 6px 0 10px; padding: 10px 12px; border-radius: 12px; background: var(--surface); text-align: right; color: var(--ink); }
+.calc-screen p { font-size: 20px; overflow-wrap: anywhere; }
+.calc-screen b { font-size: 14px; color: var(--ink-muted); }
+.calc-keys { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.calc-keys button { min-height: 46px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); color: var(--ink); font-size: 18px; font-weight: 500; }
+.calc-keys .calc-op { background: var(--primary-soft); color: var(--primary); }
+.calc-keys .calc-eq { background: var(--primary); color: var(--on-primary); }

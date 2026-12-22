@@ -24,6 +24,8 @@ import { buildLearnerProfile } from '@/app/lib/learnerProfile'
 import { prepareImage, type PreparedImage } from '@/app/lib/image'
 import { Diagram } from '@/components/Diagram'
 import type { ShowDiagramInput } from '@/app/lib/tutorProtocol'
+import { Calculator } from '@/components/Calculator'
+import { MathKeys, usesMathKeys } from '@/components/MathKeys'
 import { ListenButton } from '@/components/ListenButton'
 import { ChatMessage, DateDivider, type ReplySnapshot } from '@/components/ChatMessage'
 import { SubjectIcon } from '@/components/SubjectIcon'
@@ -175,6 +177,8 @@ export default function LearnPage({ params }: { params: Promise<{ subject: strin
   const photoRef = useRef<HTMLInputElement>(null)
   const bottomRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLTextAreaElement>(null)
+  const [pad, setPad] = useState(false)
+  const [abc, setAbc] = useState(false)
   const fileRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
@@ -613,6 +617,7 @@ export default function LearnPage({ params }: { params: Promise<{ subject: strin
               {topic ? `${topic} · ` : ''}with {teacher.name}
             </p>
           </div>
+          {subject !== 'english' && <Calculator />}
           <Link
             href={`/call/${subject}`}
             className="press flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-ink-muted no-underline hover:bg-sunken"
@@ -893,6 +898,9 @@ export default function LearnPage({ params }: { params: Promise<{ subject: strin
 
             <textarea
               ref={inputRef}
+              inputMode={usesMathKeys(subject) && !abc ? 'none' : 'text'}
+              onFocus={() => setPad(true)}
+              onBlur={() => setPad(false)}
               value={input}
               onChange={onInputChange}
               onKeyDown={onKeyDown}
@@ -904,6 +912,7 @@ export default function LearnPage({ params }: { params: Promise<{ subject: strin
 
             <button
               type="button"
+              onPointerDown={(e) => e.preventDefault()}
               onClick={() => void send()}
               disabled={!canSend}
               className="press flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-colors"
@@ -924,6 +933,23 @@ export default function LearnPage({ params }: { params: Promise<{ subject: strin
               </svg>
             </button>
           </div>
+          {pad && usesMathKeys(subject) && !abc && (
+            <MathKeys
+              field={inputRef}
+              value={input}
+              onChange={setInput}
+              onAbc={() => {
+                setAbc(true)
+                inputRef.current?.blur()
+                setTimeout(() => inputRef.current?.focus(), 50)
+              }}
+            />
+          )}
+          {abc && usesMathKeys(subject) && (
+            <button type="button" className="mt-2 text-[12.5px] font-semibold text-primary" onClick={() => setAbc(false)}>
+              Maths keys
+            </button>
+          )}
         </div>
       </div>
     </main>

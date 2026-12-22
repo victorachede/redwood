@@ -2,6 +2,7 @@
 
 import Link from 'next/link'
 import { use, useEffect, useMemo, useState } from 'react'
+import { Calculator } from '@/components/Calculator'
 import { ArrowLeft, Check, Clock, Sparkles, X } from '@/components/icons'
 import { getSubject } from '@/app/lib/subjects'
 import {
@@ -510,6 +511,7 @@ export default function PracticePage({ params }: { params: Promise<{ subject: st
           <p className="tnum text-[13.5px] font-medium text-ink">
             {index + 1} / {total}
           </p>
+          {subject !== 'english' && <Calculator />}
           {timed ? (
             <span
               className="tnum rounded-full px-2.5 py-1 font-mono text-[13px] font-medium"
