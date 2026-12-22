@@ -1,26 +1,19 @@
 import type { Metadata, Viewport } from 'next'
-import { Geist, Geist_Mono, Sora } from 'next/font/google'
+import { Bricolage_Grotesque, Figtree, Geist_Mono } from 'next/font/google'
 import './globals.css'
 import { ServiceWorker } from '@/components/ServiceWorker'
 import { CapacitorBridge } from '@/components/CapacitorBridge'
 
-const geistSans = Geist({ variable: '--font-geist-sans', subsets: ['latin'] })
+const bodyFace = Figtree({ variable: '--font-body-face', subsets: ['latin'], display: 'swap' })
 const geistMono = Geist_Mono({ variable: '--font-geist-mono', subsets: ['latin'] })
 
 /**
- * Display face, site-wide.
- *
- * Started as the marketing page's own face, sharper and more confident than
- * Geist alone; the app shell used a serif pairing (Instrument Serif) instead
- * for a while, which meant the landing page and the signed-in app spoke in
- * two different voices. Sora now carries every headline and display moment
- * everywhere — Geist stays for body copy and UI text, where a display-
- * leaning grotesque would read too heavy at length.
+ * Display face for every headline: a grotesque with a hand-cut feel that sits
+ * with the ink drawings. Figtree above carries body copy and controls.
  */
-const sora = Sora({
-  variable: '--font-sora',
+const displayFace = Bricolage_Grotesque({
+  variable: '--font-display-face',
   subsets: ['latin'],
-  weight: ['400', '500', '600', '700', '800'],
   display: 'swap',
 })
 
@@ -76,7 +69,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} ${sora.variable}`}
+      className={`${bodyFace.variable} ${geistMono.variable} ${displayFace.variable}`}
     >
       <body>
         {children}
