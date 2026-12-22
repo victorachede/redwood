@@ -2,15 +2,14 @@
 
 import Link from 'next/link'
 import { useEffect, useMemo, useState } from 'react'
-import { ArrowRight, BarsIcon, BookOpen, Flame, Layers, Mic, Target, TickIcon, Users } from '@/components/icons'
+import { ArrowRight, BarsIcon, Layers, Mic, Target, TickIcon, Users } from '@/components/icons'
 import { SUBJECTS, getSubject } from '@/app/lib/subjects'
 import { AppHeader } from '@/components/ui/AppHeader'
 import { SubjectIcon } from '@/components/SubjectIcon'
-import { SubjectArt } from '@/components/marketing/SubjectArt'
-import { Doodle } from '@/components/marketing/Doodle'
+import { StreakFlame } from '@/components/StreakFlame'
 import { Avatar } from '@/components/ui/Avatar'
 import { Portrait } from '@/components/cast/Portrait'
-import { defaultTeacher, getCharacter, teacherFor, type Character } from '@/app/lib/cast'
+import { defaultTeacher, teacherFor, type Character } from '@/app/lib/cast'
 import {
   getStreakInfo,
   loadPractice,
@@ -101,7 +100,6 @@ function plural(n: number, one: string, many = `${one}s`) {
 const DEFAULT_TEACHERS: Record<string, Character> = Object.fromEntries(
   SUBJECTS.map((s) => [s.id, defaultTeacher(s.id)]),
 )
-const KEMI = getCharacter('kemi')
 
 export default function TodayPage() {
   const [sessions, setSessions] = useState<SessionRecord[]>([])
@@ -215,9 +213,6 @@ export default function TodayPage() {
     return `You have ${bits.join(' and ')}.`
   })()
 
-  const kemiLine =
-    streak > 1 ? `${streak} days running. Keep the chain going.` : streak === 1 ? 'One day down. Come back tomorrow and it’s a streak.' : (KEMI?.lines.quiet ?? '')
-
   const { current: milestone, dismiss: dismissMilestone } = useMilestoneCheck(`${ready}-${streak}`)
 
   return (
@@ -235,20 +230,36 @@ export default function TodayPage() {
       />
 
       <div className="mx-auto max-w-5xl px-4 pb-10 pt-6">
-        <header className="dash-hello mb-6">
-          <Doodle name="bulb" className="doodle-hello" />
-          <p className="margin-label">{todayLabel()}</p>
-          <h2 className="mt-4 font-display text-[clamp(1.9rem,6vw,2.6rem)] leading-[1.05] text-ink">
+        <header className="dash-hello mb-5">
+          <p className="text-[12.5px] font-semibold text-ink-muted">{todayLabel()}</p>
+          <h2 className="mt-1 font-display text-[clamp(1.7rem,6vw,2.4rem)] leading-[1.08] text-ink">
             {greeting()}
             {user && (
               <>
                 , <span className="text-primary">{user.displayName.split(' ')[0]}</span>
               </>
             )}
-            .
           </h2>
-          {ready ? <p className="mt-2 text-[15px] text-ink-muted">{status}</p> : <div className="skeleton mt-3 h-4 w-64" />}
+          {ready ? <p className="mt-1.5 text-[14.5px] text-ink-muted">{status}</p> : <div className="skeleton mt-3 h-4 w-64" />}
         </header>
+
+        {/* ── Streak: our own flame, and the week it has been burning ──── */}
+        <section className="dash-fire mb-4" aria-label="Your streak">
+          <StreakFlame lit={streak > 0} size={64} />
+          <div className="min-w-0 flex-1">
+            <p className="font-display text-[20px] leading-tight text-ink">
+              {!ready ? ' ' : streak > 0 ? `${streak} day streak` : 'Light your flame'}
+            </p>
+            <ol className="mt-2 flex justify-between gap-1" aria-label="This week">
+              {week.map((d, i) => (
+                <li key={i} className="dash-day" data-today={d.isToday} aria-label={`${d.letter}${d.studied ? ', studied' : ''}${d.isToday ? ', today' : ''}`}>
+                  <StreakFlame lit={d.studied} size={22} face={false} />
+                  <span>{d.letter}</span>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
 
         <InstallPrompt />
 
@@ -283,7 +294,8 @@ export default function TodayPage() {
         <div className="dash-grid">
           <div className="dash-col">
             {/* ── Today's plan: real work only, never invented counts ───── */}
-            <section className="dash-plan order-1 lg:order-none" aria-labelledby="plan-h">
+            {(planCount > 0 || nextClass) && (
+            <section className="order-1 lg:order-none" aria-labelledby="plan-h">
               <div className="flex items-baseline justify-between">
                 <h2 id="plan-h" className="margin-label">Today&rsquo;s plan</h2>
                 {planCount > 0 && (
@@ -302,11 +314,7 @@ export default function TodayPage() {
                   </span>
                 </Link>
               )}
-              {planCount === 0 ? (
-                <div className="dash-card mt-2.5 px-4 py-5 text-[14px] text-ink-muted">
-                  Nothing set for today. Teachers set homework as you learn, so it shows up here after a lesson.
-                </div>
-              ) : (
+              {planCount > 0 && (
                 <ul className="dash-card mt-2.5 divide-y divide-line overflow-hidden">
                   {todaysSession && (
                     <li className="flex items-center gap-3 px-4 py-3.5">
@@ -356,6 +364,7 @@ export default function TodayPage() {
                 </ul>
               )}
             </section>
+            )}
 
             {/* ── What tripped you up ──────────────────────────────────── */}
             {weak.length > 0 && (
@@ -394,37 +403,28 @@ export default function TodayPage() {
                 <h2 id="subj-h" className="margin-label">Your subjects</h2>
                 <Link href="/cast" className="-my-3 inline-flex min-h-[44px] items-center text-[12.5px] font-semibold text-primary no-underline">Change teachers</Link>
               </div>
-              <ul className="mt-2.5 grid grid-cols-2 gap-2.5">
+              <ul className="dash-card mt-2.5 divide-y divide-line overflow-hidden">
                 {orderedSubjects.map((s) => {
                   const started = new Set(sessions.filter((x) => x.subjectId === s.id).map((x) => x.topic)).size
                   const pr = practiceBySubject.find((x) => x.subject.id === s.id)
                   const t = teachers[s.id]
-                  const pct = Math.round((started / s.topics.length) * 100)
                   return (
                     <li key={s.id}>
-                      <Link href={`/learn/${s.id}`} className="dash-card dash-subject press flex h-full flex-col overflow-hidden p-3.5 no-underline hover:border-line-strong">
-                        <span className="dash-subject-art" aria-hidden>
-                          <SubjectArt subject={s} className="h-full w-full" />
-                        </span>
-                        <span className="relative flex items-start justify-between gap-2">
-                          <SubjectIcon icon={s.icon} accent={s.accent} size={36} tone="solid" />
-                          {pr?.pct != null && (
-                            <span className="dash-subject-score text-right">
-                              <span className="tnum block text-[15px] font-semibold leading-tight text-ink">{pr.pct}%</span>
-                              <span className="block text-[10.5px] text-ink-faint">accuracy</span>
+                      <Link href={`/learn/${s.id}`} className="press flex items-center gap-3 px-3.5 py-3 no-underline hover:bg-paper">
+                        <SubjectIcon icon={s.icon} accent={s.accent} size={40} tone="solid" />
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate text-[15px] font-semibold text-ink">{s.name}</span>
+                          <span className="block truncate text-[12.5px] text-ink-muted">
+                            {started ? `${started} of ${s.topics.length} topics` : `with ${t?.name}`}
+                          </span>
+                          {started > 0 && (
+                            <span className="mt-1.5 block h-[4px] overflow-hidden rounded-full bg-sunken" aria-hidden>
+                              <span className="block h-full rounded-full" style={{ width: `${Math.round((started / s.topics.length) * 100)}%`, background: s.accent }} />
                             </span>
                           )}
                         </span>
-                        <span className="mt-2.5 block truncate text-[14.5px] font-semibold text-ink">{s.name}</span>
-                        <span className="block truncate text-[12px] text-ink-muted">with {t?.name}</span>
-                        <span className="mt-auto block pt-3">
-                          <span className="block truncate text-[11.5px] text-ink-muted">
-                            {started ? `${started} of ${s.topics.length} topics studied` : 'No lessons yet'}
-                          </span>
-                          <span className="mt-1.5 block h-[5px] overflow-hidden rounded-full bg-sunken" aria-hidden>
-                            <span className="block h-full rounded-full" style={{ width: `${pct}%`, background: s.accent }} />
-                          </span>
-                        </span>
+                        {pr?.pct != null && <span className="tnum text-[14px] font-semibold text-ink">{pr.pct}%</span>}
+                        <ArrowRight className="h-4 w-4 shrink-0 text-ink-faint" />
                       </Link>
                     </li>
                   )
@@ -434,53 +434,10 @@ export default function TodayPage() {
           </div>
 
           <div className="dash-col">
-            {/* ── Streak, with the coach who keeps it ──────────────────── */}
-            <section className="dash-card dash-streak order-2 p-4 lg:order-none" aria-labelledby="streak-h">
-              <div className="flex items-start gap-3">
-                {KEMI && <Portrait character={KEMI} className="dash-face dash-face-lg" />}
-                <div className="min-w-0 flex-1">
-                  <h2 id="streak-h" className="flex items-baseline gap-1.5">
-                    {ready ? (
-                      <>
-                        <span className="tnum font-display text-[26px] leading-none text-ink">{streak}</span>
-                        <span className="text-[13px] text-ink-muted">{streak === 1 ? 'day streak' : 'day streak'}</span>
-                      </>
-                    ) : (
-                      <span className="skeleton block h-6 w-28" />
-                    )}
-                    <Flame className="ml-auto h-5 w-5 self-center" style={{ color: streak > 0 ? 'var(--streak)' : 'var(--ink-faint)' }} />
-                  </h2>
-                  <p className="mt-1 text-[13px] leading-snug text-ink-muted">
-                    <span className="font-semibold text-ink">Coach Kemi:</span> {kemiLine}
-                  </p>
-                </div>
-              </div>
-              <ol className="mt-4 flex justify-between" aria-label="This week">
-                {week.map((d, i) => (
-                  <li key={i} className="flex flex-col items-center gap-1.5" aria-label={`${d.letter}${d.studied ? ', studied' : ''}${d.isToday ? ', today' : ''}`}>
-                    <span className={`text-[10.5px] font-semibold ${d.isToday ? 'text-ink' : 'text-ink-faint'}`}>{d.letter}</span>
-                    <span
-                      className="flex h-7 w-7 items-center justify-center rounded-full"
-                      style={{
-                        background: d.studied ? 'var(--primary)' : 'var(--sunken)',
-                        border: d.isToday && !d.studied ? '1.5px dashed var(--primary)' : undefined,
-                      }}
-                    >
-                      {d.studied && <TickIcon size={11} className="text-on-primary" />}
-                    </span>
-                  </li>
-                ))}
-              </ol>
-            </section>
-
             {/* ── Practice accuracy, labelled per subject ──────────────── */}
-            <section className="dash-card dash-acc order-5 p-4 lg:order-none" aria-labelledby="acc-h">
+            {accuracy !== null && (
+            <section className="dash-card order-5 p-4 lg:order-none" aria-labelledby="acc-h">
               <h2 id="acc-h" className="margin-label">Practice accuracy</h2>
-              {accuracy === null ? (
-                <p className="mt-3 text-[13.5px] leading-relaxed text-ink-muted">
-                  No practice yet. Ten quick exam-style questions will show you where you stand.
-                </p>
-              ) : (
                 <>
                   <p className="mt-3 flex items-baseline gap-2">
                     <span className="tnum font-display text-[32px] leading-none text-ink">{accuracy}%</span>
@@ -498,35 +455,26 @@ export default function TodayPage() {
                     ))}
                   </ul>
                 </>
-              )}
             </section>
+            )}
 
             {/* ── Shortcuts ────────────────────────────────────────────── */}
-            <nav className="order-6 grid grid-cols-2 gap-2 lg:order-none" aria-label="Shortcuts">
+            <nav className="order-2 grid grid-cols-4 gap-2 lg:order-none" aria-label="Shortcuts">
               <Link href={`/practice/${practiceTarget}`} className="dash-tile press no-underline">
                 <Target className="h-[18px] w-[18px] text-primary" />
                 <span>Practice</span>
-                <small>{getSubject(practiceTarget)?.name}</small>
               </Link>
               <Link href="/cards" className="dash-tile press no-underline">
                 <Layers className="h-[18px] w-[18px] text-primary" />
-                <span>Study cards</span>
-                <small>{due ? `${due} due now` : 'All caught up'}</small>
+                <span>Cards</span>
               </Link>
               <Link href="/rooms" className="dash-tile press no-underline">
                 <Users className="h-4 w-4 text-primary" />
-                <span>Study rooms</span>
-                <small>Learn with others</small>
+                <span>Rooms</span>
               </Link>
               <Link href="/leaderboard" className="dash-tile press no-underline">
                 <BarsIcon size={16} className="text-primary" />
-                <span>Leaderboard</span>
-                <small>{rank ? `You’re #${rank}` : 'This week'}</small>
-              </Link>
-              <Link href="/cast" className="dash-tile dash-tile-wide press col-span-2 no-underline">
-                <BookOpen className="h-[18px] w-[18px] text-primary" />
-                <span>Meet the cast</span>
-                <small>Pick who teaches each subject</small>
+                <span>Ranks</span>
               </Link>
             </nav>
           </div>

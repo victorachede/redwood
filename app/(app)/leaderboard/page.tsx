@@ -2,7 +2,8 @@
 
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
-import { BarsIcon, Flame, Lock } from '@/components/icons'
+import { BarsIcon, Lock } from '@/components/icons'
+import { StreakFlame } from '@/components/StreakFlame'
 import { AppHeader } from '@/components/ui/AppHeader'
 import { Avatar } from '@/components/ui/Avatar'
 import { colorForName } from '@/app/lib/avatar'
@@ -218,7 +219,7 @@ export default function LeaderboardPage() {
                     <span className="tnum">{r.accuracy}% of {r.total}</span>
                     {r.streak > 0 && (
                       <span className="inline-flex items-center gap-1">
-                        <Flame className="h-3 w-3" style={{ color: 'var(--streak)' }} />
+                        <StreakFlame lit size={11} face={false} />
                         <span className="tnum">{r.streak}</span>
                       </span>
                     )}
