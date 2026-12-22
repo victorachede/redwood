@@ -19,6 +19,8 @@ import {
 } from '@/components/icons'
 import { getSubject } from '@/app/lib/subjects'
 import { getSession } from '@/app/lib/auth'
+import { unlockSpeech } from '@/app/lib/speak'
+import { NextClassPicker } from '@/components/call/NextClassPicker'
 import { buildLearnerProfile } from '@/app/lib/learnerProfile'
 import { recordMastery, type MasteryLevel } from '@/app/lib/progress'
 import { recordAssignment } from '@/app/lib/assignments'
@@ -35,7 +37,6 @@ import {
   type CallSummary,
 } from '@/app/lib/callBoard'
 import {
-  WORD_MS,
   connectLiveSession,
   createDemoSession,
   type CallEvent,
@@ -46,6 +47,13 @@ import { Whiteboard } from '@/components/call/Whiteboard'
 import { CallArtDefs, EndScene, StartScene } from '@/components/call/CallArt'
 import { Portrait } from '@/components/cast/Portrait'
 import { defaultTeacher, teacherFor, type Character } from '@/app/lib/cast'
+
+type Recogniser = {
+  lang: string
+  onresult: (e: { results: { transcript: string }[][] }) => void
+  onend: () => void
+  start: () => void
+}
 
 /**
  * The voice call.
@@ -64,7 +72,8 @@ const math = STIX_Two_Text({ subsets: ['latin'], weight: ['500'], style: ['norma
 const pen = Caveat({ subsets: ['latin'], weight: ['700'], variable: '--font-pen', display: 'swap' })
 
 /** The scripted lesson is for building and testing the screen, never for students. */
-const DEMO_ALLOWED = process.env.NODE_ENV !== 'production'
+// Preview builds can switch the scripted lesson on; the live site never does.
+const DEMO_ALLOWED = process.env.NODE_ENV !== 'production' || process.env.NEXT_PUBLIC_DEMO_CALL === '1'
 
 type Screen = 'checking' | 'not-voice-plan' | 'ready' | 'connecting' | 'not-configured' | 'live' | 'ended'
 type Caption = { who: 'ewin' | 'you'; words: string[]; shown: number }
@@ -97,7 +106,10 @@ export default function CallPage({ params }: { params: Promise<{ subject: string
   const [board, setBoard] = useState<BoardState>(EMPTY_BOARD)
   const [caption, setCaption] = useState<Caption | null>(null)
   const [turn, setTurn] = useState<CallTurn>('thinking')
-  const [choices, setChoices] = useState<{ options: string[]; label?: string } | null>(null)
+  const [asking, setAsking] = useState<{ label?: string } | null>(null)
+  const [mouth, setMouth] = useState(false)
+  const [draft, setDraft] = useState('')
+  const [hearing, setHearing] = useState(false)
   const [muted, setMuted] = useState(false)
   const [handUp, setHandUp] = useState(false)
   const [elapsed, setElapsed] = useState(0)
@@ -147,7 +159,8 @@ export default function CallPage({ params }: { params: Promise<{ subject: string
     session.current = null
     if (tick.current) clearInterval(tick.current)
     if (reveal.current) clearInterval(reveal.current)
-    setChoices(null)
+    setAsking(null)
+    setMouth(false)
     setHandUp(false)
     setScreen('ended')
   }, [])
@@ -181,12 +194,19 @@ export default function CallPage({ params }: { params: Promise<{ subject: string
     (e: CallEvent) => {
       switch (e.t) {
         case 'say':
-          setChoices(null)
-          showCaption('ewin', e.text, WORD_MS)
+          setAsking(null)
+          if (reveal.current) clearInterval(reveal.current)
+          setCaption({ who: 'ewin', words: e.text.split(' '), shown: 0 })
+          break
+        case 'word':
+          setCaption((c) => (c ? { ...c, shown: e.n } : c))
+          break
+        case 'mouth':
+          setMouth(e.on)
           break
         case 'heard':
-          setChoices(null)
-          showCaption('you', e.text, 200)
+          setAsking(null)
+          showCaption('you', e.text, 120)
           break
         case 'nudge':
           if (reveal.current) clearInterval(reveal.current)
@@ -196,8 +216,8 @@ export default function CallPage({ params }: { params: Promise<{ subject: string
           setTurn(e.turn)
           if (e.turn !== 'speaking') setHandUp(false)
           break
-        case 'choices':
-          setChoices({ options: e.options, label: e.label })
+        case 'ask':
+          setAsking({ label: e.label })
           break
         case 'tool':
           onTool(e.name, e.input)
@@ -218,6 +238,7 @@ export default function CallPage({ params }: { params: Promise<{ subject: string
     setMuted(false)
     setScreen('connecting')
 
+    unlockSpeech()
     const first = getSession()?.displayName?.split(' ')[0] || 'there'
     try {
       if (demo) {
@@ -247,6 +268,25 @@ export default function CallPage({ params }: { params: Promise<{ subject: string
     if (turn !== 'speaking') return
     setHandUp(true)
     session.current?.interrupt()
+  }
+
+  function send(text: string) {
+    if (!text.trim()) return
+    setDraft('')
+    session.current?.reply(text)
+  }
+
+  /** Listens once with the phone's own speech recognition, where it has one. */
+  function talk() {
+    const w = window as unknown as Record<string, new () => Recogniser>
+    const Recognition = w.SpeechRecognition ?? w.webkitSpeechRecognition
+    if (!Recognition) return
+    const r = new Recognition()
+    r.lang = 'en-NG'
+    r.onresult = (e) => send(e.results[0][0].transcript)
+    r.onend = () => setHearing(false)
+    setHearing(true)
+    r.start()
   }
 
   const fonts = `${math.variable} ${pen.variable}`
@@ -302,7 +342,7 @@ export default function CallPage({ params }: { params: Promise<{ subject: string
   const turnLabel =
     !live ? (screen === 'connecting' ? 'Connecting…' : screen === 'ended' ? 'Call ended' : 'Ready')
     : turn === 'speaking' ? `${teacher.name} is explaining`
-    : turn === 'listening' ? (choices?.label ? 'EWIN paused for you' : 'Your turn')
+    : turn === 'listening' ? (asking?.label ? 'EWIN paused for you' : 'Your turn')
     : 'Thinking…'
 
   return (
@@ -340,7 +380,7 @@ export default function CallPage({ params }: { params: Promise<{ subject: string
       <div className="vc-board-wrap">
         <Whiteboard board={board}>
           <div className="vc-tile" aria-hidden>
-            <Portrait character={teacher} talking={live && turn === 'speaking'} className="vc-tile-portrait" />
+            <Portrait character={teacher} talking={live && mouth} className="vc-tile-portrait" />
             <span className="vc-tile-name">
               <span className="vc-bars"><i /><i /><i /></span>
               {teacher.name}
@@ -364,16 +404,26 @@ export default function CallPage({ params }: { params: Promise<{ subject: string
         )}
       </div>
 
-      {live && choices && (
-        <div className="vc-answers">
-          <p className="vc-answers-label">{choices.label ?? 'Answer out loud'}{demo && ' · demo: tap to speak'}</p>
-          {choices.options.map((o, i) => (
-            <button key={o} type="button" className="vc-say press" onClick={() => { setChoices(null); session.current?.choose(i) }}>
-              <Mic className="h-4 w-4" />
-              <span>{o}</span>
-            </button>
-          ))}
-        </div>
+      {live && asking && (
+        <form
+          className="vc-answers vc-reply"
+          onSubmit={(e) => {
+            e.preventDefault()
+            send(draft)
+          }}
+        >
+          <button type="button" onClick={talk} className="vc-round press" aria-label="Say your answer" aria-pressed={hearing}>
+            <Mic className="h-5 w-5" />
+          </button>
+          <input
+            value={draft}
+            onChange={(e) => setDraft(e.target.value)}
+            placeholder={hearing ? 'Listening…' : 'Say it or type it'}
+            aria-label="Your answer"
+            autoComplete="off"
+          />
+          <button type="submit" className="vc-send press" disabled={!draft.trim()}>Send</button>
+        </form>
       )}
 
       <footer className="vc-dock pb-safe">
@@ -443,6 +493,7 @@ export default function CallPage({ params }: { params: Promise<{ subject: string
                 <li key={`c${i}`}><i className="bg-primary"><StickyNote className="h-3.5 w-3.5" /></i><span><b>Study card saved:</b> {c}</span></li>
               ))}
             </ul>
+            <NextClassPicker subjectId={subject} subjectName={subjectLabel} teacherName={teacher.name} />
             <Link href="/dashboard" className="vc-btn press no-underline">Back to Today</Link>
             <button type="button" onClick={() => setScreen('ready')} className="vc-btn vc-btn-quiet press">Call again</button>
           </div>

@@ -13,6 +13,8 @@
  * (see the call page) and it never pretends to be a real call to a student.
  */
 
+import { speak, type Speaking } from './speak.ts'
+
 export type CallTurn = 'speaking' | 'listening' | 'thinking'
 
 export type CallEvent =
@@ -20,8 +22,12 @@ export type CallEvent =
   | { t: 'heard'; text: string }
   | { t: 'turn'; turn: CallTurn }
   | { t: 'tool'; name: string; input: unknown }
-  /** Demo only: what the student could say, shown as tappable answers. */
-  | { t: 'choices'; options: string[]; label?: string }
+  /** How many words of the current line have been said. */
+  | { t: 'word'; n: number }
+  /** Whether the teacher's voice is going right now, for the mouth. */
+  | { t: 'mouth'; on: boolean }
+  /** Demo only: the floor is the student's. Nothing is suggested to them. */
+  | { t: 'ask'; label?: string }
   /** Demo only: a nudge shown in the caption while the student is quiet. */
   | { t: 'nudge'; text: string }
   | { t: 'ended' }
@@ -31,19 +37,31 @@ export interface CallSession {
   /** The student cut in: stop talking and hand over the turn. */
   interrupt(): void
   setMuted(muted: boolean): void
-  /** Demo only: the student picked one of the offered answers. */
-  choose(index: number): void
+  /** Demo only: what the student typed or said. */
+  reply(text: string): void
   end(): void
 }
-
-/** How long the screen spends on each word of a caption, in ms. */
-export const WORD_MS = 250
 
 /* ═══════════════════════════════════════════════════════════════════════════
    Demo session
    ═══════════════════════════════════════════════════════════════════════════ */
 
 class Aborted extends Error {}
+
+/** Spoken or typed maths, boiled down so the two can be compared. */
+export function plainAnswer(s: string): string {
+  return s
+    .toLowerCase()
+    .replace(/equals?( to)?/g, '=')
+    .replace(/minus|−|–/g, '-')
+    .replace(/plus/g, '+')
+    .replace(/two/g, '2')
+    .replace(/six/g, '6')
+    .replace(/ten/g, '10')
+    .replace(/four/g, '4')
+    .replace(/\bex\b/g, 'x')
+    .replace(/[\s.,!?]/g, '')
+}
 
 type Cue = [atWord: number, tool: string, input: unknown]
 
@@ -56,7 +74,8 @@ export function createDemoSession(onEvent: (e: CallEvent) => void, name = 'there
   let alive = true
   let interrupted = false
   let speed = 1
-  let pick: ((i: number) => void) | null = null
+  let hearIt: ((text: string) => void) | null = null
+  let voice: Speaking | null = null
 
   const emit = (e: CallEvent) => {
     if (alive) onEvent(e)
@@ -66,46 +85,63 @@ export function createDemoSession(onEvent: (e: CallEvent) => void, name = 'there
       setTimeout(() => (alive ? resolve() : reject(new Aborted())), ms)
     })
 
-  function choose(options: string[], label?: string, nudge?: string): Promise<number> {
+  /** Hands over the floor and waits for whatever the student comes back with. */
+  function listen(label?: string, nudge?: string): Promise<string> {
     emit({ t: 'turn', turn: 'listening' })
-    emit({ t: 'choices', options, label })
-    const timer = nudge ? setTimeout(() => emit({ t: 'nudge', text: nudge }), 8000) : null
+    emit({ t: 'ask', label })
+    const timer = nudge ? setTimeout(() => emit({ t: 'nudge', text: nudge }), 20000) : null
     return new Promise((resolve) => {
-      pick = (i) => {
+      hearIt = (text) => {
         if (timer) clearTimeout(timer)
-        pick = null
-        resolve(i)
+        hearIt = null
+        resolve(text)
       }
     })
   }
 
   async function hear(text: string) {
     emit({ t: 'heard', text })
-    await sleep(text.split(' ').length * 200 + 500)
+    await sleep(1400)
     emit({ t: 'turn', turn: 'thinking' })
-    await sleep(600)
+    await sleep(1200)
   }
 
-  async function answer(options: string[], nudge?: string): Promise<number> {
-    const i = await choose(options, undefined, nudge)
-    await hear(options[i])
-    return i
+  /** Waits for an answer and says which of the expected ones it is. */
+  async function answer(expected: RegExp[], nudge?: string): Promise<number> {
+    for (;;) {
+      const said = await listen(undefined, nudge)
+      await hear(said)
+      const i = expected.findIndex((re) => re.test(plainAnswer(said)))
+      if (i !== -1) return i
+      await say('Not that one. Look at the board again and take your time.')
+    }
   }
 
   async function sayOnce(text: string, cues: Cue[], fired: Set<number>): Promise<boolean> {
     emit({ t: 'turn', turn: 'speaking' })
     emit({ t: 'say', text })
-    const words = text.split(' ').length
-    for (let w = 0; w <= words; w++) {
-      if (interrupted) return false
+    const fire = (w: number) =>
       cues.forEach((c, i) => {
-        if (c[0] === w && !fired.has(i)) {
+        if (c[0] <= w && !fired.has(i)) {
           fired.add(i)
           emit({ t: 'tool', name: c[1], input: c[2] })
         }
       })
-      await sleep(WORD_MS * speed)
-    }
+    fire(0)
+    emit({ t: 'mouth', on: true })
+    voice = speak(text, {
+      rate: 0.9 / speed,
+      onWord: (n) => {
+        emit({ t: 'word', n })
+        fire(n)
+      },
+    })
+    await voice.done
+    voice = null
+    emit({ t: 'mouth', on: false })
+    if (!alive) throw new Aborted()
+    if (interrupted) return false
+    fire(Infinity)
     return true
   }
 
@@ -113,16 +149,18 @@ export function createDemoSession(onEvent: (e: CallEvent) => void, name = 'there
     const fired = new Set<number>()
     for (;;) {
       if (await sayOnce(text, cues, fired)) {
-        await sleep(450)
+        // A breath, so the board can be read before the next line.
+        await sleep(1500)
         return
       }
       // Cut in: stop, give the floor, then do what was asked.
       interrupted = false
       emit({ t: 'say', text: 'Yes? Go ahead.' })
-      const i = await choose(['Say that again', 'Slower, please', 'Carry on'], 'Say')
-      await hear(['Say that again', 'Slower, please', 'Carry on'][i])
-      if (i === 1) speed = 1.6
-      if (i === 2) {
+      emit({ t: 'word', n: 3 })
+      const said = await listen('Go ahead')
+      await hear(said)
+      if (/slow/i.test(said)) speed *= 1.3
+      else if (!/again|repeat|didn/i.test(said)) {
         cues.forEach((c, k) => {
           if (!fired.has(k)) emit({ t: 'tool', name: c[1], input: c[2] })
         })
@@ -157,7 +195,7 @@ export function createDemoSession(onEvent: (e: CallEvent) => void, name = 'there
     ])
 
     for (let attempt = 0; ; attempt++) {
-      const a = await answer(['2x − 6 = x + 4', '2x − 3 = x + 4'], 'Take your time. A hint: the 2 multiplies everything inside the bracket.')
+      const a = await answer([/^2x-6=x\+4$/, /^2x-3=x\+4$/], 'Take your time. A hint: the 2 multiplies everything inside the bracket.')
       if (a === 0) {
         tool('write_step', { id: 'y1', text: '2x − 6 = x + 4', by: 'student' })
         tool('mark_step', { id: 'y1', mark: 'tick' })
@@ -171,7 +209,7 @@ export function createDemoSession(onEvent: (e: CallEvent) => void, name = 'there
     }
 
     for (let attempt = 0; ; attempt++) {
-      const b = await answer(['x = 10', 'x = −2'], 'No rush. Move the x from the right first, then the minus six.')
+      const b = await answer([/^(x=)?10$/, /^(x=)?-2$/], 'No rush. Move the x from the right first, then the minus six.')
       if (b === 0) {
         tool('write_step', { id: 'y2', text: '2x − x = 4 + 6', by: 'student' })
         tool('write_step', { id: 'y3', text: 'x = 10', by: 'student' })
@@ -186,7 +224,7 @@ export function createDemoSession(onEvent: (e: CallEvent) => void, name = 'there
         [2, 'mark_step', { id: `w2-${attempt}`, circle: '− 6' }],
         [4, 'mark_step', { id: `w2-${attempt}`, note: 'sign?' }],
       ])
-      const c = await answer(['It becomes plus six', 'It stays minus six'], 'Think about the rule we wrote at the start.')
+      const c = await answer([/\+6|positive|flip|change/, /-6|stay|same/], 'Think about the rule we wrote at the start.')
       if (c === 1) await say('Not quite. Crossing the equals sign flips the sign, so minus six arrives as plus six. Try the whole step again.')
       else await say('Yes. So redo it with plus six. What is x?')
       tool('mark_step', { id: `w2-${attempt}`, strike: true })
@@ -196,7 +234,7 @@ export function createDemoSession(onEvent: (e: CallEvent) => void, name = 'there
     tool('set_phase', { phase: 'check' })
     await say('One quick check, so I know it wasn’t luck. Why did the six become positive?')
     for (;;) {
-      const d = await answer(['Because it crossed the equals sign', 'Because six is bigger than four'], 'Which rule did we write first?')
+      const d = await answer([/cross|sign|moved|otherside|flip/, /big|greater|size/], 'Which rule did we write first?')
       if (d === 0) {
         await say('Exactly. That’s the rule, and you applied it.')
         break
@@ -209,7 +247,7 @@ export function createDemoSession(onEvent: (e: CallEvent) => void, name = 'there
     tool('assign_work', { kind: 'homework', brief: 'Three linear equations where a term crosses the equals sign', topic: 'Linear equations' })
     tool('save_study_card', { front: 'What happens to a term when it crosses the equals sign?', back: 'Its sign flips: + becomes −, and − becomes +.' })
     await say('To wrap up: one rule today. I’ve added three questions like this to your Today list, and saved the rule as a study card.')
-    await sleep(600)
+    await say('Before you go. When would you like our next class?')
     emit({ t: 'ended' })
   }
 
@@ -221,15 +259,17 @@ export function createDemoSession(onEvent: (e: CallEvent) => void, name = 'there
     },
     interrupt() {
       interrupted = true
+      voice?.cancel()
     },
     setMuted() {
       /* nothing to mute in a scripted lesson */
     },
-    choose(i: number) {
-      pick?.(i)
+    reply(text: string) {
+      if (text.trim()) hearIt?.(text.trim())
     },
     end() {
       alive = false
+      voice?.cancel()
     },
   }
 }

@@ -23,6 +23,7 @@ import {
 } from '@/app/lib/progress'
 import { dueCards } from '@/app/lib/cards'
 import { getSession, type LocalUser } from '@/app/lib/auth'
+import { loadNextClass, type NextClass } from '@/app/lib/classSchedule'
 import { openAssignments, type Assignment } from '@/app/lib/assignments'
 import { reopenWork } from '@/app/lib/workGate'
 import { cachedBoard, isOptedIn } from '@/app/lib/leaderboard'
@@ -114,10 +115,12 @@ export default function TodayPage() {
   const [rank, setRank] = useState<number | null>(null)
   const [teachers, setTeachers] = useState<Record<string, Character>>(DEFAULT_TEACHERS)
   const [ready, setReady] = useState(false)
+  const [nextClass, setNextClass] = useState<NextClass | null>(null)
 
   useEffect(() => {
     const load = () => {
       setSessions(loadSessions())
+      setNextClass(loadNextClass())
       setPractice(loadPractice())
       const info = getStreakInfo()
       setStreak(info.count)
@@ -289,6 +292,16 @@ export default function TodayPage() {
                   </span>
                 )}
               </div>
+              {nextClass && (
+                <Link href={`/call/${nextClass.subjectId}`} className="dash-card press mt-2.5 block px-4 py-3.5 no-underline">
+                  <span className="block text-[14px] font-medium text-ink">
+                    {getSubject(nextClass.subjectId)?.name} class with {nextClass.teacherName}
+                  </span>
+                  <span className="block text-[12px] text-ink-muted">
+                    {new Date(nextClass.at).toLocaleString('en-NG', { weekday: 'long', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}
+                  </span>
+                </Link>
+              )}
               {planCount === 0 ? (
                 <div className="dash-card mt-2.5 px-4 py-5 text-[14px] text-ink-muted">
                   Nothing set for today. Teachers set homework as you learn, so it shows up here after a lesson.

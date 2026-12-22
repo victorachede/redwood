@@ -24,6 +24,7 @@ import { buildLearnerProfile } from '@/app/lib/learnerProfile'
 import { prepareImage, type PreparedImage } from '@/app/lib/image'
 import { Diagram } from '@/components/Diagram'
 import type { ShowDiagramInput } from '@/app/lib/tutorProtocol'
+import { ListenButton } from '@/components/ListenButton'
 import { ChatMessage, DateDivider, type ReplySnapshot } from '@/components/ChatMessage'
 import { SubjectIcon } from '@/components/SubjectIcon'
 import { Avatar } from '@/components/ui/Avatar'
@@ -686,6 +687,7 @@ export default function LearnPage({ params }: { params: Promise<{ subject: strin
                     {m.diagrams?.map((d, k) => (
                       <Diagram key={k} spec={d.spec} caption={d.caption} />
                     ))}
+                    {!streaming && m.content && <ListenButton text={m.content} />}
                   </div>
                 )}
                 </ChatMessage>

@@ -1106,3 +1106,12 @@ nav .dash-tile:nth-child(3) { background: #e2f3e9; border-color: #bfe3cd; }
 nav .dash-tile:nth-child(4) { background: #ece7fb; border-color: #d6ccf4; }
 nav .dash-tile:nth-child(5) { background: #2d2160; border-color: #2d2160; }
 nav .dash-tile:nth-child(5) span, nav .dash-tile:nth-child(5) small, nav .dash-tile:nth-child(5) svg { color: #ffffff; }
+
+/* ── Call: replying, booking, and a bigger face ─────────────────────── */
+.vc .vc-tile { width: 150px; height: 180px; }
+.vc-reply { display: flex; align-items: center; gap: 8px; }
+.vc-reply input, .vc-book input { flex: 1; min-width: 0; height: 44px; padding: 0 14px; border: 1.5px solid var(--line-strong); border-radius: var(--r-full); background: var(--surface); color: var(--ink); font-size: 16px; }
+.vc-send { height: 44px; padding: 0 16px; border-radius: var(--r-full); background: var(--primary); color: var(--on-primary); font-weight: 600; }
+.vc-send:disabled { opacity: 0.45; }
+.vc-book { margin: 14px 0; padding: 14px; border-radius: var(--r-lg); background: var(--primary-soft); text-align: left; }
+.vc-book div { display: flex; gap: 8px; margin-top: 8px; }

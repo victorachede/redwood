@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { use, useEffect, useRef, useState } from 'react'
 import { ArrowLeft, Camera, Lock, Reply, Send, X } from '@/components/icons'
 import { EwinAvatar } from '@/components/EwinAvatar'
+import { ListenButton } from '@/components/ListenButton'
 import { ChatMessage, DateDivider, type ReplySnapshot } from '@/components/ChatMessage'
 import { addCard } from '@/app/lib/cards'
 import { readTutorStream, type TutorEvent } from '@/app/lib/tutorProtocol'
@@ -323,9 +324,12 @@ export default function WorkPage({ params }: { params: Promise<{ slug: string }>
                       </p>
                     </>
                   ) : (
-                    <p className="whitespace-pre-wrap text-[15px] leading-[1.6] text-ink">
-                      {m.content}
-                    </p>
+                    <>
+                      <p className="whitespace-pre-wrap text-[15px] leading-[1.6] text-ink">
+                        {m.content}
+                      </p>
+                      {m.content && <ListenButton text={m.content} />}
+                    </>
                   )}
                 </ChatMessage>
               </div>
