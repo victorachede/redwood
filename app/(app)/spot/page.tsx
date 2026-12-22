@@ -103,6 +103,8 @@ export default function SpotPage() {
         ) : (
           <>
           <StreakPop />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/illustrations/trophy.svg" alt="" className="mx-auto mt-6 h-[150px]" />
           <Link href="/dashboard" className="press mt-6 block rounded-full border border-line py-3.5 text-center text-[15px] font-semibold text-ink no-underline">
             Back to Today
           </Link>

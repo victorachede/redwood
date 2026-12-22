@@ -1128,7 +1128,8 @@ nav .dash-tile span { font-size: 12.5px; }
 .dash-kemi b { display: block; font-size: 11.5px; color: var(--ink-muted); }
 .room-seats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 14px; }
 .room-seat { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 6px; font-size: 12px; font-weight: 600; text-align: center; color: var(--ink); }
-.room-seat i { width: 56px; height: 56px; border-radius: 50%; border: 2px dashed var(--line-strong); }
+
+
 .room-seat em { font-style: normal; font-size: 10px; font-weight: 700; padding: 1px 5px; border-radius: var(--r-full); background: var(--ink); color: var(--paper); }
 .room-mate-face { width: 56px; height: 56px; flex: none; border-radius: 50%; }
 .room-mate-face svg { width: 150%; bottom: -30%; }

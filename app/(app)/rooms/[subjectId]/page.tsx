@@ -6,6 +6,9 @@ import { AppHeader } from '@/components/ui/AppHeader'
 import { Avatar } from '@/components/ui/Avatar'
 import { getSubject } from '@/app/lib/subjects'
 import { getSession } from '@/app/lib/auth'
+import { Mark } from '@/components/ui/Mark'
+import { EmptyChair } from '@/components/ui/EmptyChair'
+import { X } from '@/components/icons'
 import { Portrait } from '@/components/cast/Portrait'
 import { getCharacter } from '@/app/lib/cast'
 import { ROOM_MATES } from '@/app/lib/roomMates'
@@ -221,7 +224,7 @@ export default function RoomPage({ params }: { params: Promise<{ subjectId: stri
             )}
             {Array.from({ length: Math.max(0, 4 - visiblePeople.length - (alone && mate ? 1 : 0)) }, (_, i) => (
               <li key={`open-${i}`} className="room-seat">
-                <i aria-hidden />
+                <EmptyChair />
                 <span className="text-ink-faint">Open seat</span>
               </li>
             ))}
@@ -249,6 +252,8 @@ export default function RoomPage({ params }: { params: Promise<{ subjectId: stri
             </>
           ) : joinable ? (
             <>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/illustrations/timer.svg" alt="" className="scene float-right -mt-1 h-[84px]" />
               <p className="margin-label">Start a focus session</p>
               <p className="mt-1.5 text-[13px] text-ink-muted">
                 Everyone in the room sees the same countdown once it starts.
@@ -289,13 +294,13 @@ export default function RoomPage({ params }: { params: Promise<{ subjectId: stri
             <div className="flex gap-2">
               {REACTIONS.map((r) => (
                 <button
-                  key={r.emoji}
+                  key={r.mark}
                   type="button"
-                  onClick={() => handleRef.current?.sendReaction(r.emoji, r.label)}
+                  onClick={() => handleRef.current?.sendReaction(r.mark, r.label)}
                   className="press flex flex-1 flex-col items-center gap-1 rounded-xl border border-line bg-surface py-3 text-[11px] font-medium text-ink-muted"
                   aria-label={r.label}
                 >
-                  <span className="text-[19px] leading-none">{r.emoji}</span>
+                  <Mark name={r.mark} size={24} />
                   {r.label}
                 </button>
               ))}
@@ -311,7 +316,7 @@ export default function RoomPage({ params }: { params: Promise<{ subjectId: stri
                 key={b.id}
                 className="rise inline-flex items-center gap-1.5 rounded-full bg-sunken px-3 py-1.5 text-[12.5px] font-medium text-ink"
               >
-                <span>{b.emoji}</span>
+                <Mark name={b.mark} size={16} />
                 {b.from.split(' ')[0]} · {b.label}
               </span>
             ))}
@@ -323,9 +328,11 @@ export default function RoomPage({ params }: { params: Promise<{ subjectId: stri
           <section className="mt-4 rounded-2xl border border-line bg-surface">
             <div className="max-h-[340px] min-h-[120px] overflow-y-auto px-4 py-3">
               {visibleMessages.length === 0 ? (
-                <p className="py-6 text-center text-[13px] text-ink-muted">
-                  No messages yet — say hello.
-                </p>
+                <div className="py-3 text-center">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src="/illustrations/audience-hands.svg" alt="" className="scene mx-auto h-[92px]" />
+                  <p className="text-[13px] text-ink-muted">No messages yet. Say hello.</p>
+                </div>
               ) : (
                 <div className="flex flex-col gap-2.5">
                   {visibleMessages.map((m) => {
@@ -411,7 +418,7 @@ export default function RoomPage({ params }: { params: Promise<{ subjectId: stri
                   onClick={() => doUnblock(id)}
                   className="rounded-full bg-sunken px-2 py-0.5 font-medium text-ink-muted"
                 >
-                  {p?.name.split(' ')[0] ?? 'Someone'} ✕
+                  {p?.name.split(' ')[0] ?? 'Someone'} <X className="inline h-3 w-3" />
                 </button>
               )
             })}

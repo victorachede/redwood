@@ -1,3 +1,4 @@
+import type { MarkName } from '@/components/ui/Mark'
 /**
  * Milestone celebrations.
  *
@@ -26,7 +27,7 @@ export type Milestone = {
   id: string
   kind: MilestoneKind
   value: number
-  emoji: string
+  mark: MarkName
   title: string
   subtitle: string
 }
@@ -62,7 +63,7 @@ function build(kind: MilestoneKind, value: number): Milestone {
         id: `streak-${value}`,
         kind,
         value,
-        emoji: '🔥',
+        mark: 'flame',
         title: `${value}-day streak`,
         subtitle: `You've studied ${value} days running. Don't stop now.`,
       }
@@ -71,7 +72,7 @@ function build(kind: MilestoneKind, value: number): Milestone {
         id: `questions-${value}`,
         kind,
         value,
-        emoji: '🎯',
+        mark: 'target',
         title: `${value} questions answered`,
         subtitle: `${value} practice questions done — real reps, real progress.`,
       }
@@ -80,7 +81,7 @@ function build(kind: MilestoneKind, value: number): Milestone {
         id: `cards-${value}`,
         kind,
         value,
-        emoji: '🗂️',
+        mark: 'cards',
         title: `${value} cards saved`,
         subtitle: `Your deck just passed ${value} cards worth remembering.`,
       }

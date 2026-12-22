@@ -1,5 +1,6 @@
 'use client'
 
+import { Mark } from '@/components/ui/Mark'
 import { useEffect, useState } from 'react'
 import type { Milestone, MilestoneKind } from '@/app/lib/milestones'
 import { checkMilestones } from '@/app/lib/milestones'
@@ -25,7 +26,7 @@ const CONFETTI = [
 const SHARE_URL = 'https://ewin.academy'
 
 function shareText(m: Milestone) {
-  return `${m.emoji} ${m.title} on EWIN — learning one idea at a time for JAMB.`
+  return `${m.title} on EWIN — learning one idea at a time for JAMB.`
 }
 
 /**
@@ -102,7 +103,7 @@ export function MilestonePopup({ milestone, onDismiss }: { milestone: Milestone;
           />
         ))}
 
-        {/* Badge: layered glow rings behind the emoji, not a flat blob. */}
+        {/* Badge: layered glow rings behind the mark, not a flat blob. */}
         <div className="pop relative mx-auto flex h-[104px] w-[104px] items-center justify-center" style={{ animationDelay: '60ms' }}>
           <span
             aria-hidden
@@ -117,7 +118,7 @@ export function MilestonePopup({ milestone, onDismiss }: { milestone: Milestone;
               boxShadow: `0 0 0 5px rgba(255,255,255,0.07), 0 18px 32px -10px ${accent.glow}`,
             }}
           />
-          <span className="relative text-[46px] leading-none">{milestone.emoji}</span>
+          <span className="relative"><Mark name={milestone.mark} size={52} /></span>
         </div>
 
         <p className="tnum relative mt-6 font-display text-[46px] leading-none text-on-dark">

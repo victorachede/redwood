@@ -32,6 +32,7 @@
  */
 
 import { Filter } from 'bad-words'
+import type { MarkName } from '@/components/ui/Mark'
 import type { RealtimeChannel } from '@supabase/supabase-js'
 import { isCloudConfigured } from '@/app/lib/backend'
 import { realtimeClient } from '@/app/lib/realtime'
@@ -50,7 +51,7 @@ export type RoomPresence = {
 }
 
 export type RoomReaction = {
-  emoji: string
+  mark: MarkName
   label: string
   from: string
   at: number
@@ -162,11 +163,11 @@ export function reportUser(input: {
 }
 
 /** A small fixed set, not freeform text — see the module docstring. */
-export const REACTIONS: { emoji: string; label: string }[] = [
-  { emoji: '🔥', label: "Let's go" },
-  { emoji: '👍', label: 'Nice one' },
-  { emoji: '💪', label: 'Keep going' },
-  { emoji: '✅', label: 'Done' },
+export const REACTIONS: { mark: MarkName; label: string }[] = [
+  { mark: 'flame', label: "Let's go" },
+  { mark: 'nice', label: 'Nice one' },
+  { mark: 'keep', label: 'Keep going' },
+  { mark: 'done', label: 'Done' },
 ]
 
 export const TIMER_MINUTES = [15, 25, 45] as const
@@ -193,7 +194,7 @@ export function activeTimer(people: RoomPresence[]): RoomPresence | null {
 
 export type RoomHandle = {
   startTimer: (minutes: number) => void
-  sendReaction: (emoji: string, label: string) => void
+  sendReaction: (mark: MarkName, label: string) => void
   /** Runs `checkMessage` and the rate limiter before ever sending. */
   sendChat: (text: string) => { ok: true } | { ok: false; reason: string }
   leave: () => void
@@ -256,8 +257,8 @@ export function joinRoom(
       me = { ...me, timerEndsAt: Date.now() + minutes * 60000, timerMinutes: minutes }
       void channel.track(me)
     },
-    sendReaction: (emoji: string, label: string) => {
-      const reaction: RoomReaction = { emoji, label, from: me.name, at: Date.now() }
+    sendReaction: (mark: MarkName, label: string) => {
+      const reaction: RoomReaction = { mark, label, from: me.name, at: Date.now() }
       void channel.send({ type: 'broadcast', event: 'reaction', payload: reaction })
     },
     sendChat: (raw: string) => {
