@@ -308,6 +308,10 @@ export function updateProfile(
           updated_at: new Date().toISOString(),
         })
         .eq('id', current.id)
+        // The query is only sent once something waits for it.
+        .then(({ error }) => {
+          if (error) console.warn('[auth] profile save failed', error)
+        })
     }
     const next = { ...current, ...patch }
     cacheSession(next)

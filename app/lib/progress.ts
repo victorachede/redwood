@@ -92,16 +92,7 @@ export function saveSession(rec: SessionRecord) {
         },
         { onConflict: 'user_id,subject_id,topic' },
       ).then(({ error }) => {
-        // If no unique constraint on subject/topic, plain insert is fine
-        if (error) {
-          void sb.from('tutor_sessions').insert({
-            user_id: uid,
-            subject_id: rec.subjectId,
-            subject_name: rec.subjectName,
-            topic: rec.topic,
-            messages: [],
-          })
-        }
+        if (error) console.warn('[sync] lesson save failed', error)
       })
     }
   }
@@ -134,6 +125,10 @@ export function savePractice(rec: PracticeRecord) {
         timed: rec.timed ?? false,
         at: new Date(rec.at).toISOString(),
       })
+        // The query is only sent once something waits for it.
+        .then(({ error }) => {
+          if (error) console.warn('[sync] practice save failed', error)
+        })
     }
   }
 }
