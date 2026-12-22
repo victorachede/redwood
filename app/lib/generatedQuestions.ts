@@ -15,7 +15,7 @@
 
 import { authHeaders } from './authHeaders'
 import { readLocal, writeLocal, isCloud } from '@/app/lib/sync'
-import { createBrowserClient, isSupabaseConfigured } from '@/app/lib/supabase'
+import { createBrowserClient, isCloudConfigured } from '@/app/lib/backend'
 import type { ExamBoard, PastQuestion } from '@/app/lib/questions'
 
 const KEY = 'ewin-genq-v1'
@@ -100,7 +100,7 @@ export async function fetchBank(
   topic: string,
   exam: ExamBoard,
 ): Promise<PastQuestion[]> {
-  if (!isSupabaseConfigured) return []
+  if (!isCloudConfigured) return []
   const sb = createBrowserClient()
   if (!sb) return []
   let q = sb
@@ -156,7 +156,7 @@ export async function topUpBank(input: {
 
 /** Pulls the whole subject's bank down once, so later drills work offline. */
 export async function warmSubject(subjectId: string): Promise<void> {
-  if (!isSupabaseConfigured) return
+  if (!isCloudConfigured) return
   await fetchBank(subjectId, '', 'JAMB').then((qs) => {
     if (!qs.length) return
     const byTopic = new Map<string, PastQuestion[]>()

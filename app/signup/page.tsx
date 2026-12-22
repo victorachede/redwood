@@ -84,7 +84,7 @@ export default function SignupPage() {
           value={password}
           onChange={setPassword}
           autoComplete="new-password"
-          placeholder="At least 6 characters"
+          placeholder="At least 8 characters"
         />
 
         {error && <AuthError>{error}</AuthError>}

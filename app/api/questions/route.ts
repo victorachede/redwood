@@ -1,6 +1,6 @@
 import Anthropic from '@anthropic-ai/sdk'
 import { NextRequest, NextResponse, after } from 'next/server'
-import { createServiceClient } from '@/app/lib/supabase'
+import { serverSql } from '@/app/lib/serverDb'
 import { guardAi } from '@/app/lib/aiGuard'
 import { getSubject } from '@/app/lib/subjects'
 import {
@@ -64,7 +64,7 @@ type Body = {
 
 export async function POST(req: NextRequest) {
   const key = process.env.ANTHROPIC_API_KEY
-  const sb = createServiceClient()
+  const sb = serverSql()
 
   let body: Body
   try {
@@ -128,7 +128,7 @@ export async function POST(req: NextRequest) {
  *  top-up (fire-and-forget via `after()`, response has already gone out). */
 async function generateAndStore(
   client: Anthropic,
-  sb: NonNullable<ReturnType<typeof createServiceClient>>,
+  sb: NonNullable<ReturnType<typeof serverSql>>,
   subjectId: string,
   subjectName: string,
   topic: string,
@@ -144,20 +144,12 @@ async function generateAndStore(
     if (kept.length) {
       // Ignore duplicates rather than failing the batch: two requests hitting
       // the same thin topic at once is normal, not an error.
-      await sb.from('generated_questions').upsert(
-        kept.map((q) => ({
-          subject_id: subjectId,
-          topic,
-          exam,
-          question: q.question,
-          options: q.options,
-          answer: q.answer,
-          explanation: q.explanation,
-          difficulty: q.difficulty,
-          verified: true,
-        })),
-        { onConflict: 'subject_id,question_key', ignoreDuplicates: true },
-      )
+      for (const q of kept) {
+        await sb`
+          INSERT INTO generated_questions (subject_id, topic, exam, question, options, answer, explanation, difficulty, verified)
+          VALUES (${subjectId}, ${topic}, ${exam}, ${q.question}, ${JSON.stringify(q.options)}, ${q.answer}, ${q.explanation}, ${q.difficulty}, true)
+          ON CONFLICT (subject_id, question_key) DO NOTHING`
+      }
     }
 
     return { generated: kept.length, rejected: drafted.length - kept.length }
@@ -181,21 +173,18 @@ type BankRow = {
 }
 
 async function readBank(
-  sb: NonNullable<ReturnType<typeof createServiceClient>>,
+  sb: NonNullable<ReturnType<typeof serverSql>>,
   subjectId: string,
   topic: string,
   exam: ExamBoard,
 ) {
-  const { data } = await sb
-    .from('generated_questions')
-    .select('id, topic, exam, question, options, answer, explanation, difficulty')
-    .eq('subject_id', subjectId)
-    .eq('topic', topic)
-    .eq('exam', exam)
-    .eq('verified', true)
-    .order('created_at', { ascending: false })
-    .limit(40)
-  return (data ?? []) as unknown as BankRow[]
+  const rows = await sb`
+    SELECT id, topic, exam, question, options, answer, explanation, difficulty
+    FROM generated_questions
+    WHERE subject_id = ${subjectId} AND topic = ${topic} AND exam = ${exam} AND verified
+    ORDER BY created_at DESC
+    LIMIT 40`
+  return rows as BankRow[]
 }
 
 /* ── Pass one: write ──────────────────────────────────────────────────── */

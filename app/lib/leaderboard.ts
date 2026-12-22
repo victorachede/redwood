@@ -6,7 +6,7 @@
  * make up. This module only fetches and caches.
  */
 
-import { createBrowserClient, isSupabaseConfigured } from '@/app/lib/supabase'
+import { createBrowserClient, isCloudConfigured } from '@/app/lib/backend'
 import { getSession } from '@/app/lib/auth'
 import { readLocal, writeLocal, isCloud, push, db } from '@/app/lib/sync'
 
@@ -53,7 +53,7 @@ export function cachedBoard(): LeaderboardRow[] {
  * second is a small lie the UI has no business telling.
  */
 export async function fetchBoard(limit = 50): Promise<LeaderboardRow[] | null> {
-  if (!isSupabaseConfigured) return null
+  if (!isCloudConfigured) return null
   const sb = createBrowserClient()
   if (!sb) return null
 

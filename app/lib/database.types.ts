@@ -1,13 +1,6 @@
 /**
- * Generated from the live Supabase schema.
- *
- * Regenerate after any migration:
- *   supabase gen types typescript --project-id suwgpfzzxmwogsdkuote
- *
- * This file is the reason a renamed or mistyped column is a build error
- * rather than a warning in a student's console at 10pm. The client was
- * untyped until a `onConflict: 'user_id,front'` that no index could satisfy
- * made the case for it.
+ * The shape of neon/schema.sql. Change the two together, so a renamed or
+ * mistyped column is a build error rather than a warning in a student's console.
  */
 
 export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[]

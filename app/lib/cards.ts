@@ -1,7 +1,7 @@
 /** Study cards: localStorage + Supabase sync when signed in */
 
 import { getSession } from '@/app/lib/auth'
-import { createBrowserClient, isSupabaseConfigured } from '@/app/lib/supabase'
+import { createBrowserClient, isCloudConfigured } from '@/app/lib/backend'
 import { db, push } from '@/app/lib/sync'
 import { SUBJECTS } from '@/app/lib/subjects'
 import { schedule, type Grade } from '@/app/lib/cardSchedule'
@@ -176,7 +176,7 @@ export function stripStudyCardsBlock(text: string): string {
 /** Merge remote cards into local (by front text). */
 export async function hydrateCardsFromCloud(): Promise<void> {
   const uid = userId()
-  if (!uid || !isSupabaseConfigured) return
+  if (!uid || !isCloudConfigured) return
   const sb = createBrowserClient()
   if (!sb) return
 

@@ -8,7 +8,7 @@
  */
 
 import { getSession } from '@/app/lib/auth'
-import { createBrowserClient, isSupabaseConfigured } from '@/app/lib/supabase'
+import { createBrowserClient, isCloudConfigured } from '@/app/lib/backend'
 
 const KEY = 'ewin-avatar-v1'
 const SIZE = 256
@@ -58,7 +58,7 @@ export function saveAvatar(a: Avatar) {
   window.dispatchEvent(new Event('ewin-avatar'))
 
   const uid = getSession()?.id
-  if (uid && isSupabaseConfigured) {
+  if (uid && isCloudConfigured) {
     const sb = createBrowserClient()
     void sb
       ?.from('profiles')
@@ -73,7 +73,7 @@ export function saveAvatar(a: Avatar) {
 /** Pulls the saved avatar down on sign-in, so it follows the student. */
 export async function hydrateAvatarFromCloud(): Promise<void> {
   const uid = getSession()?.id
-  if (!uid || !isSupabaseConfigured) return
+  if (!uid || !isCloudConfigured) return
   const sb = createBrowserClient()
   if (!sb) return
 

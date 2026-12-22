@@ -5,7 +5,7 @@ import { AuthShell, AuthField, AuthSubmit, AuthError } from '@/components/AuthSh
 import { useRouter } from 'next/navigation'
 import { FormEvent, useEffect, useState } from 'react'
 import { getSession, requestPasswordReset, refreshSession } from '@/app/lib/auth'
-import { isSupabaseConfigured } from '@/app/lib/supabase'
+import { isCloudConfigured } from '@/app/lib/backend'
 
 export default function ForgotPasswordPage() {
   const router = useRouter()
@@ -32,7 +32,7 @@ export default function ForgotPasswordPage() {
       return
     }
     setMessage(res.message)
-    if (!isSupabaseConfigured) {
+    if (!isCloudConfigured) {
       // Local mode: go straight to set new password
       router.push('/reset-password')
     }
@@ -42,7 +42,7 @@ export default function ForgotPasswordPage() {
     <AuthShell
       title="Forgot password"
       subtitle={
-        isSupabaseConfigured
+        isCloudConfigured
           ? 'Enter your email and we will send a reset link.'
           : 'Enter the email you used on this device to set a new password.'
       }
@@ -70,7 +70,7 @@ export default function ForgotPasswordPage() {
         )}
 
         <AuthSubmit loading={loading}>
-          {isSupabaseConfigured ? 'Send reset link' : 'Continue'}
+          {isCloudConfigured ? 'Send reset link' : 'Continue'}
         </AuthSubmit>
       </form>
     </AuthShell>

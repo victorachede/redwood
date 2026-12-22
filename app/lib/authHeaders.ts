@@ -1,4 +1,4 @@
-import { createBrowserClient } from './supabase'
+import { createBrowserClient } from './backend'
 
 /** The signed-in student's token, for routes that check who is asking. */
 export async function authHeaders(): Promise<Record<string, string>> {

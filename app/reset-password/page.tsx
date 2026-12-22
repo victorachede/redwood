@@ -6,7 +6,7 @@ import { FormEvent, useEffect, useState } from 'react'
 import { setNewPassword } from '@/app/lib/auth'
 import { PasswordField } from '@/components/PasswordField'
 import { AuthShell, AuthField, AuthSubmit, AuthError } from '@/components/AuthShell'
-import { isSupabaseConfigured } from '@/app/lib/supabase'
+import { isCloudConfigured } from '@/app/lib/backend'
 
 export default function ResetPasswordPage() {
   const router = useRouter()
@@ -45,7 +45,7 @@ export default function ResetPasswordPage() {
     <AuthShell
       title="Set new password"
       subtitle={
-        isSupabaseConfigured
+        isCloudConfigured
           ? 'Choose a new password for your account.'
           : 'Choose a new password for the account on this device.'
       }
@@ -61,7 +61,7 @@ export default function ResetPasswordPage() {
         </p>
       ) : (
         <form onSubmit={onSubmit} className="mt-8 space-y-4">
-          {!isSupabaseConfigured && (
+          {!isCloudConfigured && (
             <AuthField
               label="Email"
               type="email"
@@ -75,7 +75,7 @@ export default function ResetPasswordPage() {
             value={password}
             onChange={setPassword}
             autoComplete="new-password"
-            minLength={6}
+            minLength={8}
             label="New password"
           />
           <PasswordField
@@ -84,7 +84,7 @@ export default function ResetPasswordPage() {
             value={confirm}
             onChange={setConfirm}
             autoComplete="new-password"
-            minLength={6}
+            minLength={8}
             label="Confirm password"
           />
 

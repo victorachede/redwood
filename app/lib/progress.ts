@@ -1,7 +1,7 @@
 /** Progress: localStorage cache + Supabase sync when signed in */
 
 import { getSession } from '@/app/lib/auth'
-import { createBrowserClient, isSupabaseConfigured } from '@/app/lib/supabase'
+import { createBrowserClient, isCloudConfigured } from '@/app/lib/backend'
 import { db, isCloud, push, readLocal, writeLocal, announceSync } from '@/app/lib/sync'
 import type { ShowDiagramInput } from '@/app/lib/tutorProtocol'
 import type { Json } from '@/app/lib/database.types'
@@ -79,7 +79,7 @@ export function saveSession(rec: SessionRecord) {
   touchStreak()
 
   const uid = userId()
-  if (uid && isSupabaseConfigured) {
+  if (uid && isCloudConfigured) {
     const sb = createBrowserClient()
     if (sb) {
       void sb.from('tutor_sessions').upsert(
@@ -90,7 +90,7 @@ export function saveSession(rec: SessionRecord) {
           topic: rec.topic,
           updated_at: new Date(rec.at).toISOString(),
         },
-        { onConflict: 'id' },
+        { onConflict: 'user_id,subject_id,topic' },
       ).then(({ error }) => {
         // If no unique constraint on subject/topic, plain insert is fine
         if (error) {
@@ -122,7 +122,7 @@ export function savePractice(rec: PracticeRecord) {
   touchStreak()
 
   const uid = userId()
-  if (uid && isSupabaseConfigured) {
+  if (uid && isCloudConfigured) {
     const sb = createBrowserClient()
     if (sb) {
       void sb.from('practice_attempts').insert({
@@ -257,7 +257,7 @@ export async function saveTutorMessages(input: {
   messages: TutorMessage[]
 }) {
   const uid = userId()
-  if (!uid || !isSupabaseConfigured) return
+  if (!uid || !isCloudConfigured) return
   const sb = createBrowserClient()
   if (!sb) return
 
@@ -282,7 +282,7 @@ export async function saveTutorMessages(input: {
 
 export async function hydrateProgressFromCloud(): Promise<void> {
   const uid = userId()
-  if (!uid || !isSupabaseConfigured) return
+  if (!uid || !isCloudConfigured) return
   const sb = createBrowserClient()
   if (!sb) return
 
@@ -379,7 +379,7 @@ export async function loadTutorMessages(
   topic: string,
 ): Promise<TutorMessage[] | null> {
   const uid = userId()
-  if (!uid || !isSupabaseConfigured) return null
+  if (!uid || !isCloudConfigured) return null
   const sb = createBrowserClient()
   if (!sb) return null
   const { data } = await sb

@@ -13,7 +13,7 @@
  * misses, card scheduling, avatar — now round-trips through Postgres.
  */
 
-import { createBrowserClient, isSupabaseConfigured } from '@/app/lib/supabase'
+import { createBrowserClient, isCloudConfigured } from '@/app/lib/backend'
 import { getSession } from '@/app/lib/auth'
 
 export function currentUserId(): string | null {
@@ -22,11 +22,11 @@ export function currentUserId(): string | null {
 
 /** True when writes should go to Postgres rather than staying local. */
 export function isCloud(): boolean {
-  return Boolean(isSupabaseConfigured && currentUserId())
+  return Boolean(isCloudConfigured && currentUserId())
 }
 
 export function db() {
-  if (!isSupabaseConfigured) return null
+  if (!isCloudConfigured) return null
   return createBrowserClient()
 }
 

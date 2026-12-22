@@ -33,7 +33,8 @@
 
 import { Filter } from 'bad-words'
 import type { RealtimeChannel } from '@supabase/supabase-js'
-import { createBrowserClient, isSupabaseConfigured } from '@/app/lib/supabase'
+import { isCloudConfigured } from '@/app/lib/backend'
+import { realtimeClient } from '@/app/lib/realtime'
 import { getSession } from '@/app/lib/auth'
 import { loadAvatar, colorForName } from '@/app/lib/avatar'
 import { db, push } from '@/app/lib/sync'
@@ -172,7 +173,7 @@ export const TIMER_MINUTES = [15, 25, 45] as const
 
 /** Presence needs a stable identity, so a room needs a real account. */
 export function canJoinRoom(): boolean {
-  return Boolean(isSupabaseConfigured && getSession())
+  return Boolean(isCloudConfigured && getSession())
 }
 
 function channelName(subjectId: string) {
@@ -211,7 +212,7 @@ export function joinRoom(
     onChat: (message: RoomChatMessage) => void
   },
 ): RoomHandle | null {
-  const sb = createBrowserClient()
+  const sb = realtimeClient()
   const session = getSession()
   if (!sb || !session) return null
 
@@ -286,7 +287,7 @@ export function joinRoom(
  * tracking, so browsing the list does not itself add a ghost occupant.
  */
 export function watchRoomCount(subjectId: string, onCount: (n: number) => void): () => void {
-  const sb = createBrowserClient()
+  const sb = realtimeClient()
   if (!sb) {
     onCount(0)
     return () => {}

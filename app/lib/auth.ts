@@ -1,9 +1,9 @@
 /**
- * Auth: Supabase when env is configured, else localStorage fallback.
+ * Auth: Neon when env is configured, else localStorage fallback.
  * Pages use async signUp/signIn/signOut; getSession remains sync-friendly via cache.
  */
 
-import { createBrowserClient, isSupabaseConfigured } from '@/app/lib/supabase'
+import { createBrowserClient, isCloudConfigured } from '@/app/lib/backend'
 
 export type LocalUser = {
   id: string
@@ -68,7 +68,7 @@ function readCache(): LocalUser | null {
 
 /** Sync session read for UI (uses cache; call refreshSession on mount for accuracy). */
 export function getSession(): LocalUser | null {
-  if (isSupabaseConfigured) {
+  if (isCloudConfigured) {
     return readCache()
   }
   const s = read()
@@ -78,9 +78,9 @@ export function getSession(): LocalUser | null {
   return toPublic(u)
 }
 
-/** Pull latest session from Supabase into local cache. */
+/** Pull latest session from the server into local cache. */
 export async function refreshSession(): Promise<LocalUser | null> {
-  if (!isSupabaseConfigured) return getSession()
+  if (!isCloudConfigured) return getSession()
   const sb = createBrowserClient()
   if (!sb) return null
   const { data } = await sb.auth.getSession()
@@ -101,7 +101,7 @@ async function profileFromAuthUser(
 ): Promise<LocalUser> {
   const sb = createBrowserClient()
   let displayName =
-    (typeof meta?.display_name === 'string' && meta.display_name) ||
+    [meta?.display_name, meta?.displayName, meta?.name].find((v): v is string => typeof v === 'string' && v !== '') ||
     (email ? email.split('@')[0] : 'Student')
   let plan: 'free' | 'pro' | 'voice' = 'free'
   let examFocus = 'JAMB'
@@ -111,6 +111,10 @@ async function profileFromAuthUser(
 
   if (sb) {
     const { data } = await sb.from('profiles').select('*').eq('id', id).maybeSingle()
+    if (!data && email) {
+      // First sign-in: make the student's row.
+      await sb.from('profiles').upsert({ id, email, display_name: displayName })
+    }
     if (data) {
       displayName = data.display_name || displayName
       plan = data.plan === 'pro' ? 'pro' : data.plan === 'voice' ? 'voice' : 'free'
@@ -143,15 +147,15 @@ export async function signUp(input: {
   const displayName = input.displayName.trim() || email.split('@')[0]
 
   if (!email.includes('@')) return { ok: false, error: 'Enter a valid email.' }
-  if (password.length < 6) return { ok: false, error: 'Password must be at least 6 characters.' }
+  if (password.length < 8) return { ok: false, error: 'Password must be at least 8 characters.' }
 
-  if (isSupabaseConfigured) {
+  if (isCloudConfigured) {
     const sb = createBrowserClient()
     if (!sb) return { ok: false, error: 'Auth is not configured.' }
     const { data, error } = await sb.auth.signUp({
       email,
       password,
-      options: { data: { display_name: displayName } },
+      options: { data: { displayName } },
     })
     if (error) return { ok: false, error: error.message }
     if (!data.user) return { ok: false, error: 'Could not create account.' }
@@ -196,7 +200,7 @@ export async function signIn(input: {
   const email = input.email.trim().toLowerCase()
   const password = input.password
 
-  if (isSupabaseConfigured) {
+  if (isCloudConfigured) {
     const sb = createBrowserClient()
     if (!sb) return { ok: false, error: 'Auth is not configured.' }
     const { data, error } = await sb.auth.signInWithPassword({ email, password })
@@ -232,7 +236,7 @@ export async function signIn(input: {
 export async function signInWithGoogle(
   redirectPath = '/dashboard',
 ): Promise<{ ok: false; error: string } | void> {
-  if (!isSupabaseConfigured) {
+  if (!isCloudConfigured) {
     return { ok: false, error: 'Google sign-in is not set up yet.' }
   }
   const sb = createBrowserClient()
@@ -252,7 +256,7 @@ export async function signInWithGoogle(
 }
 
 export async function signOut(): Promise<void> {
-  if (isSupabaseConfigured) {
+  if (isCloudConfigured) {
     const sb = createBrowserClient()
     await sb?.auth.signOut()
   }
@@ -291,7 +295,7 @@ export function updateProfile(
   const current = getSession()
   if (!current) return { ok: false, error: 'Not signed in.' }
 
-  if (isSupabaseConfigured) {
+  if (isCloudConfigured) {
     const sb = createBrowserClient()
     if (sb) {
       void sb
@@ -326,16 +330,31 @@ export function updateProfile(
   return { ok: true, user: pub }
 }
 
-export function changePassword(input: {
+type AuthResult = Promise<{ error: { message?: string } | null }>
+
+/** Password calls the Supabase-style adapter does not cover. */
+function passwordApi() {
+  const auth = createBrowserClient()?.auth as unknown as
+    | {
+        getBetterAuthInstance(): {
+          changePassword(input: { currentPassword: string; newPassword: string }): AuthResult
+          resetPassword(input: { newPassword: string; token: string }): AuthResult
+        }
+      }
+    | undefined
+  return auth?.getBetterAuthInstance()
+}
+
+export async function changePassword(input: {
   current: string
   next: string
-}): { ok: true } | { ok: false; error: string } {
-  if (input.next.length < 6) return { ok: false, error: 'New password must be at least 6 characters.' }
-  if (isSupabaseConfigured) {
-    const sb = createBrowserClient()
-    if (!sb) return { ok: false, error: 'Auth is not configured.' }
-    // Fire and forget update; Supabase requires recent login for security
-    void sb.auth.updateUser({ password: input.next })
+}): Promise<{ ok: true } | { ok: false; error: string }> {
+  if (input.next.length < 8) return { ok: false, error: 'New password must be at least 8 characters.' }
+  if (isCloudConfigured) {
+    const auth = passwordApi()
+    if (!auth) return { ok: false, error: 'Auth is not configured.' }
+    const { error } = await auth.changePassword({ currentPassword: input.current, newPassword: input.next })
+    if (error) return { ok: false, error: error.message || 'Could not change the password.' }
     return { ok: true }
   }
   const current = getSession()
@@ -351,7 +370,7 @@ export function changePassword(input: {
 export function deleteAccount(
   password: string,
 ): { ok: true } | { ok: false; error: string } {
-  if (isSupabaseConfigured) {
+  if (isCloudConfigured) {
     // Client cannot delete auth user without service role; sign out and clear local
     void signOut()
     return { ok: true }
@@ -377,7 +396,7 @@ export async function requestPasswordReset(
   const email = emailRaw.trim().toLowerCase()
   if (!email.includes('@')) return { ok: false, error: 'Enter a valid email.' }
 
-  if (isSupabaseConfigured) {
+  if (isCloudConfigured) {
     const sb = createBrowserClient()
     if (!sb) return { ok: false, error: 'Auth is not configured.' }
     const redirectTo =
@@ -417,13 +436,16 @@ export async function setNewPassword(
   next: string,
   opts?: { email?: string },
 ): Promise<{ ok: true } | { ok: false; error: string }> {
-  if (next.length < 6) return { ok: false, error: 'Password must be at least 6 characters.' }
+  if (next.length < 8) return { ok: false, error: 'Password must be at least 8 characters.' }
 
-  if (isSupabaseConfigured) {
-    const sb = createBrowserClient()
-    if (!sb) return { ok: false, error: 'Auth is not configured.' }
-    const { error } = await sb.auth.updateUser({ password: next })
-    if (error) return { ok: false, error: error.message }
+  if (isCloudConfigured) {
+    const auth = passwordApi()
+    if (!auth) return { ok: false, error: 'Auth is not configured.' }
+    // The emailed link carries a one-time token.
+    const token = new URLSearchParams(window.location.search).get('token')
+    if (!token) return { ok: false, error: 'Open the reset link from your email again.' }
+    const { error } = await auth.resetPassword({ newPassword: next, token })
+    if (error) return { ok: false, error: error.message || 'That link has expired.' }
     return { ok: true }
   }
 
@@ -453,7 +475,7 @@ export function subscribeToAuth(onChange: () => void): () => void {
   window.addEventListener('ewin-auth', handler)
   // Supabase auth state
   let unsub: (() => void) | undefined
-  if (isSupabaseConfigured) {
+  if (isCloudConfigured) {
     const sb = createBrowserClient()
     if (sb) {
       const { data } = sb.auth.onAuthStateChange(() => {

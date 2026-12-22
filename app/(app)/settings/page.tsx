@@ -148,10 +148,10 @@ export default function SettingsPage() {
     setToast('Saved')
   }
 
-  function savePassword(e: React.FormEvent) {
+  async function savePassword(e: React.FormEvent) {
     e.preventDefault()
     setPassErr(null)
-    const res = changePassword({ current: curPass, next: newPass })
+    const res = await changePassword({ current: curPass, next: newPass })
     if (!res.ok) {
       setPassErr(res.error)
       return
@@ -310,7 +310,7 @@ export default function SettingsPage() {
                     value={newPass}
                     onChange={setNewPass}
                     autoComplete="new-password"
-                    minLength={6}
+                    minLength={8}
                     required={false}
                   />
                 </Row>
