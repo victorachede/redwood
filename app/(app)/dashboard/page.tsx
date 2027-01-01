@@ -12,7 +12,9 @@ import { Avatar } from '@/components/ui/Avatar'
 import { Portrait } from '@/components/cast/Portrait'
 import { defaultTeacher, getCharacter, teacherFor, type Character } from '@/app/lib/cast'
 import { StreakPop } from '@/components/StreakPop'
-import { dayKey as studyDay } from '@/app/lib/progress'
+import { dayKey as studyDay, loadStudyDays } from '@/app/lib/progress'
+import { heatmap, studiedDays } from '@/app/lib/studyDays'
+import { StreakGrid } from '@/components/StreakGrid'
 import { kemiLine } from '@/app/lib/kemi'
 import {
   getStreakInfo,
@@ -58,37 +60,6 @@ function greeting() {
 
 function dayKey(d: Date) {
   return d.toISOString().slice(0, 10)
-}
-
-const DAY_LETTERS = ['M', 'T', 'W', 'T', 'F', 'S', 'S']
-
-/**
- * The current week's Mon–Sun strip, each day marked studied, today, or
- * unknown. `getStreakInfo` only ever preserves the current unbroken run —
- * there is no per-day log — so a day only reads as studied when it falls
- * inside that run counting back from `last`. Anything the streak can't
- * vouch for renders as a plain dot, not a false "missed".
- */
-function useWeekStrip(count: number, last: string | null) {
-  return useMemo(() => {
-    const today = new Date()
-    const monday = new Date(today)
-    monday.setDate(today.getDate() - ((today.getDay() + 6) % 7))
-    const lastDate = last ? new Date(`${last}T00:00:00`) : null
-
-    return Array.from({ length: 7 }, (_, i) => {
-      const d = new Date(monday)
-      d.setDate(monday.getDate() + i)
-      const key = dayKey(d)
-      const isToday = key === dayKey(today)
-      let studied = false
-      if (lastDate && count > 0) {
-        const diff = Math.round((lastDate.getTime() - d.getTime()) / 86400000)
-        studied = diff >= 0 && diff < count
-      }
-      return { letter: DAY_LETTERS[i], isToday, studied }
-    })
-  }, [count, last])
 }
 
 /** "2 hours ago", "yesterday", "4 days ago". */
@@ -171,7 +142,15 @@ export default function TodayPage() {
   }, [])
 
   const last = sessions[0]
-  const week = useWeekStrip(streak, streakLast)
+  const weeks = useMemo(
+    () =>
+      heatmap(
+        studiedDays(loadStudyDays(), [...sessions, ...practice].map((r) => r.at), { count: streak, last: streakLast }),
+        studyDay(),
+        18,
+      ),
+    [sessions, practice, streak, streakLast],
+  )
 
   const practiceBySubject = useMemo(
     () =>
@@ -290,13 +269,7 @@ export default function TodayPage() {
                   <StreakFlame lit={streak > 0} size={36} />
                   <p>{streak > 0 ? `${streak} day streak` : 'Light your flame'}</p>
                 </div>
-                <ol className="td-week" aria-label="This week">
-                  {week.map((d, i) => (
-                    <li key={i} data-today={d.isToday} data-studied={d.studied} aria-label={`${d.letter}${d.studied ? ', studied' : ''}${d.isToday ? ', today' : ''}`}>
-                      {d.letter}
-                    </li>
-                  ))}
-                </ol>
+                <StreakGrid weeks={weeks} />
                 {KEMI && (
                   <div className="td-kemi">
                     <Portrait character={KEMI} className="td-face" />

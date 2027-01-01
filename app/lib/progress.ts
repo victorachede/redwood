@@ -52,6 +52,7 @@ export type PracticeRecord = {
 const SESSIONS_KEY = 'ewin-sessions'
 const PRACTICE_KEY = 'ewin-practice'
 const STREAK_KEY = 'ewin-streak'
+const DAYS_KEY = 'ewin-days'
 
 export function dayKey(d = new Date()) {
   return d.toISOString().slice(0, 10)
@@ -154,6 +155,16 @@ export function takeFlamePop(): number | null {
   }
 }
 
+/** How many things were finished on each day. */
+export function loadStudyDays(): Record<string, number> {
+  if (typeof window === 'undefined') return {}
+  try {
+    return JSON.parse(localStorage.getItem(DAYS_KEY) || '{}') as Record<string, number>
+  } catch {
+    return {}
+  }
+}
+
 export function touchStreak(): number {
   if (typeof window === 'undefined') return 0
   try {
@@ -162,6 +173,10 @@ export function touchStreak(): number {
       count?: number
     }
     const today = dayKey()
+    const days = loadStudyDays()
+    days[today] = (days[today] || 0) + 1
+    // A year and a bit is more than the graph ever draws.
+    localStorage.setItem(DAYS_KEY, JSON.stringify(Object.fromEntries(Object.entries(days).sort().slice(-400))))
     const yesterday = dayKey(new Date(Date.now() - 86400000))
     let count = raw.count || 0
     if (raw.last === today) {
@@ -255,6 +270,7 @@ export function clearStudyData() {
   localStorage.removeItem(SESSIONS_KEY)
   localStorage.removeItem(PRACTICE_KEY)
   localStorage.removeItem(STREAK_KEY)
+  localStorage.removeItem(DAYS_KEY)
 }
 
 /** Pull remote practice/sessions into local cache (best-effort). */
