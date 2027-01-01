@@ -82,3 +82,36 @@
 /* Stops that are still shut. */
 .tp-locked .tp-stop { background: #efede8; color: var(--ink-muted); }
 .tp-locked .tp-name { color: var(--ink-muted); }
+
+/* The lesson itself (lc): the teacher's words sit straight on the page. */
+.lc-top { display: flex; align-items: center; gap: 10px; width: 100%; max-width: 40rem; min-height: 72px; margin: 0 auto; padding: 0 14px; }
+.lc-top .ln-face { width: 44px; height: 44px; }
+.lc .ln-gutter { display: none; }
+.lc .ln-col { max-width: 100%; flex: 1; }
+.lc .ln-row { margin-top: 22px; align-items: flex-start; }
+.lc .ln-row-same { margin-top: 10px; }
+.lc .ln-who { margin: 0 0 4px; font-weight: 700; color: var(--primary); }
+.lc .ln-bubble { padding: 0; border: 0; border-radius: 0; background: none; }
+.lc .ln-bubble p { font-size: 17px; line-height: 1.6; }
+.lc .ln-row-mine .ln-col { flex: 0 1 auto; max-width: 82%; }
+.lc .ln-row-mine .ln-who { display: none; }
+.lc .ln-row-mine .ln-bubble { padding: 12px 20px; border: 2px solid var(--ink); border-radius: 28px 28px 8px 28px; background: #ffcb45; }
+.lc .ln-reply { opacity: .55; }
+.lc .ln-turn { margin: 14px 0 0; padding: 0; border: 0; border-radius: 0; background: none; }
+.lc .ln-turn small { font-size: 14px; color: var(--ink-muted); }
+.lc .ln-turn p { font-size: 25px; font-weight: 700; line-height: 1.3; }
+.lc .ln-turn p::first-line { background: none; }
+.lc .ln-bubble button[aria-pressed] { min-height: 44px; margin-top: 4px; padding: 0 18px; border: 2px solid var(--ink); border-radius: 99px; background: #fff; color: var(--ink); font-size: 14px; }
+.lc .ln-compose { border-top: 0; }
+.lc .ln-field { margin-bottom: 4px; border-radius: 32px; }
+.lc-board { display: block; width: 100%; max-width: 320px; height: auto; margin: 0 auto; overflow: visible; }
+.lc-wait { display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: center; min-height: 60dvh; text-align: center; }
+.lc-wait h2 { margin-top: 18px; font-size: 30px; font-weight: 700; line-height: 1.15; }
+.lc-wait em { font-style: normal; color: var(--primary); }
+.lc-chalk { stroke-dasharray: 1 2; animation: lc-chalk 2.6s ease-in-out infinite both; }
+.lc-piece { animation: lc-piece 1.3s ease-in-out infinite; }
+.lc-pen { animation: lc-pen 2.6s ease-in-out infinite both; }
+@keyframes lc-chalk { 0% { stroke-dashoffset: 1; opacity: 0; } 5% { opacity: 1; } 55%, 85% { stroke-dashoffset: 0; opacity: 1; } 100% { stroke-dashoffset: 0; opacity: 0; } }
+@keyframes lc-piece { 50% { transform: translate(-22px, -8px); } }
+@keyframes lc-pen { 55%, 85% { transform: translate(48px, -2px); } }
+@media (prefers-reduced-motion: reduce) { .lc-chalk, .lc-piece, .lc-pen { animation: none; stroke-dashoffset: 0; } }

@@ -32,6 +32,7 @@ import { ListenButton } from '@/components/ListenButton'
 import { ChatMessage, DateDivider, type ReplySnapshot } from '@/components/ChatMessage'
 import '@/components/lesson.css'
 import { Signpost } from '@/components/TopicArt'
+import { Chalking, Scribbling } from '@/components/ChatArt'
 import { TopicTest } from '@/components/TopicTest'
 import { openUpTo, passedIndex, savePass, testFor } from '@/app/lib/topicGate'
 import { questionsForSubject } from '@/app/lib/questions'
@@ -82,17 +83,6 @@ async function readTutorError(res: Response): Promise<string> {
   return 'Something went wrong. Try again.'
 }
 
-function Thinking() {
-  return (
-    <div className="rise flex items-center gap-1.5 px-1 py-2">
-      <span className="dot" />
-      <span className="dot" />
-      <span className="dot" />
-      <span className="ml-1 text-[12.5px] text-ink-faint">EWIN is thinking</span>
-    </div>
-  )
-}
-
 /**
  * Splits a tutor reply into explanation and its check question.
  * The question is the point of the whole app, so it gets its own block in
@@ -137,8 +127,6 @@ export default function LearnPage({ params }: { params: Promise<{ subject: strin
   const meta = getSubject(subject)
   const subjectLabel =
     meta?.name ?? subject.charAt(0).toUpperCase() + subject.slice(1).replace(/-/g, ' ')
-  /** Subject accent, used on the work the tutor assigns. */
-  const accent = meta?.accent ?? 'var(--primary)'
 
   const [topic, setTopic] = useState<string | null>(null)
   // The subject's default teacher until the student's own pick is read from storage.
@@ -539,36 +527,33 @@ export default function LearnPage({ params }: { params: Promise<{ subject: strin
 
   // ── Chat ──────────────────────────────────────────────────────────────────
   return (
-    <main className="flex h-dvh flex-col overflow-hidden bg-paper text-ink">
+    <main className="lc flex h-dvh flex-col overflow-hidden bg-paper text-ink">
       {/* Header */}
-      <header className="ln-top shrink-0">
-        <div>
-          <button
-            type="button"
-            onClick={() => {
-              setStarted(false)
-              setMessages([])
-              setTopic(null)
-              setError(null)
-              setPendingWork(null)
-              setSuggestedCards([])
-            }}
-            className="ln-round press"
-            aria-label="Back to topics"
-          >
-            <ArrowLeft className="h-5 w-5" />
-          </button>
-          <span className="ln-title">
-            <b>{topic ?? subjectLabel}</b>
-            <small>
-              {subjectLabel} with {teacher.name}
-            </small>
-          </span>
-          {subject !== 'english' && <Calculator />}
-          <Link href={`/call/${subject}`} className="ln-round press" aria-label={`Call ${teacher.name}`}>
-            <Phone className="h-5 w-5" />
-          </Link>
-        </div>
+      <header className="lc-top shrink-0">
+        <button
+          type="button"
+          onClick={() => {
+            setStarted(false)
+            setMessages([])
+            setTopic(null)
+            setError(null)
+            setPendingWork(null)
+            setSuggestedCards([])
+          }}
+          className="ln-round press"
+          aria-label="Back to topics"
+        >
+          <ArrowLeft className="h-5 w-5" />
+        </button>
+        <Portrait character={teacher} className="ln-face" />
+        <span className="ln-title">
+          <b>{teacher.name}</b>
+          <small>{topic ?? subjectLabel}</small>
+        </span>
+        {subject !== 'english' && <Calculator />}
+        <Link href={`/call/${subject}`} className="ln-round press" aria-label={`Call ${teacher.name}`}>
+          <Phone className="h-5 w-5" />
+        </Link>
       </header>
 
       {/* Messages */}
@@ -643,19 +628,24 @@ export default function LearnPage({ params }: { params: Promise<{ subject: strin
             )
           })}
 
-          {loading && messages[messages.length - 1]?.role !== 'tutor' && (
+          {loading && messages.length === 0 && (
+            <div className="lc-wait">
+              <Chalking />
+              <h2>
+                {teacher.name} is <em>setting up.</em>
+              </h2>
+            </div>
+          )}
+          {loading && messages.length > 0 && messages[messages.length - 1]?.role !== 'tutor' && (
             <ChatMessage isStudent={false} tutor={teacher} grouped={false}>
-              <Thinking />
+              <Scribbling />
             </ChatMessage>
           )}
 
           {/* Work the tutor assigned — a card you tap, not a redirect */}
           {pendingWork && (
-            <div className="rise rounded-2xl border border-line bg-surface p-4">
-              <p
-                className="text-[10.5px] font-semibold uppercase tracking-[0.14em]"
-                style={{ color: accent }}
-              >
+            <div className="rise mt-7">
+              <p className="text-[20px] font-bold">
                 {pendingWork.kind === 'classwork' ? 'Classwork' : 'Homework'} ready
               </p>
               <p className="mt-1.5 text-[14.5px] leading-relaxed text-ink">{pendingWork.brief}</p>
@@ -671,15 +661,14 @@ export default function LearnPage({ params }: { params: Promise<{ subject: strin
                       brief: w.brief,
                     })
                   }}
-                  className="press rounded-xl px-4 py-2.5 text-[13.5px] font-medium text-white"
-                  style={{ background: accent }}
+                  className="press min-h-[48px] rounded-full border-2 border-line bg-primary px-6 text-[15px] font-bold text-on-primary"
                 >
                   Start {pendingWork.kind}
                 </button>
                 <button
                   type="button"
                   onClick={() => setPendingWork(null)}
-                  className="press rounded-xl border border-line px-4 py-2.5 text-[13.5px] font-medium text-ink-muted"
+                  className="press min-h-[48px] rounded-full border-2 border-line bg-surface px-6 text-[15px] font-bold"
                 >
                   Not now
                 </button>
@@ -689,15 +678,15 @@ export default function LearnPage({ params }: { params: Promise<{ subject: strin
 
           {/* Cards the tutor offered */}
           {suggestedCards.length > 0 && (
-            <div className="rise rounded-2xl border border-line bg-surface p-4">
-              <p className="text-[10.5px] font-semibold uppercase tracking-[0.14em] text-ink-muted">
+            <div className="rise mt-7">
+              <p className="text-[20px] font-bold">
                 Save for revision
               </p>
               <ul className="mt-2.5 space-y-2">
                 {suggestedCards.map((c) => (
                   <li
                     key={c.front}
-                    className="flex items-start justify-between gap-3 rounded-xl bg-sunken px-3 py-2.5"
+                    className="flex items-center justify-between gap-3 border-t-2 border-line pt-2.5"
                   >
                     <span className="min-w-0 flex-1 text-[13.5px] leading-snug text-ink">
                       {c.front}
@@ -713,7 +702,7 @@ export default function LearnPage({ params }: { params: Promise<{ subject: strin
                         })
                         setSuggestedCards((s) => s.filter((x) => x.front !== c.front))
                       }}
-                      className="press shrink-0 rounded-full bg-primary px-3 py-1 text-[11.5px] font-medium text-on-primary"
+                      className="press min-h-[44px] shrink-0 rounded-full border-2 border-line bg-[#ffcb45] px-5 text-[14px] font-bold"
                     >
                       Save
                     </button>
