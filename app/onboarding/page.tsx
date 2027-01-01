@@ -1,9 +1,9 @@
 'use client'
 
-import { useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { useRouter } from 'next/navigation'
 import { Gabarito } from 'next/font/google'
-import { updateProfile } from '@/app/lib/auth'
+import { getSession, updateProfile } from '@/app/lib/auth'
 import { burst } from '@/components/landing/Motion'
 import { SUBJECTS } from '@/app/lib/subjects'
 import { SchoolBag } from '@/components/SchoolBag'
@@ -19,6 +19,13 @@ export default function OnboardingPage() {
   const bag = useRef<HTMLDivElement>(null)
   // How far each drawing has to travel to land in the bag.
   const [way, setWay] = useState<Record<string, CSSProperties>>({})
+
+  // Coming back to change them: the bag already holds what was picked before.
+  useEffect(() => {
+    // Browser storage, so it can only be read once the page is on screen.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setSubjects(getSession()?.focusSubjects ?? [])
+  }, [])
 
   function finish(patch: { focusSubjects?: string[] }) {
     updateProfile(patch)
@@ -72,7 +79,10 @@ export default function OnboardingPage() {
                 <span className="lps-item3">
                   <SubjectDrawing n={n} decor={false} />
                 </span>
-                <span className="lps-name">{s.name}</span>
+                <span className="lps-name">
+                  {s.name}
+                  {packed && <i> {subjects.indexOf(s.id) + 1}</i>}
+                </span>
               </button>
             )
           })}

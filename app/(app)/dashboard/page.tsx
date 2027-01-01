@@ -250,7 +250,9 @@ export default function TodayPage() {
           {ready ? <p className="mt-1.5 text-[14.5px] text-ink-muted">{status}</p> : <div className="skeleton mt-3 h-4 w-64" />}
         </header>
 
+        {/* Nothing to show a flame for until a first lesson or practice is done. */}
         {/* ── Streak: our own flame, and the week it has been burning ──── */}
+        {ready && (streak > 0 || sessions.length > 0 || practice.length > 0) && (
         <section className="dash-fire mb-4" aria-label="Your streak">
           <StreakFlame lit={streak > 0} size={64} />
           <div className="min-w-0 flex-1">
@@ -276,6 +278,7 @@ export default function TodayPage() {
             </div>
           )}
         </section>
+        )}
 
         <InstallPrompt />
 
@@ -414,7 +417,10 @@ export default function TodayPage() {
             <section className="order-4 lg:order-none" aria-labelledby="subj-h">
               <div className="flex items-baseline justify-between">
                 <h2 id="subj-h" className="margin-label">Your subjects</h2>
-                <Link href="/cast" className="-my-3 inline-flex min-h-[44px] items-center text-[12.5px] font-semibold text-primary no-underline">Change teachers</Link>
+                <span className="flex gap-4">
+                  <Link href="/onboarding" className="-my-3 inline-flex min-h-[44px] items-center text-[12.5px] font-semibold text-primary no-underline">Change subjects</Link>
+                  <Link href="/cast" className="-my-3 inline-flex min-h-[44px] items-center text-[12.5px] font-semibold text-primary no-underline">Change teachers</Link>
+                </span>
               </div>
               <ul className="dash-card mt-2.5 divide-y divide-line overflow-hidden">
                 {orderedSubjects.map((s) => {
