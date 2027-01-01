@@ -140,8 +140,7 @@ export default function PricingPage() {
               Simple pricing
             </h1>
             <p className="mx-auto mt-4 max-w-md text-[15px] leading-relaxed text-on-hero opacity-80">
-              Free to start. Pro when you want timed mocks and unlimited
-              drills for JAMB.
+              Free to start. Pro when you want timed mocks for JAMB.
             </p>
 
             {/* Interval toggle */}

@@ -38,11 +38,10 @@ export const PLANS: Record<PlanId, Plan> = {
     name: 'Pro',
     priceMonthlyNgn: 2500,
     priceYearlyNgn: 20000,
-    blurb: 'Timed mocks, deeper practice, and priority tutor.',
+    blurb: 'Timed mocks and priority tutor.',
     features: [
       'Everything in Free',
       'Timed JAMB mocks',
-      'Unlimited practice & weak-spot drills',
       'Exam-mode filters + score history',
       'Priority tutor responses',
     ],
