@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { colorForName, loadAvatar, onAvatarChange, type Avatar as AvatarData } from '@/app/lib/avatar'
+import { loadAvatar, onAvatarChange, type Avatar as AvatarData } from '@/app/lib/avatar'
 
 /**
  * A student's profile picture: their photo if they set one, otherwise their
@@ -36,7 +36,9 @@ export function Avatar({
   const label = (name || 'You').trim()
   const initial = label.slice(0, 1).toUpperCase()
   const photo = color ? undefined : avatar.photo
-  const bg = color || avatar.color || colorForName(label)
+  // Your own avatar is sunny until you pick a colour.
+  const own = color || avatar.color
+  const bg = own || '#ffd43b'
 
   return (
     <span
@@ -51,7 +53,7 @@ export function Avatar({
         <img src={photo} alt="" className="h-full w-full object-cover" />
       ) : (
         <span
-          className="font-semibold text-white"
+          className={`font-semibold ${own ? 'text-white' : 'text-ink'}`}
           style={{ fontSize: Math.round(size * 0.42), lineHeight: 1 }}
         >
           {initial}

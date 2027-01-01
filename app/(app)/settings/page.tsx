@@ -232,6 +232,8 @@ export default function SettingsPage() {
   }
 
   const days = stats?.streak ?? 0
+  // No flame until there is something to light it with.
+  const started = days > 0 || weeks.some((w) => w.some((d) => d.count > 0))
 
   return (
     <main className="pk min-h-dvh">
@@ -251,25 +253,29 @@ export default function SettingsPage() {
           </div>
         )}
 
-        <section aria-label="Your streak">
-          <StreakFlame lit={days > 0} size={170} className="me-flame" />
-          <p className="me-days">
-            {days} {days === 1 ? 'day' : 'days'}
-          </p>
-          <p className="me-say">{days > 0 ? 'Study today to keep it burning.' : 'Finish one lesson to wake your flame.'}</p>
-          {weeks.length > 0 && <StreakGrid weeks={weeks} />}
-        </section>
+        {started && (
+          <section aria-label="Your streak">
+            <StreakFlame lit={days > 0} size={170} className="me-flame" />
+            <p className="me-days">
+              {days} {days === 1 ? 'day' : 'days'}
+            </p>
+            <p className="me-say">{days > 0 ? 'Study today to keep it burning.' : 'Study today to light it again.'}</p>
+            {weeks.length > 0 && <StreakGrid weeks={weeks} />}
+          </section>
+        )}
 
-        <dl className="me-nums">
-          <div>
-            <dd>{stats?.topicCount ?? 0}</dd>
-            <dt>topics done</dt>
-          </div>
-          <div>
-            <dd>{stats?.accuracyPct != null ? `${stats.accuracyPct}%` : '0%'}</dd>
-            <dt>answers right</dt>
-          </div>
-        </dl>
+        {started && (
+          <dl className="me-nums">
+            <div>
+              <dd>{stats?.topicCount ?? 0}</dd>
+              <dt>topics done</dt>
+            </div>
+            <div>
+              <dd>{stats?.accuracyPct != null ? `${stats.accuracyPct}%` : '0%'}</dd>
+              <dt>answers right</dt>
+            </div>
+          </dl>
+        )}
 
         <div className="me-menu">
           <Panel title="Your details" icon={<RowIcon name="details" />} open={open === 'profile'} onToggle={() => flip('profile')}>

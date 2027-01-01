@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from 'react'
 import { Camera, Trash2 } from '@/components/icons'
 import {
   AVATAR_COLORS,
-  colorForName,
   loadAvatar,
   prepareAvatar,
   saveAvatar,
@@ -55,7 +54,7 @@ export function AvatarPicker({ name, onDone }: { name: string; onDone?: (msg: st
     onDone?.('Photo removed')
   }
 
-  const active = avatar.color || colorForName(name || 'You')
+  const active = avatar.color
 
   return (
     <div className="flex items-start gap-4">

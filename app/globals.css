@@ -26,9 +26,9 @@
   color-scheme: light;
 
   /* Surfaces — warm, paper-like */
-  --paper: #fff7e8;
+  --paper: #ffffff;
   --surface: #ffffff;
-  --sunken: #f6ecd8;
+  --sunken: #f3f3f1;
   --raised: #ffffff;
 
   /* Ink */
@@ -44,7 +44,7 @@
   /* Lines */
   --line: #161613;
   --line-strong: #161613;
-  --faded: #d9cfbb;
+  --faded: #dedcd6;
 
   /* Biro blue — every action, every link */
   --primary: #22457f;

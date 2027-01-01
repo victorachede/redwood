@@ -182,11 +182,11 @@ export function Flame({ lit, size = 48, className = '' }: { lit: boolean; size?:
     <svg className={`fl ${lit ? 'fl-lit' : 'fl-off'} ${className}`} width={size} height={size} viewBox="0 0 100 104" aria-hidden>
       <g stroke="#161613" strokeWidth={small ? 5 : 2.8} strokeLinecap="round" strokeLinejoin="round">
         <g className="fl-body">
-          <path d={outer} fill={lit ? '#ff9a6b' : '#d9cfbb'} stroke="none" transform="translate(5 3.5)" />
-          <path d={outer} fill={lit ? '#ffe0d6' : '#f6f0e2'} />
+          <path d={outer} fill={lit ? '#d9430f' : '#dedcd6'} stroke="none" transform="translate(5 3.5)" />
+          <path d={outer} fill={lit ? '#ff7a30' : '#f4f3ef'} />
           <g className="fl-core">
-            <path d={inner} fill={lit ? '#ffc93d' : '#d9cfbb'} stroke="none" transform="translate(3.5 2.5)" />
-            <path d={inner} fill={lit ? '#ffefc0' : '#fff'} />
+            <path d={inner} fill={lit ? '#f29d00' : '#dedcd6'} stroke="none" transform="translate(3.5 2.5)" />
+            <path d={inner} fill={lit ? '#ffd43b' : '#fff'} />
           </g>
         </g>
         {!small && (
