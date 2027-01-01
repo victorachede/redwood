@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { use, useEffect, useRef, useState } from 'react'
 import { authHeaders } from '@/app/lib/authHeaders'
-import { ArrowLeft, Camera, Check, FileText, Plus, Reply, X, Phone } from '@/components/icons'
+import { ArrowLeft, Camera, FileText, Plus, Reply, X, Phone } from '@/components/icons'
 import { getSubject } from '@/app/lib/subjects'
 import {
   saveSession,
@@ -492,7 +492,7 @@ export default function LearnPage({ params }: { params: Promise<{ subject: strin
                     </svg>
                   )}
                   <button type="button" disabled={loading} onClick={() => void startSession(t)} className="tp-stop press" aria-label={`Start ${t}`}>
-                    {saved ? <Check className="h-8 w-8" /> : idx + 1}
+                    {idx + 1}
                   </button>
                   <div className="tp-label">
                     <button type="button" disabled={loading} onClick={() => void startSession(t)} className="tp-name">
