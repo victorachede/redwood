@@ -133,11 +133,7 @@ export default function LeaderboardPage() {
                 style={{ '--at': `${((myScore - league.min) / (next.league.min - league.min)) * 100}%`, '--fill': league.colour } as React.CSSProperties}
               >
                 <i />
-                <span aria-hidden>
-                  <svg viewBox="0 0 26 26" width="26" height="26">
-                    <path d="M8 9v3M18 9v3M7 16Q13 22 19 16" fill="none" stroke="#161613" strokeWidth="2.2" strokeLinecap="round" />
-                  </svg>
-                </span>
+                <span aria-hidden>You</span>
                 <Medal league={next.league} size={46} />
               </div>
             </>
