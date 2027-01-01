@@ -16,9 +16,9 @@ import { MilestonePopup, useMilestoneCheck } from '@/components/MilestonePopup'
 import { Diagram } from '@/components/Diagram'
 import { canAccessTimedMocks, isPro } from '@/app/lib/billing'
 import { getSession } from '@/app/lib/auth'
-import { Art } from '@/components/Drawings'
 import { PracticeScene } from '@/components/PracticeScene'
-import { ProgressLine, Verdict } from '@/components/QuizArt'
+import { ProgressLine } from '@/components/QuizArt'
+import { Finish, Right, Thinking, Wrong } from '@/components/QuizScene'
 import '@/components/pick.css'
 
 type Phase = 'idle' | 'active' | 'done'
@@ -210,8 +210,8 @@ export default function PracticePage({ params }: { params: Promise<{ subject: st
         {milestone && <MilestonePopup milestone={milestone} onDismiss={dismissMilestone} />}
 
         <div className="pk-in">
-          <div className="pq-art">
-            <Art name={pct >= 70 ? 'trophy' : pct >= 50 ? 'target' : 'sprout'} />
+          <div className="pt-6">
+            <Finish />
           </div>
           <h1>
             {correctCount} of <em>{attempted}.</em>
@@ -276,6 +276,8 @@ export default function PracticePage({ params }: { params: Promise<{ subject: st
       <div className="pq-body">
         {q && (
           <div key={q.id} className="pq-card rise">
+            {!revealed && !q.figure && <Thinking />}
+            {revealed && <div className="pq-react">{right ? <Right /> : <Wrong />}</div>}
             <h2>{q.question}</h2>
 
             {q.figure && (
@@ -310,7 +312,6 @@ export default function PracticePage({ params }: { params: Promise<{ subject: st
 
             {revealed && (
               <div className="pq-why" aria-live="polite">
-                <Verdict right={right} />
                 <h3>{right ? 'Correct!' : picked ? 'Not quite.' : 'Time up.'}</h3>
                 <p>{q.explanation}</p>
               </div>

@@ -64,6 +64,7 @@
 
 /* Practice, while answering: one question, nothing else to tap. */
 body:has(.pq) .tb, body:has(.pq) .h-tabbar { display: none; }
+body:has(.pq) .app-body { padding-bottom: 0; }
 .pq { display: flex; flex-direction: column; height: 100dvh; overflow: hidden; }
 .pq-top { display: flex; align-items: center; gap: 12px; width: 100%; max-width: 30rem; min-height: 72px; margin: 0 auto; padding: 0 18px; }
 .pq-top .pk-back { flex: none; cursor: pointer; }
@@ -84,18 +85,38 @@ body:has(.pq) .tb, body:has(.pq) .h-tabbar { display: none; }
 .pq-why { margin-top: 22px; }
 .pq-why h3 { font-size: 26px; font-weight: 700; }
 .pq-why p { margin-top: 6px; font-size: 16px; line-height: 1.55; color: var(--ink-muted); }
-.pq-verdict { display: block; width: 120px; height: 120px; margin: 0 auto 6px; overflow: visible; }
-.pq-blob { transform-origin: 60px 60px; animation: pq-pop .45s cubic-bezier(.2, 1.7, .4, 1) both; }
-.pq-stroke { stroke-dasharray: 1 2; animation: pq-draw .35s .25s ease-out both; }
-.pq-sparks { animation: pz-twk 1.4s ease-in-out infinite; transform-origin: 60px 60px; }
 .pq-foot { width: 100%; max-width: 30rem; margin: 0 auto; padding-left: 22px; padding-right: 22px; }
-.pq-art { width: min(250px, 72%); margin: 26px auto 0; }
-.pq-art svg { width: 100%; height: auto; overflow: visible; }
 .pq-missed { margin-top: 34px; text-align: left; }
 .pq-missed h2 { font-size: 22px; font-weight: 700; }
 .pq-missed li { padding: 16px 0; border-top: 2px solid var(--ink); margin-top: 12px; font-size: 15px; line-height: 1.5; list-style: none; }
 .pq-missed li p + p { margin-top: 4px; color: var(--ink-muted); }
 .pq-missed strong { color: var(--ink); }
-@keyframes pq-pop { from { transform: scale(0) rotate(-25deg); } }
-@keyframes pq-draw { from { stroke-dashoffset: 1; opacity: 0; } 1% { opacity: 1; } to { stroke-dashoffset: 0; } }
-@media (prefers-reduced-motion: reduce) { .pq-blob, .pq-stroke, .pq-sparks { animation: none; } }
+/* The practice scenes */
+.qs { display: block; flex: none; width: 100%; max-width: 300px; height: min(180px, 21dvh); margin: 0 auto 10px; overflow: visible; }
+.pq-react .qs { height: min(210px, 27dvh); margin: 0 auto 4px; }
+.qs-swing { transform-origin: 150px 4px; animation: qs-swing 2.8s ease-in-out infinite alternate; }
+.qs-glow { animation: qs-glow 1.4s ease-in-out infinite; }
+.qs-pop { transform-box: fill-box; transform-origin: 30% 100%; animation: qs-pop 3.6s cubic-bezier(.2, 1.5, .4, 1) infinite both; }
+.qs-late { animation-delay: 1.2s; }
+.qs-twk { transform-box: fill-box; transform-origin: center; animation: pz-twk 1.8s ease-in-out infinite; }
+.qs-trail { animation: qs-trail 1.2s linear infinite; }
+.qs-fly { animation: qs-arrive .7s cubic-bezier(.2, 1.4, .4, 1) both, qs-float 2.2s .7s ease-in-out infinite; }
+.qs-stamp { transform-box: fill-box; transform-origin: center; animation: qs-stamp .45s .45s cubic-bezier(.2, 1.8, .4, 1) both; }
+.qs-rub { animation: qs-rub 1.6s ease-in-out infinite; }
+.qs-fade { animation: qs-fade 3.2s ease-in-out infinite; }
+.qs-crumb { animation: qs-crumb 1.6s ease-in infinite; }
+.qs-flag { animation: qs-flag 1.8s ease-in-out infinite alternate; }
+.qs-hop { transform-origin: 150px 164px; animation: qs-hop 1.4s ease-in-out infinite; }
+@keyframes qs-swing { from { transform: rotate(-6deg); } to { transform: rotate(6deg); } }
+@keyframes qs-glow { 50% { opacity: .15; } }
+@keyframes qs-pop { 0% { transform: scale(0); } 12%, 85% { transform: scale(1); } 100% { transform: scale(0); } }
+@keyframes qs-trail { to { stroke-dashoffset: -24; } }
+@keyframes qs-arrive { from { transform: translate(-110px, 70px) rotate(-18deg) scale(.5); } }
+@keyframes qs-float { 50% { transform: translate(6px, -9px) rotate(2deg); } }
+@keyframes qs-stamp { from { transform: scale(0) rotate(-40deg); } }
+@keyframes qs-rub { 25% { transform: translate(-46px, 6px); } 50% { transform: translate(-4px, 2px); } 75% { transform: translate(-40px, 16px); } }
+@keyframes qs-fade { 0%, 15% { opacity: 1; } 65%, 85% { opacity: .15; } }
+@keyframes qs-crumb { 0% { transform: translateY(-8px); opacity: 0; } 30% { opacity: 1; } 100% { transform: translateY(26px); opacity: 0; } }
+@keyframes qs-flag { from { transform: rotate(-9deg); } to { transform: rotate(9deg); } }
+@keyframes qs-hop { 0%, 60%, 100% { transform: translateY(0) scale(1); } 15% { transform: translateY(0) scale(1.06, .92); } 35% { transform: translateY(-16px) scale(.97, 1.04); } 50% { transform: translateY(0) scale(1.04, .95); } }
+@media (prefers-reduced-motion: reduce) { .qs * { animation: none !important; } }

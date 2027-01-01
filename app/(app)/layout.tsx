@@ -14,7 +14,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
         <CloudSync />
         <TabBar />
         {/* Leave room for the bar/rail so nothing hides behind it */}
-        <div className="pb-[calc(60px+env(safe-area-inset-bottom))] md:pb-0 md:pl-[76px] lg:pl-[210px]">
+        <div className="app-body pb-[calc(var(--tabbar-h)+env(safe-area-inset-bottom))] md:pb-0 md:pl-[76px] lg:pl-[210px]">
           {children}
         </div>
       </div>
