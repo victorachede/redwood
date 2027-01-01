@@ -172,38 +172,39 @@ export function Art({ name }: { name: ArtName }) {
   )
 }
 
-/** The EWIN flame: awake while a streak is alive, dozing when there is none. */
+/** The EWIN flame, drawn like the padlock on sign-in: ink line, colour sitting
+ *  off it. Pale and dozing when there is no streak. */
 export function Flame({ lit, size = 48, className = '' }: { lit: boolean; size?: number; className?: string }) {
   const small = size < 32
+  const outer = 'M52 6 Q54 20 68 31 Q73 26 71 19 Q88 37 86 60 Q83 91 49 92 Q16 91 14 62 Q13 45 27 32 Q26 43 35 47 Q31 22 52 6Z'
+  const inner = 'M51 42 Q53 53 62 59 Q70 67 67 77 Q63 88 50 88 Q36 88 33 77 Q32 67 41 59 Q41 66 46 66 Q43 53 51 42Z'
   return (
-    <svg className={`fl ${lit ? 'fl-lit' : 'fl-off'} ${className}`} width={size} height={size} viewBox="0 0 100 100" aria-hidden>
-      <g stroke="#161613" strokeWidth={small ? 5 : 3.2} strokeLinecap="round" strokeLinejoin="round">
+    <svg className={`fl ${lit ? 'fl-lit' : 'fl-off'} ${className}`} width={size} height={size} viewBox="0 0 100 104" aria-hidden>
+      <g stroke="#161613" strokeWidth={small ? 5 : 2.8} strokeLinecap="round" strokeLinejoin="round">
         <g className="fl-body">
-          <path d="M52 5 Q55 20 68 31 Q72 24 71 18 Q89 37 87 60 Q85 93 50 95 Q15 93 13 62 Q12 44 27 31 Q26 42 34 46 Q30 22 52 5Z" fill={lit ? '#f4643a' : '#d9cfbb'} />
-          <path className="fl-core" d="M51 38 Q54 50 64 57 Q72 65 70 76 Q66 91 50 91 Q33 90 30 76 Q29 64 40 55 Q40 63 45 64 Q42 50 51 38Z" fill={lit ? '#ffc23d' : '#eee7d6'} />
-          {lit ? (
-            !small && (
-              <g fill="none">
-                <path d="M41 72 h.5 M59 72 h.5" strokeWidth={6} />
-                <path d="M43 79 Q50 86 57 79" />
-                <path d="M22 60 Q22 50 29 44" stroke="#fff" strokeWidth={4} />
-              </g>
-            )
-          ) : (
-            !small && <path d="M37 73 q4 4 8 0 M55 73 q4 4 8 0 M46 82 h8" fill="none" />
-          )}
+          <path d={outer} fill={lit ? '#ff9a6b' : '#d9cfbb'} stroke="none" transform="translate(5 3.5)" />
+          <path d={outer} fill={lit ? '#ffe0d6' : '#f6f0e2'} />
+          <g className="fl-core">
+            <path d={inner} fill={lit ? '#ffc93d' : '#d9cfbb'} stroke="none" transform="translate(3.5 2.5)" />
+            <path d={inner} fill={lit ? '#ffefc0' : '#fff'} />
+          </g>
         </g>
-        {!small && (lit ? (
-          <g fill="#ffc23d">
-            <circle className="fl-ember" cx="14" cy="26" r="3.5" />
-            <circle className="fl-ember fl-ember-2" cx="88" cy="22" r="3" />
-          </g>
-        ) : (
+        {!small && (
           <g fill="none">
-            <path className="fl-zz" d="M76 24 h10 l-10 11 h10" />
-            <path className="fl-zz fl-ember-2" d="M88 7 h7 l-7 8 h7" />
+            <path d="M14 99 Q50 97 88 99.5" />
+            {lit ? (
+              <>
+                <path className="fl-ember" d="M9 26h10M14 21v10" />
+                <path className="fl-ember fl-ember-2" d="M84 20h8M88 16v8" />
+              </>
+            ) : (
+              <>
+                <path className="fl-zz" d="M76 24 h10 l-10 11 h10" />
+                <path className="fl-zz fl-ember-2" d="M88 7 h7 l-7 8 h7" />
+              </>
+            )}
           </g>
-        ))}
+        )}
       </g>
     </svg>
   )

@@ -102,3 +102,22 @@ export function Way({ name }: { name: keyof typeof WAYS }) {
     </svg>
   )
 }
+
+const ROW = {
+  details: ['M6 27 L9 18.5 L24 4 Q29 5.5 30 10 L15.5 25Z', 'M20.5 7.5 L26.5 13.5 M9 18.5 L15.5 25 M19 30 Q25 28 31 30', '#ffefc0', '#ffc93d'],
+  password: ['M7 15 Q17 13 27.5 15 Q29 23 27 30 Q17 31.5 7.5 30 Q5.5 23 7 15Z', 'M11 14.5 Q9.5 4 17.5 4 Q25 4.5 23 14.5 M17.5 20 V25', '#e8e0ff', '#b7a4f7'],
+  teachers: ['M17 5 Q26 5 25 15 Q23.5 24 16.5 23 Q9 21.5 9.5 13 Q11 4.5 19 5.5', 'M4 31 Q8 25 17 26 Q27 25 30.5 31 M8 12 Q13 13 20 8 Q22 12 26 12 M14 16 v.5 M21 16 v.5', '#d6f3e3', '#6fd19b'],
+  history: ['M5 11 Q17 9 29 11 Q28 21 28.5 30 Q17 31.5 6 30 Q6.5 20 5 11Z', 'M3.5 11 L5 5 Q17 3.5 29 5 L30.5 11 M13 17 Q17 16 21.5 17', '#ffe0d6', '#ff9a6b'],
+} as const
+
+export function RowIcon({ name }: { name: keyof typeof ROW }) {
+  const [shape, lines, fill, shade] = ROW[name]
+  return (
+    <svg viewBox="0 0 34 34" width="40" height="40" aria-hidden style={{ overflow: 'visible', flex: 'none' }}>
+      <g stroke={ink} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+        <Off d={shape} fill={fill} shade={shade} by={2.6} />
+        <path d={lines} fill="none" />
+      </g>
+    </svg>
+  )
+}

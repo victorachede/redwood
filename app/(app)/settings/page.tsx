@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
-import { ArrowLeft, BookOpen, Check, LayersIcon, LogOut, PencilIcon, Lock } from '@/components/icons'
+import { Check, LogOut } from '@/components/icons'
 import { EwinAvatar } from '@/components/EwinAvatar'
 import {
   changePassword,
@@ -17,6 +17,10 @@ import {
 import { clearStudyData, dayKey, getStreakInfo, getUsageStats, loadPractice, loadSessions, loadStudyDays, type UsageStats } from '@/app/lib/progress'
 import { PasswordField } from '@/components/PasswordField'
 import { AvatarPicker } from '@/components/ui/AvatarPicker'
+import { Avatar } from '@/components/ui/Avatar'
+import { RowIcon } from '@/components/Sketch'
+import '@/components/pick.css'
+import '@/components/me.css'
 import { AppHeader } from '@/components/ui/AppHeader'
 import { StreakFlame } from '@/components/StreakFlame'
 import { StreakGrid } from '@/components/StreakGrid'
@@ -73,24 +77,21 @@ const inputClass =
   'w-full rounded-xl border border-line bg-paper px-3.5 py-3 text-[15px] text-ink outline-none transition-colors focus:border-primary'
 
 /** One line of the menu; tapping it opens its form underneath. */
-function Panel({ title, sub, icon, open, onToggle, children }: {
+function Panel({ title, icon, open, onToggle, children }: {
   title: string
-  sub?: string
   icon: React.ReactNode
   open: boolean
   onToggle: () => void
   children: React.ReactNode
 }) {
   return (
-    <div className="border-b border-line last:border-b-0">
-      <button type="button" onClick={onToggle} aria-expanded={open} className="set-row press">
-        <span className="set-icon">{icon}</span>
-        <span className="min-w-0 flex-1">
-          <span className="block text-[15px] font-semibold text-ink">{title}</span>
-          {sub && <span className="block truncate text-[12.5px] text-ink-muted">{sub}</span>}
-        </span>
+    <div>
+      <button type="button" onClick={onToggle} aria-expanded={open} className="me-row press">
+        {icon}
+        <span>{title}</span>
+        <i aria-hidden>{open ? '−' : '+'}</i>
       </button>
-      {open && <div className="border-t border-line bg-paper/60">{children}</div>}
+      {open && <div className="me-form">{children}</div>}
     </div>
   )
 }
@@ -99,6 +100,7 @@ export default function SettingsPage() {
   const router = useRouter()
   const [user, setUser] = useState<LocalUser | null>(null)
   const [stats, setStats] = useState<UsageStats | null>(null)
+  const [photoOpen, setPhotoOpen] = useState(false)
   const [weeks, setWeeks] = useState<Day[][]>([])
   const [toast, setToast] = useState<string | null>(null)
   const [hydrated, setHydrated] = useState(false)
@@ -129,7 +131,7 @@ export default function SettingsPage() {
     }
     setStats(getUsageStats())
     const at = [...loadSessions(), ...loadPractice()].map((r) => r.at)
-    setWeeks(heatmap(studiedDays(loadStudyDays(), at, getStreakInfo()), dayKey(), 18))
+    setWeeks(heatmap(studiedDays(loadStudyDays(), at, getStreakInfo()), dayKey(), 13))
   }
 
   useEffect(() => {
@@ -229,46 +231,48 @@ export default function SettingsPage() {
     )
   }
 
+  const days = stats?.streak ?? 0
+
   return (
-    <main className="min-h-dvh bg-paper text-ink">
-      <AppHeader title="Me" subtitle={user?.displayName} />
+    <main className="pk min-h-dvh">
       {toast && <Toast message={toast} onDone={() => setToast(null)} />}
 
-      <div className="mx-auto max-w-lg px-4 py-5">
-        {/* Who you are, and how you are doing */}
-        <section className="set-hero">
-          <AvatarPicker name={user?.displayName || 'You'} onDone={(m) => setToast(m)} />
-          <p className="mt-4 font-display text-[22px] leading-tight text-ink">{user?.displayName}</p>
-          <p className="truncate text-[13px] text-ink-muted">{user?.email}</p>
-          <dl className="set-stats">
-            <div>
-              <dt>Day streak</dt>
-              <dd>
-                <StreakFlame lit={(stats?.streak ?? 0) > 0} size={22} />
-                {stats?.streak ?? 0}
-              </dd>
-            </div>
-            <div>
-              <dt>Topics</dt>
-              <dd>{stats?.topicCount ?? 0}</dd>
-            </div>
-            <div>
-              <dt>Accuracy</dt>
-              <dd>{stats?.accuracyPct != null ? `${stats.accuracyPct}%` : '—'}</dd>
-            </div>
-          </dl>
-        </section>
-
-        {/* Days studied */}
-        {weeks.length > 0 && (
-          <section className="mt-5" aria-label="Your streak">
-            <h2 className="text-center font-display text-[22px]">Your streak</h2>
-            <StreakGrid weeks={weeks} />
-          </section>
+      <div className="pk-in">
+        <button type="button" onClick={() => setPhotoOpen((o) => !o)} aria-expanded={photoOpen} aria-label="Change your photo" className="me-face press">
+          <Avatar name={user?.displayName || 'You'} size={112} />
+        </button>
+        <h1>
+          Hi, <em>{user?.displayName.split(' ')[0]}.</em>
+        </h1>
+        <p className="me-mail">{user?.email}</p>
+        {photoOpen && (
+          <div className="me-photo">
+            <AvatarPicker name={user?.displayName || 'You'} onDone={(m) => setToast(m)} />
+          </div>
         )}
 
-        <div className="set-menu">
-          <Panel title="Your details" sub={school || 'Name and school'} icon={<PencilIcon size={17} />} open={open === 'profile'} onToggle={() => flip('profile')}>
+        <section aria-label="Your streak">
+          <StreakFlame lit={days > 0} size={170} className="me-flame" />
+          <p className="me-days">
+            {days} {days === 1 ? 'day' : 'days'}
+          </p>
+          <p className="me-say">{days > 0 ? 'Study today to keep it burning.' : 'Finish one lesson to wake your flame.'}</p>
+          {weeks.length > 0 && <StreakGrid weeks={weeks} />}
+        </section>
+
+        <dl className="me-nums">
+          <div>
+            <dd>{stats?.topicCount ?? 0}</dd>
+            <dt>topics done</dt>
+          </div>
+          <div>
+            <dd>{stats?.accuracyPct != null ? `${stats.accuracyPct}%` : '0%'}</dd>
+            <dt>answers right</dt>
+          </div>
+        </dl>
+
+        <div className="me-menu">
+          <Panel title="Your details" icon={<RowIcon name="details" />} open={open === 'profile'} onToggle={() => flip('profile')}>
               <form onSubmit={saveProfile}>
                 <Row>
                   <Field label="Name">
@@ -303,7 +307,7 @@ export default function SettingsPage() {
                 </Row>
               </form>
           </Panel>
-          <Panel title="Password" icon={<Lock className="h-[17px] w-[17px]" />} open={open === 'password'} onToggle={() => flip('password')}>
+          <Panel title="Password" icon={<RowIcon name="password" />} open={open === 'password'} onToggle={() => flip('password')}>
               <form onSubmit={savePassword}>
                 <Row>
                   <PasswordField
@@ -337,11 +341,12 @@ export default function SettingsPage() {
                 </Row>
               </form>
           </Panel>
-          <Link href="/cast" className="set-row press border-b border-line no-underline">
-            <span className="set-icon"><BookOpen className="h-[17px] w-[17px]" /></span>
-            <span className="min-w-0 flex-1 text-[15px] font-semibold text-ink">Your teachers</span>
+          <Link href="/cast" className="me-row press">
+            <RowIcon name="teachers" />
+            <span>Your teachers</span>
+            <i aria-hidden>›</i>
           </Link>
-          <Panel title="History and account" sub="Clear your history or delete your account" icon={<LayersIcon size={17} />} open={open === 'data'} onToggle={() => flip('data')}>
+          <Panel title="History and account" icon={<RowIcon name="history" />} open={open === 'data'} onToggle={() => flip('data')}>
           <Row>
             <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
               <div>
@@ -425,7 +430,7 @@ export default function SettingsPage() {
           </Panel>
         </div>
 
-        <button type="button" onClick={() => void signOutAndGoHome()} className="set-out press">
+        <button type="button" onClick={() => void signOutAndGoHome()} className="pk-go pk-alt press mt-6 gap-2">
           <LogOut className="h-4 w-4" />
           Sign out
         </button>

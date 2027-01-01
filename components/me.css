@@ -1,0 +1,16 @@
+/* Me: your face, your flame, your numbers. No cards. */
+.me-face { display: block; margin: 22px auto 0; padding: 7px; border: 2.5px solid var(--ink); border-radius: 48% 52% 50% 50% / 52% 48% 52% 48%; background: #fff; box-shadow: none; cursor: pointer; }
+.me-mail { margin-top: 2px; font-size: 14px; color: var(--ink-muted); overflow-wrap: anywhere; }
+.me-photo { margin-top: 16px; text-align: left; }
+.me-flame { display: block; margin: 30px auto 0; }
+.me-days { margin-top: 6px; font-size: 44px; font-weight: 700; line-height: 1; }
+.me-say { margin: 6px 0 14px; font-size: 15px; color: var(--ink-muted); }
+.pk .td-grid-days { padding: 0; border: 0; background: none; }
+.me-nums { display: grid; grid-template-columns: 1fr 1fr; margin-top: 30px; }
+.me-nums dd { font-size: 44px; font-weight: 700; line-height: 1; color: var(--primary); }
+.me-nums dt { margin-top: 2px; font-size: 14px; color: var(--ink-muted); }
+.me-menu { margin-top: 30px; text-align: left; }
+.me-row { display: flex; align-items: center; gap: 16px; width: 100%; min-height: 66px; color: var(--ink); font-size: 18px; font-weight: 700; text-decoration: none; cursor: pointer; }
+.me-row span { flex: 1; text-align: left; }
+.me-row i { font-style: normal; font-size: 28px; font-weight: 400; line-height: 1; }
+.me-form { margin-bottom: 10px; overflow: hidden; border: 2px solid var(--ink); border-radius: 20px; background: #fff; }
