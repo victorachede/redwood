@@ -12,7 +12,7 @@ const EMBLEMS: Record<string, string> = {
 }
 
 /** EWIN's own medal: white and ink, with just a touch of the league's colour. */
-export function Medal({ league, size = 64, className = '' }: { league: League; size?: number; className?: string }) {
+export function Medal({ league, size = 64, className = '', place }: { league: League; size?: number; className?: string; place?: number }) {
   return (
     <svg viewBox="0 0 200 230" width={size} height={size * 1.15} className={className} aria-hidden style={{ overflow: 'visible' }}>
       <g stroke="#161613" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
@@ -22,7 +22,13 @@ export function Medal({ league, size = 64, className = '' }: { league: League; s
         <path fill={league.colour} stroke="none" d="M109 82C142 80 172 110 171 147C170 185 141 213 104 212C70 211 44 183 45 148C46 112 74 84 109 82Z" />
         <path fill="#fff" d="M101 75C136 73 166 103 165 141C164 180 134 208 98 207C63 206 36 177 37 141C38 106 66 77 101 75Z" />
         <path fill="none" strokeWidth="2" d="M101 91C127 90 149 114 149 142C148 171 126 192 99 192C73 191 53 169 53 142C54 115 74 92 101 91Z" />
-        <path fill={league.tint} transform="translate(101 142)" d={EMBLEMS[league.id] ?? star} />
+        {place ? (
+          <text x="101" y="165" textAnchor="middle" fontSize="66" fontWeight="700" fill="#161613" stroke="none">
+            {place}
+          </text>
+        ) : (
+          <path fill={league.tint} transform="translate(101 142)" d={EMBLEMS[league.id] ?? star} />
+        )}
         <path fill="none" stroke="#161613" strokeWidth="2.4" d="M62 124Q68 108 82 101" />
         <path className="qs-twk" fill="none" d="M22 92h18M31 83v18" />
         <path className="qs-twk" style={{ animationDelay: '-.9s' }} fill="none" d="M170 196h18M179 187v18" />

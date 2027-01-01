@@ -3,8 +3,8 @@
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { Lock } from '@/components/icons'
-import { Medal, Crown } from '@/components/ui/Medal'
-import { LEAGUES, leagueFor, nextLeague } from '@/app/lib/leagues'
+import { Medal } from '@/components/ui/Medal'
+import { LEAGUES } from '@/app/lib/leagues'
 import { SUBJECTS, type SubjectId } from '@/app/lib/subjects'
 import { Avatar } from '@/components/ui/Avatar'
 import { colorForName } from '@/app/lib/avatar'
@@ -25,6 +25,13 @@ import '@/components/pick.css'
 import '@/components/last.css'
 
 type Tab = 'all' | 'flames' | SubjectId
+/** First wears gold, second silver, third bronze; drawn second, first, third. */
+const PLACES = [
+  { place: 2, league: LEAGUES[1] },
+  { place: 1, league: LEAGUES[2] },
+  { place: 3, league: LEAGUES[0] },
+]
+
 type Row = { rank: number; userId: string; name: string; avatarColor: string | null; isMe: boolean; score: number; sub: string; streak: number }
 
 /**
@@ -92,9 +99,9 @@ export default function LeaderboardPage() {
   const myRow = list.find((r) => r.isMe)
   // The person directly above, for a target worth chasing.
   const rival = myRow ? [...list].reverse().find((r) => r.score > myRow.score) : undefined
-  const myScore = me?.correct ?? 0
-  const league = leagueFor(myScore)
-  const next = nextLeague(myScore)
+  // A right answer is worth 10 XP. The flames board counts days instead.
+  const flames = tab === 'flames'
+  const points = (n: number) => (flames ? `${n} ${n === 1 ? 'day' : 'days'}` : `${n * 10} XP`)
 
   return (
     <main className="lb">
@@ -107,49 +114,92 @@ export default function LeaderboardPage() {
         <h1 className="lz-h">
           This week&rsquo;s <em>race.</em>
         </h1>
-        <header className="lb-league">
-          <span className="lb-medal">
-            <Medal league={league} size={210} />
-          </span>
-          <h2>{league.name} league</h2>
-          <span className="lb-days">
-            {days} {days === 1 ? 'day' : 'days'} left
-          </span>
+        <p className="lb-days">
+          {days} {days === 1 ? 'day' : 'days'} left
+        </p>
 
-          {/* How far to the next one: the big number, then the road to it. */}
-          {next ? (
-            <>
-              <p className="lb-need">
-                <b className="tnum">{next.needed}</b>
-                right answers to {next.league.name}
-              </p>
-              <div
-                className="lb-road"
-                role="progressbar"
-                aria-label={`Progress to ${next.league.name}`}
-                aria-valuemin={league.min}
-                aria-valuemax={next.league.min}
-                aria-valuenow={myScore}
-                style={{ '--at': `${((myScore - league.min) / (next.league.min - league.min)) * 100}%`, '--fill': league.colour } as React.CSSProperties}
-              >
-                <i />
-                <span aria-hidden>You</span>
-                <Medal league={next.league} size={46} />
-              </div>
-            </>
-          ) : (
-            <p className="lb-need">Top league. Hold it till Monday.</p>
-          )}
-
-          <ol className="lb-ladder" aria-label="Leagues">
-            {LEAGUES.map((l) => (
-              <li key={l.id} data-reached={myScore >= l.min} data-now={l.id === league.id}>
-                <Medal league={l} size={44} />
-                {l.name}
+        {/* Three medals. They belong to whoever is ahead right now. */}
+        <ol className="lb-medals" aria-label="Medals">
+          {PLACES.map(({ place, league }) => {
+            const r = list[place - 1]
+            const inner = (
+              <>
+                <Medal league={league} place={place} size={place === 1 ? 138 : 100} className={r ? 'lb-swing' : 'lb-unwon'} />
+                {r && <Avatar name={r.name} size={place === 1 ? 52 : 42} color={r.avatarColor ?? colorForName(r.name)} />}
+                <span>{r ? (r.isMe ? 'You' : r.name) : 'Up for grabs'}</span>
+                {r && <b className="tnum">{points(r.score)}</b>}
+              </>
+            )
+            return (
+              <li key={place} data-place={place}>
+                {r ? (
+                  <Link href={`/u/${r.userId}`} className="press">
+                    {inner}
+                  </Link>
+                ) : (
+                  <div>{inner}</div>
+                )}
               </li>
+            )
+          })}
+        </ol>
+        <p className="lb-rule">{unreachable ? 'Could not reach the board just now.' : 'No medal is yours to keep. Relax and someone takes it.'}</p>
+
+        {rival && myRow && (
+          <Link href={`/u/${rival.userId}`} className="lb-rival press">
+            <Avatar name={rival.name} size={36} color={rival.avatarColor ?? colorForName(rival.name)} />
+            <span>
+              <b>
+                {points(rival.score - myRow.score + 1)} more to {rival.rank <= 3 ? 'take the medal from' : 'pass'} {rival.name}
+              </b>
+              You are #{myRow.rank}
+            </span>
+          </Link>
+        )}
+
+        <div className="lb-tabs" role="group" aria-label="Board">
+          {[{ id: 'all', name: 'All subjects' }, { id: 'flames', name: 'Flames' }, ...SUBJECTS].map((t) => (
+            <button
+              key={t.id}
+              type="button"
+              className="press"
+              aria-pressed={tab === t.id}
+              onClick={() => {
+                if (tab === t.id) return
+                setShownRows(null)
+                setTab(t.id as Tab)
+              }}
+            >
+              {t.name}
+            </button>
+          ))}
+        </div>
+
+        {shownRows === null ? (
+          <ul className="mt-4 space-y-2">
+            {[0, 1, 2, 3].map((i) => (
+              <li key={i} className="skeleton h-[62px] rounded-full" />
             ))}
-          </ol>
-        </header>
+          </ul>
+        ) : (
+          list.length > 3 && (
+            <ul className="lb-list">
+              {list.slice(3).map((r) => (
+                <li key={r.userId}>
+                  <Link href={`/u/${r.userId}`} data-me={r.isMe}>
+                    <span className="tnum">{r.rank}</span>
+                    <Avatar name={r.name} size={38} color={r.avatarColor ?? colorForName(r.name)} />
+                    <span className="lb-who">
+                      {r.isMe ? 'You' : r.name}
+                      {!flames && r.streak > 0 && <small>{r.streak} day streak</small>}
+                    </span>
+                    <b className="tnum">{points(r.score)}</b>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )
+        )}
 
         {!optedIn && (
           <section className="lb-join">
@@ -178,97 +228,6 @@ export default function LeaderboardPage() {
           </section>
         )}
 
-        <div className="lb-tabs" role="group" aria-label="Board">
-          {[{ id: 'all', name: 'All subjects' }, { id: 'flames', name: 'Flames' }, ...SUBJECTS].map((t) => (
-            <button
-              key={t.id}
-              type="button"
-              className="press"
-              aria-pressed={tab === t.id}
-              onClick={() => {
-                if (tab === t.id) return
-                setShownRows(null)
-                setTab(t.id as Tab)
-              }}
-            >
-              {t.name}
-            </button>
-          ))}
-        </div>
-
-        {rival && myRow && (
-          <Link href={`/u/${rival.userId}`} className="lb-rival press">
-            <Avatar name={rival.name} size={36} color={rival.avatarColor ?? colorForName(rival.name)} />
-            <span>
-              <b>
-                {rival.score - myRow.score + 1} more to pass {rival.name}
-              </b>
-              You are #{myRow.rank}
-            </span>
-          </Link>
-        )}
-
-        {shownRows === null ? (
-          <ul className="mt-4 space-y-2">
-            {[0, 1, 2, 3].map((i) => (
-              <li key={i} className="skeleton h-[62px] rounded-2xl" />
-            ))}
-          </ul>
-        ) : list.length === 0 ? (
-          <div className="lb-empty">
-            <p>
-              {unreachable
-                ? 'Could not reach the board just now.'
-                : tab === 'flames'
-                  ? 'No flames yet. Light yours.'
-                  : 'The top spot is empty. Take it.'}
-            </p>
-          </div>
-        ) : (
-          <>
-            <ol className="lb-top">
-              {[1, 0, 2].map((i) => {
-                const r = list[i]
-                return (
-                  <li key={i} data-place={i + 1}>
-                    {r ? (
-                      <Link href={`/u/${r.userId}`} className="press">
-                        {i === 0 && <Crown />}
-                        <Avatar name={r.name} size={i === 0 ? 68 : 52} color={r.avatarColor ?? colorForName(r.name)} />
-                        <span>{r.isMe ? 'You' : r.name}</span>
-                        <b className="tnum">{r.score}</b>
-                      </Link>
-                    ) : (
-                      <span>Open</span>
-                    )}
-                  </li>
-                )
-              })}
-            </ol>
-
-            {list.length > 3 && (
-              <ul className="lb-list">
-                {list.slice(3).map((r) => (
-                  <li key={r.userId}>
-                    <Link href={`/u/${r.userId}`} data-me={r.isMe}>
-                      <span className="tnum">{r.rank}</span>
-                      <Avatar name={r.name} size={36} color={r.avatarColor ?? colorForName(r.name)} />
-                      <span className="lb-who">
-                        {r.isMe ? 'You' : r.name}
-                        <small>
-                          {r.sub}
-                          {tab !== 'flames' && r.streak > 0 ? ` · ${r.streak} day streak` : ''}
-                        </small>
-                      </span>
-                      <b className="tnum">{r.score}</b>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </>
-        )}
-
         {optedIn && !me && !loading && (
           <Link href="/practice/mathematics" className="cs-go press">
             Answer questions to get on the board
@@ -290,7 +249,7 @@ export default function LeaderboardPage() {
           </button>
         )}
 
-        <p className="lb-note">Your score is the questions you got right since Monday.</p>
+        <p className="lb-note">Each right answer is 10 XP. It starts again every Monday.</p>
       </div>
     </main>
   )
