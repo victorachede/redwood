@@ -1,3 +1,4 @@
+import '@/components/streak-grid.css'
 import type { Day } from '@/app/lib/studyDays'
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']

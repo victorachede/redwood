@@ -14,11 +14,13 @@ import {
   subscribeToAuth,
   type LocalUser,
 } from '@/app/lib/auth'
-import { clearStudyData, getUsageStats, type UsageStats } from '@/app/lib/progress'
+import { clearStudyData, dayKey, getStreakInfo, getUsageStats, loadPractice, loadSessions, loadStudyDays, type UsageStats } from '@/app/lib/progress'
 import { PasswordField } from '@/components/PasswordField'
 import { AvatarPicker } from '@/components/ui/AvatarPicker'
 import { AppHeader } from '@/components/ui/AppHeader'
 import { StreakFlame } from '@/components/StreakFlame'
+import { StreakGrid } from '@/components/StreakGrid'
+import { heatmap, studiedDays, type Day } from '@/app/lib/studyDays'
 
 function Toast({ message, onDone }: { message: string; onDone: () => void }) {
   useEffect(() => {
@@ -97,6 +99,7 @@ export default function SettingsPage() {
   const router = useRouter()
   const [user, setUser] = useState<LocalUser | null>(null)
   const [stats, setStats] = useState<UsageStats | null>(null)
+  const [weeks, setWeeks] = useState<Day[][]>([])
   const [toast, setToast] = useState<string | null>(null)
   const [hydrated, setHydrated] = useState(false)
 
@@ -125,6 +128,8 @@ export default function SettingsPage() {
       setSchool(u.school || '')
     }
     setStats(getUsageStats())
+    const at = [...loadSessions(), ...loadPractice()].map((r) => r.at)
+    setWeeks(heatmap(studiedDays(loadStudyDays(), at, getStreakInfo()), dayKey(), 18))
   }
 
   useEffect(() => {
@@ -253,6 +258,14 @@ export default function SettingsPage() {
             </div>
           </dl>
         </section>
+
+        {/* Days studied */}
+        {weeks.length > 0 && (
+          <section className="mt-5" aria-label="Your streak">
+            <h2 className="text-center font-display text-[22px]">Your streak</h2>
+            <StreakGrid weeks={weeks} />
+          </section>
+        )}
 
         <div className="set-menu">
           <Panel title="Your details" sub={school || 'Name and school'} icon={<PencilIcon size={17} />} open={open === 'profile'} onToggle={() => flip('profile')}>

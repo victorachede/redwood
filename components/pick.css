@@ -1,0 +1,30 @@
+/* One thing per screen (pk-): no boxes, a big two-colour headline, big buttons. */
+.pk { min-height: 100%; background: var(--paper); color: var(--ink); text-align: center; }
+.pk-in { max-width: 27rem; margin: 0 auto; padding: 0 22px 32px; }
+.pk-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 66px; }
+.pk-right { display: flex; align-items: center; gap: 10px; margin-left: auto; }
+.pk-streak { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border: 2px solid var(--ink); border-radius: 99px; background: #fff; font-size: 14px; font-weight: 700; color: var(--ink); text-decoration: none; }
+.pk-me { display: grid; place-items: center; min-width: 44px; min-height: 44px; }
+.pk-back { display: grid; place-items: center; width: 44px; height: 44px; border: 2px solid var(--ink); border-radius: 99px; background: #fff; color: var(--ink); }
+.pk h1 { margin-top: 12px; font-size: 40px; font-weight: 700; line-height: 1.1; }
+.pk h1 em { font-style: normal; color: var(--primary); }
+
+.pk-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 26px 14px; margin-top: 24px; list-style: none; }
+.pk-grid a { display: block; color: var(--ink); text-decoration: none; font-size: 16px; font-weight: 500; }
+.pk-art { display: block; width: 100%; max-width: 160px; height: auto; margin: 0 auto 6px; overflow: visible; }
+.pk-tag { display: inline-block; margin-top: 6px; padding: 4px 14px; border: 2px solid var(--ink); border-radius: 99px; background: var(--primary); color: #fff; font-size: 13px; font-weight: 700; }
+.pk-due { background: #ffefc0; color: var(--ink); }
+.pk-foot { display: inline-block; margin-top: 28px; padding: 12px; font-size: 14px; font-weight: 700; color: var(--primary); }
+
+.pk-hero { display: block; width: 100%; max-width: 300px; height: auto; margin: 10px auto 0; overflow: visible; }
+.pk-topic { margin-top: 12px; font-size: 23px; font-weight: 700; line-height: 1.2; }
+.pk-sub { margin: 4px 0 18px; font-size: 15.5px; color: var(--ink-muted); }
+.pk-go { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 58px; margin-top: 12px; border: 2px solid var(--ink); border-radius: 99px; background: var(--primary); color: #fff; font: inherit; font-size: 17px; font-weight: 700; text-decoration: none; cursor: pointer; }
+.pk-alt { background: #fff; color: var(--ink); }
+.pk-work { background: #ffefc0; color: var(--ink); }
+
+.pk-ways { display: grid; gap: 22px; margin-top: 18px; list-style: none; }
+.pk-ways a { display: block; color: var(--ink); text-decoration: none; }
+.pk-ways svg { display: block; width: 150px; height: 140px; margin: 0 auto 4px; overflow: visible; }
+.pk-ways b { display: block; font-size: 19px; font-weight: 700; }
+.pk-ways span { font-size: 14px; color: var(--ink-muted); }

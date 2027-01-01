@@ -3,14 +3,14 @@
 import Link from 'next/link'
 import { Mark } from '@/components/Mark'
 import { usePathname } from 'next/navigation'
-import { BookOpen, Home, Layers, Target, User } from '@/components/icons'
+import { TabIcon, type TabName } from '@/components/Sketch'
 
-const TABS = [
-  { href: '/dashboard', label: 'Today', Icon: Home },
-  { href: '/learn/mathematics', label: 'Learn', Icon: BookOpen, match: '/learn' },
-  { href: '/practice/mathematics', label: 'Practice', Icon: Target, match: '/practice' },
-  { href: '/cards', label: 'Cards', Icon: Layers },
-  { href: '/settings', label: 'Me', Icon: User },
+const TABS: { href: string; label: string; icon: TabName; match?: string }[] = [
+  { href: '/dashboard', label: 'Today', icon: 'today' },
+  { href: '/learn', label: 'Learn', icon: 'learn', match: '/learn' },
+  { href: '/practice/mathematics', label: 'Practice', icon: 'practice', match: '/practice' },
+  { href: '/cards', label: 'Cards', icon: 'cards' },
+  { href: '/settings', label: 'Me', icon: 'me' },
 ]
 
 /** Bottom tabs on phones, a left rail from `md` up. */
@@ -19,11 +19,14 @@ export function TabBar() {
   const isActive = (t: (typeof TABS)[number]) =>
     t.match ? pathname.startsWith(t.match) : pathname === t.href
 
+  // A subject's own screen is a step into Today, with its own back button.
+  if (pathname.startsWith('/subject/')) return null
+
   return (
     <>
       {/* Mobile — fixed bottom bar */}
       <nav
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface/95 backdrop-blur-md md:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 border-t-2 border-line bg-paper md:hidden"
         style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
         aria-label="Main"
       >
@@ -35,13 +38,9 @@ export function TabBar() {
                 <Link
                   href={t.href}
                   aria-current={active ? 'page' : undefined}
-                  className="press flex h-[60px] flex-col items-center justify-center gap-1 no-underline"
+                  className="press flex h-[60px] flex-col items-center justify-center no-underline"
                 >
-                  <t.Icon
-                    className="h-[22px] w-[22px] transition-colors"
-                    style={{ color: active ? 'var(--primary)' : 'var(--ink-muted)' }}
-                    strokeWidth={active ? 2.3 : 1.8}
-                  />
+                  <TabIcon name={t.icon} on={active} />
                   <span
                     className="text-[10.5px] font-medium transition-colors"
                     style={{ color: active ? 'var(--primary)' : 'var(--ink-muted)' }}
@@ -86,7 +85,7 @@ export function TabBar() {
                 color: active ? 'var(--primary)' : 'var(--ink-muted)',
               }}
             >
-              <t.Icon className="h-[21px] w-[21px] shrink-0" strokeWidth={active ? 2.3 : 1.8} />
+              <TabIcon name={t.icon} on={active} />
               <span className="hidden text-[14px] font-medium lg:inline">{t.label}</span>
             </Link>
           )
