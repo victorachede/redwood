@@ -3,8 +3,8 @@
 import Link from 'next/link'
 import { use, useEffect, useRef, useState } from 'react'
 import { authHeaders } from '@/app/lib/authHeaders'
-import { ArrowLeft, Camera, FileText, Plus, Reply, X, BookOpen, Phone } from '@/components/icons'
-import { SUBJECTS, getSubject } from '@/app/lib/subjects'
+import { ArrowLeft, Camera, Check, FileText, Plus, Reply, X, Phone } from '@/components/icons'
+import { getSubject } from '@/app/lib/subjects'
 import {
   saveSession,
   saveTutorMessages,
@@ -29,8 +29,8 @@ import { Calculator } from '@/components/Calculator'
 import { MathKeys, usesMathKeys } from '@/components/MathKeys'
 import { ListenButton } from '@/components/ListenButton'
 import { ChatMessage, DateDivider, type ReplySnapshot } from '@/components/ChatMessage'
-import { SubjectDrawing } from '@/components/SubjectDrawing'
 import '@/components/lesson.css'
+import { Signpost } from '@/components/TopicArt'
 import { Portrait } from '@/components/cast/Portrait'
 import { defaultTeacher, teacherFor, type Character } from '@/app/lib/cast'
 
@@ -38,7 +38,6 @@ import { defaultTeacher, teacherFor, type Character } from '@/app/lib/cast'
 type Message = TutorMessage
 
 /** Behind each subject's drawing, in SUBJECTS order. */
-const TINTS = ['#dcebff', '#e8e0ff', '#d6f3e3', '#e9f3c9', '#ffe0d6', '#ffefc0']
 
 type DocAttach = { name: string; text: string }
 
@@ -132,7 +131,6 @@ export default function LearnPage({ params }: { params: Promise<{ subject: strin
   const [topicFromUrl, setTopicFromUrl] = useState<string | null>(null)
   const autoStarted = useRef(false)
   const meta = getSubject(subject)
-  const subjectIndex = SUBJECTS.findIndex((x) => x.id === subject)
   const subjectLabel =
     meta?.name ?? subject.charAt(0).toUpperCase() + subject.slice(1).replace(/-/g, ' ')
   /** Subject accent, used on the work the tutor assigns. */
@@ -440,26 +438,24 @@ export default function LearnPage({ params }: { params: Promise<{ subject: strin
 
   // ── Topic picker ──────────────────────────────────────────────────────────
   if (!started) {
+    const topics = meta?.topics ?? ['General foundations']
+    const nextIdx = topics.findIndex((t) => !savedTopics[t])
+
     return (
       <main className="min-h-dvh bg-paper text-ink">
-        <header className="ln-top sticky top-0 z-30">
-          <div>
-            <Link href="/dashboard" className="ln-round press" aria-label="Back">
+        <div className="tp">
+          <header className="tp-back">
+            <Link href={`/subject/${subject}`} className="ln-round press" aria-label="Back">
               <ArrowLeft className="h-5 w-5" />
             </Link>
-            <span className="ln-title">
-              <small>{meta?.exam ?? 'JAMB'}</small>
-            </span>
-          </div>
-        </header>
+          </header>
 
-        <div className="ln-pick">
-          <div className="ln-hero" style={{ background: TINTS[subjectIndex] ?? TINTS[0] }}>
-            <SubjectDrawing n={Math.max(subjectIndex, 0)} />
-          </div>
-          <h1>{subjectLabel}</h1>
+          <h1>
+            Pick a <em>topic.</em>
+          </h1>
+          <Signpost />
 
-          <div className="ln-teacher">
+          <div className="tp-teacher">
             <Portrait character={teacher} className="ln-face" />
             <span>
               <b>{teacher.name}</b>
@@ -480,25 +476,39 @@ export default function LearnPage({ params }: { params: Promise<{ subject: strin
             </p>
           )}
 
-          <ul className="ln-topics" aria-label="Choose a topic">
-            {(meta?.topics ?? ['General foundations']).map((t, idx) => {
+          <ol className="tp-path" aria-label="Choose a topic">
+            {topics.map((t, idx) => {
               const saved = !!savedTopics[t]
+              const right = idx % 2 === 1
+              const state = saved ? 'tp-done' : idx === nextIdx ? 'tp-next' : ''
               return (
-                <li key={t}>
-                  <button type="button" disabled={loading} onClick={() => void startSession(t)} className="ln-topic press">
-                    <i style={{ background: saved ? '#6fd39b' : TINTS[idx % TINTS.length] }}>{idx + 1}</i>
-                    <span>{t}</span>
-                  </button>
-                  {saved && (
-                    <button type="button" disabled={loading} onClick={() => void startSession(t, { resume: true })} className="ln-resume press">
-                      <BookOpen className="h-4 w-4" />
-                      Resume where I left off
-                    </button>
+                <li key={t} className={`${state} ${right ? 'tp-right' : ''}`}>
+                  {idx < topics.length - 1 && (
+                    <svg className={`tp-way ${saved ? 'tp-walked' : ''}`} viewBox="0 0 100 122" preserveAspectRatio="none" aria-hidden>
+                      <path
+                        vectorEffect="non-scaling-stroke"
+                        d={right ? 'M100 0 C100 74 0 48 0 122' : 'M0 0 C0 74 100 48 100 122'}
+                      />
+                    </svg>
                   )}
+                  <button type="button" disabled={loading} onClick={() => void startSession(t)} className="tp-stop press" aria-label={`Start ${t}`}>
+                    {saved ? <Check className="h-8 w-8" /> : idx + 1}
+                  </button>
+                  <div className="tp-label">
+                    <button type="button" disabled={loading} onClick={() => void startSession(t)} className="tp-name">
+                      {t}
+                    </button>
+                    {idx === nextIdx && <small>Start here</small>}
+                    {saved && (
+                      <button type="button" disabled={loading} onClick={() => void startSession(t, { resume: true })} className="tp-resume press">
+                        Resume
+                      </button>
+                    )}
+                  </div>
                 </li>
               )
             })}
-          </ul>
+          </ol>
         </div>
       </main>
     )

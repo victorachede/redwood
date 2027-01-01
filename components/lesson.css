@@ -48,3 +48,36 @@
 .ln-compose { border-top: 2px solid var(--ink); background: var(--paper); }
 .ln-field { border: 2px solid var(--ink); border-radius: 28px; background: #fff; }
 .ln-field:focus-within { border-color: var(--primary); }
+
+/* Picking a topic: a path you walk down. */
+.tp { max-width: 27rem; margin: 0 auto; padding: 0 22px 44px; text-align: center; }
+.tp-back { display: flex; align-items: center; min-height: 66px; }
+.tp h1 { font-size: 40px; font-weight: 700; line-height: 1.1; }
+.tp h1 em { font-style: normal; color: var(--primary); }
+.tp-scene { display: block; width: 100%; max-width: 270px; height: auto; margin: 8px auto 0; overflow: visible; }
+.tp-sway { animation: tp-sway 2.6s ease-in-out infinite alternate; }
+.tp-drift { animation: tp-drift 4s ease-in-out infinite alternate; }
+.tp-late { animation-delay: -1.3s; }
+.tp-teacher { display: flex; align-items: center; gap: 12px; margin-top: 16px; text-align: left; }
+.tp-teacher .ln-face { width: 52px; height: 52px; }
+.tp-teacher > span:nth-child(2) { flex: 1; min-width: 0; }
+.tp-teacher b { display: block; font-size: 16px; }
+.tp-teacher a.ln-change { display: inline-flex; align-items: center; min-height: 44px; padding-right: 12px; font-size: 14px; font-weight: 700; color: var(--primary); text-decoration: none; }
+.tp-path { margin-top: 18px; list-style: none; text-align: left; }
+.tp-path > li { position: relative; display: flex; align-items: flex-start; min-height: 122px; }
+.tp-path > li.tp-right { flex-direction: row-reverse; text-align: right; }
+.tp-way { position: absolute; left: 36px; top: 36px; width: calc(100% - 72px); height: 122px; overflow: visible; pointer-events: none; }
+.tp-way path { fill: none; stroke: var(--ink); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 2 11; }
+.tp-way.tp-walked path { stroke: #2fa86e; stroke-dasharray: none; }
+.tp-stop { position: relative; display: grid; place-items: center; flex: none; width: 72px; height: 72px; border: 2px solid var(--ink); border-radius: 99px; background: #fff; box-shadow: none; color: var(--ink); font: inherit; font-size: 24px; font-weight: 700; cursor: pointer; }
+.tp-done .tp-stop { background: #6fd39b; }
+.tp-next .tp-stop { background: #ffcb45; animation: tp-hop 1.5s ease-in-out infinite; }
+.tp-label { max-width: calc(100% - 150px); padding: 12px 14px 0; }
+.tp-name { display: block; width: 100%; border: 0; background: none; padding: 0; color: var(--ink); font: inherit; font-size: 18px; font-weight: 700; line-height: 1.25; text-align: inherit; cursor: pointer; }
+.tp-label small { display: block; margin-top: 2px; font-size: 13px; color: var(--ink-muted); }
+.tp-resume { min-height: 44px; margin-top: 6px; padding: 0 16px; border: 2px solid var(--ink); border-radius: 99px; background: #d6f3e3; color: var(--ink); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.tp button:disabled { opacity: .6; cursor: default; }
+@keyframes tp-sway { from { transform: rotate(-3deg); } to { transform: rotate(3deg); } }
+@keyframes tp-drift { to { transform: translateX(14px); } }
+@keyframes tp-hop { 0%, 60%, 100% { transform: translateY(0); } 30% { transform: translateY(-8px); } }
+@media (prefers-reduced-motion: reduce) { .tp * { animation: none !important; } }
