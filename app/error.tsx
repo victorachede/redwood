@@ -15,6 +15,13 @@ export default function Error({
 }) {
   useEffect(() => {
     console.error('page error', error)
+    // After an update, a page left open can ask for files that no longer exist.
+    // Loading it afresh fixes that; once a minute at most, so it cannot loop.
+    if (!/ChunkLoadError|Loading chunk|dynamically imported module|Failed to load chunk/i.test(`${error.name} ${error.message}`)) return
+    const last = Number(sessionStorage.getItem('ewin-reloaded') ?? 0)
+    if (Date.now() - last < 60_000) return
+    sessionStorage.setItem('ewin-reloaded', String(Date.now()))
+    window.location.reload()
   }, [error])
 
   return (
