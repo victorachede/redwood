@@ -41,7 +41,7 @@ export function TryFirst() {
   )
 
   return (
-    <section className="lpx-screen">
+    <section className="lpx-screen lpx-peach">
       <h2>
         It refuses to answer
         <br />

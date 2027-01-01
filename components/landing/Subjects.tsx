@@ -97,7 +97,7 @@ export function Subjects() {
   const subject = SUBJECTS[current]
 
   return (
-    <section id="subjects" className="lpx-screen">
+    <section id="subjects" className="lpx-screen lpx-mint">
       <h2>
         Six subjects.
         <br />

@@ -10,6 +10,14 @@
 .lpx h1 span, .lpx h2 span { color: #3547d6; }
 .lpx h1 span { display: block; }
 
+/* Each section has its own soft ground, so scrolling reads as turning pages. */
+.lpx-blue { background: #ddebff; }
+.lpx-mint { background: #d9f3e5; }
+.lpx-peach { background: #ffe2d8; }
+.lpx-butter { background: #ffebb5; }
+.lpx-lilac { background: #e9e4ff; }
+.lpx-lilac .lpx-lead { color: #4f4a42; }
+
 .lpx-art { display: block; width: 90%; max-width: 520px; height: auto; margin: 0 auto; overflow: visible; }
 .lpx-tappable { cursor: pointer; }
 
@@ -38,8 +46,8 @@
 .lpx-lead { max-width: 420px; padding: 0 28px; margin-top: 14px; text-align: center; font-size: 17px; font-weight: 600; line-height: 1.4; color: #6b6459; }
 .lpx-screen .lpx-btn { width: min(360px, calc(100% - 48px)); margin-top: 22px; }
 
-.lpx-wont { max-width: 1120px; margin: 0 auto; padding: 48px 0; overflow: hidden; }
-.lpx-wont ul { display: grid; gap: 40px; margin-top: 30px; }
+.lpx-wont { padding: 48px 0; overflow: hidden; }
+.lpx-wont ul { display: grid; gap: 40px; max-width: 1120px; margin: 30px auto 0; }
 .lpx-wont li p { margin: 16px auto 0; max-width: 340px; padding: 0 16px; text-align: center; font-size: 24px; font-weight: 900; line-height: 1.22; }
 
 @media (min-width: 900px) {

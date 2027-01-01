@@ -87,7 +87,7 @@ export function HowItGoes() {
   })
 
   return (
-    <section id="how-it-works">
+    <section id="how-it-works" className="lpx-blue">
       <div ref={run} className="lpx-run">
         <div ref={stage} className="lpx-stage">
           <h2>

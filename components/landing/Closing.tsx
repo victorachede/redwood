@@ -16,7 +16,7 @@ const drawing = (html: string) => (
 
 export function WontDo() {
   return (
-    <section className="lpx-wont">
+    <section className="lpx-wont lpx-butter">
       <h2>
         What EWIN <span>won&rsquo;t do.</span>
       </h2>
@@ -36,7 +36,7 @@ export function Closing() {
   const cta = useAuthCta('/signup')
 
   return (
-    <section className="lpx-screen">
+    <section className="lpx-screen lpx-lilac">
       {drawing(art.night)}
       <h2>
         The exam is coming <span>either way.</span>
