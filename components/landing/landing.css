@@ -122,3 +122,8 @@
 @media (prefers-reduced-motion: reduce) {
   .lpx-ribbon::before, .lpx-slam, .lpx .lpx-art, .lpx-choices button { animation: none !important; }
 }
+
+.lpx-swap > svg { display: block; width: 100%; height: auto; overflow: visible; }
+.lpx-swap { animation: lpx-swap 0.55s cubic-bezier(0.2, 1.7, 0.4, 1); }
+@keyframes lpx-swap { from { transform: scale(0.4) rotate(-14deg); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .lpx-swap { animation: none; } }

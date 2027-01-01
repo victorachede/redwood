@@ -1,0 +1,24 @@
+/* What moves in each subject drawing. */
+.lsa-tw { transform-box: fill-box; transform-origin: center; animation: lsa-tw 1.8s ease-in-out infinite; }
+.lsa-lean { transform-origin: 93px 238px; animation: lsa-lean 3.2s ease-in-out infinite; }
+.lsa-march { animation: lsa-march 1.2s linear infinite; }
+.lsa-swingL { transform-origin: 72px 54px; animation: lsa-left 1.6s infinite; }
+.lsa-swingR { transform-origin: 228px 54px; animation: lsa-right 1.6s infinite; }
+.lsa-bub { animation: lsa-bub 2.2s ease-in infinite; }
+.lsa-sway { transform-origin: 98px 176px; animation: lsa-sway 2.6s ease-in-out infinite; }
+.lsa-float { animation: lsa-float 2.4s ease-in-out infinite; }
+.lsa-coin { animation: lsa-coin 1.9s cubic-bezier(0.5, 0, 0.8, 0.6) infinite; }
+.lsa-dot { animation: lsa-dot 1.1s ease-in-out infinite; }
+@keyframes lsa-tw { 50% { transform: scale(0.35) rotate(45deg); } }
+@keyframes lsa-lean { 50% { transform: rotate(-7deg); } }
+@keyframes lsa-march { to { stroke-dashoffset: -30; } }
+@keyframes lsa-left { 0% { transform: rotate(0); animation-timing-function: ease-out; } 25% { transform: rotate(27deg); animation-timing-function: ease-in; } 50%, 100% { transform: rotate(0); } }
+@keyframes lsa-right { 0%, 50% { transform: rotate(0); animation-timing-function: ease-out; } 75% { transform: rotate(-27deg); animation-timing-function: ease-in; } 100% { transform: rotate(0); } }
+@keyframes lsa-bub { 0% { opacity: 0; transform: translateY(8px); } 30% { opacity: 1; } 100% { opacity: 0; transform: translateY(-20px); } }
+@keyframes lsa-sway { 50% { transform: rotate(-8deg); } }
+@keyframes lsa-float { 50% { transform: translateY(-12px); } }
+@keyframes lsa-coin { 0%, 15% { transform: translateY(-16px); } 70% { transform: translateY(40px); opacity: 1; } 71%, 100% { transform: translateY(40px); opacity: 0; } }
+@keyframes lsa-dot { 30% { transform: translateY(-10px); } 60%, 100% { transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  [class^="lsa-"] { animation: none !important; }
+}
