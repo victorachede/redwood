@@ -2,6 +2,7 @@
 
 import { useRef, useState } from 'react'
 import art from './art.json'
+import { Words } from './Motion'
 import { back, between, clamp, mix, outline, ramp, scale, smooth, sparks, useFrames, type Shape } from './engine'
 
 const SHAPES = art.how as Shape[]
@@ -87,13 +88,13 @@ export function HowItGoes() {
   })
 
   return (
-    <section id="how-it-works" className="lpx-blue">
+    <section id="how-it-works" className="lpx-sheet lpx-blue">
       <div ref={run} className="lpx-run">
         <div ref={stage} className="lpx-stage">
           <h2>
-            Ten minutes.
+            <Words text="Ten minutes." />
             <br />
-            One idea. <span>Proof.</span>
+            <Words text="One idea." from={2} /> <Words text="Proof." from={4} accent />
           </h2>
           <svg className="lpx-art" viewBox="28 0 258 222" aria-hidden>
             <path d="M30 216C110 219 200 214 272 217" fill="none" stroke="#161613" strokeWidth="1.8" strokeLinecap="round" />
@@ -107,7 +108,7 @@ export function HowItGoes() {
               <i key={s.title} className={n === step ? 'on' : undefined} />
             ))}
           </div>
-          <h3 aria-hidden>{STEPS[step].title}</h3>
+          <h3 key={step} className="lpx-slam" aria-hidden>{STEPS[step].title}</h3>
         </div>
       </div>
       <ol className="sr-only">

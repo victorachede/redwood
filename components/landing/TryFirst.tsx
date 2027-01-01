@@ -2,6 +2,7 @@
 
 import { useRef } from 'react'
 import art from './art.json'
+import { Words } from './Motion'
 import { back, clamp, ramp, useFrames } from './engine'
 
 const LOOP = 7000
@@ -41,13 +42,13 @@ export function TryFirst() {
   )
 
   return (
-    <section className="lpx-screen lpx-peach">
+    <section className="lpx-sheet lpx-screen lpx-peach">
       <h2>
-        It refuses to answer
+        <Words text="It refuses to answer" />
         <br />
-        <span>until you&rsquo;ve tried.</span>
+        <Words text="until you’ve tried." from={4} accent />
       </h2>
-      <svg ref={svg} className="lpx-art" viewBox="30 0 240 212" aria-hidden>
+      <svg ref={svg} className="lpx-art lpx-drop" data-show="" viewBox="30 0 240 212" aria-hidden>
         <g dangerouslySetInnerHTML={{ __html: base }} />
         <g ref={lock}>
           <path ref={hook} d={shackle} fill="none" stroke="#161613" strokeWidth="5" strokeLinecap="round" />

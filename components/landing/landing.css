@@ -7,8 +7,8 @@
 .lpx h1 { font-size: clamp(40px, 11vw, 64px); line-height: 1; }
 .lpx h2 { font-size: clamp(32px, 9vw, 48px); line-height: 1.06; padding: 0 16px; }
 .lpx h3 { font-size: clamp(28px, 8vw, 38px); line-height: 1.1; padding: 0 16px; }
-.lpx h1 span, .lpx h2 span { color: #3547d6; }
-.lpx h1 span { display: block; }
+.lpx .lpx-accent { color: #3547d6; }
+.lpx h1 > .lpx-words { display: block; }
 
 /* Each section has its own soft ground, so scrolling reads as turning pages. */
 .lpx-blue { background: #ddebff; }
@@ -71,3 +71,54 @@
 @keyframes lpx-ring { 0%, 55%, 100% { transform: none; } 60%, 80% { transform: rotate(-6deg); } 70%, 90% { transform: rotate(6deg); } }
 @keyframes lpx-glow { 50% { opacity: 0.4; } }
 @media (prefers-reduced-motion: reduce) { .lpx .lpx-m { animation: none !important; } }
+
+/* ── The show ─────────────────────────────────────────────────────────── */
+
+/* Each section is a sheet that slides up over the one before. */
+.lpx-sheet { position: relative; margin-top: -30px; border-top: 2.5px solid #161613; border-radius: 34px 34px 0 0; }
+.lpx-screen, .lpx-wont { padding-top: 64px; padding-bottom: 80px; }
+.lpx-stagebox { position: relative; width: 100%; }
+
+.lpx-word { display: inline-block; }
+.lpx-live .lpx-word { opacity: 0; transform: translateY(0.7em) scale(0.6) rotate(-7deg); transition: transform 0.55s cubic-bezier(0.2, 1.35, 0.4, 1), opacity 0.2s; transition-delay: calc(var(--i) * 70ms); }
+.lpx-live [data-in] .lpx-word { opacity: 1; transform: none; }
+
+.lpx-live .lpx-drop, .lpx-live .lpx-stagebox[data-show], .lpx-live .lpx-card { opacity: 0; transform: translateY(80px) scale(0.6) rotate(-7deg); transition: transform 0.8s cubic-bezier(0.2, 1.6, 0.4, 1), opacity 0.25s; }
+.lpx-live [data-in].lpx-drop, .lpx-live [data-in].lpx-stagebox, .lpx-live [data-in].lpx-card { opacity: 1; transform: none; }
+
+.lpx-slam { animation: lpx-slam 0.45s cubic-bezier(0.2, 1.8, 0.4, 1); display: inline-block; }
+@keyframes lpx-slam { from { transform: scale(1.5) rotate(-6deg); opacity: 0; } }
+
+/* Drawings lean and grow with the scroll, on browsers that can tie the two. */
+@supports (animation-timeline: view()) {
+  .lpx-screen .lpx-art, .lpx-wont .lpx-art { animation: lpx-lean linear both; animation-timeline: view(); }
+}
+@keyframes lpx-lean { 0% { rotate: -9deg; scale: 0.78; } 50% { rotate: 0deg; scale: 1; } 100% { rotate: 8deg; scale: 0.9; } }
+
+.lpx-ribbon { position: relative; z-index: 3; height: 66px; margin-top: -33px; margin-bottom: -3px; overflow: hidden; background: #161613; color: #fff7e8; clip-path: polygon(0 24%, 100% 0, 100% 76%, 0 100%); }
+.lpx-ribbon::before { content: attr(data-line); position: absolute; left: 0; top: 50%; translate: 0 -50%; white-space: pre; font-size: 24px; font-weight: 900; animation: lpx-run 22s linear infinite; }
+.lpx-ribbon-back { background: #3547d6; clip-path: polygon(0 0, 100% 24%, 100% 100%, 0 76%); }
+.lpx-ribbon-back::before { animation-direction: reverse; }
+@keyframes lpx-run { to { transform: translateX(-50%); } }
+
+.lpx-turn { background: #3547d6; color: #fff; }
+.lpx-turn .lpx-words { display: block; }
+.lpx-turn .lpx-btn { width: min(360px, calc(100% - 40px)); color: #161613; }
+.lpx-card { position: relative; width: min(360px, calc(100% - 40px)); margin-top: 28px; padding: 24px 18px; border: 2.5px solid #161613; border-radius: 28px; background: #fff; color: #161613; box-shadow: 7px 8px 0 #161613; text-align: center; }
+.lpx-sum { font-size: clamp(38px, 11vw, 48px); font-weight: 900; }
+.lpx-choices { display: grid; gap: 12px; margin-top: 18px; }
+.lpx-choices button { border: 2.5px solid #161613; border-radius: 99px; background: #fff7e8; padding: 14px; font-size: 22px; font-weight: 900; box-shadow: 3px 4px 0 #161613; cursor: pointer; }
+.lpx-choices button:active { transform: translate(3px, 4px); box-shadow: none; }
+.lpx-choices button.right { background: #6fd39b; animation: lpx-yes 0.5s cubic-bezier(0.2, 2, 0.4, 1); }
+.lpx-choices button.wrong { background: #ff9e7d; animation: lpx-no 0.45s; }
+@keyframes lpx-yes { 50% { transform: scale(1.12); } }
+@keyframes lpx-no { 20%, 60% { transform: translateX(-9px); } 40%, 80% { transform: translateX(9px); } }
+.lpx-say { min-height: 3em; margin-top: 16px; font-size: 17px; font-weight: 900; }
+
+.lpx-bit { position: absolute; left: 50%; top: 50%; width: 10px; height: 16px; margin: -8px 0 0 -5px; border-radius: 3px; pointer-events: none; z-index: 5; animation: lpx-throw 1s cubic-bezier(0.15, 0.8, 0.4, 1) forwards; }
+.lpx-bit-round { width: 12px; height: 12px; border-radius: 99px; }
+@keyframes lpx-throw { 0% { transform: translate(0, 0) scale(0.3); } 70% { opacity: 1; } 100% { transform: translate(var(--x), calc(var(--y) + 60px)) rotate(var(--r)); opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .lpx-ribbon::before, .lpx-slam, .lpx .lpx-art, .lpx-choices button { animation: none !important; }
+}

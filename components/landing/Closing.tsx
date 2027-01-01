@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { useAuthCta } from '@/components/useAuthCta'
 import art from './art.json'
+import { Words } from './Motion'
 
 const WONT = [
   'Give you answers to copy into your assignment.',
@@ -16,13 +17,13 @@ const drawing = (html: string) => (
 
 export function WontDo() {
   return (
-    <section className="lpx-wont lpx-butter">
+    <section className="lpx-sheet lpx-wont lpx-butter">
       <h2>
-        What EWIN <span>won&rsquo;t do.</span>
+        <Words text="What EWIN" /> <Words text="won’t do." from={2} accent />
       </h2>
       <ul>
         {WONT.map((line, n) => (
-          <li key={line}>
+          <li key={line} data-show="" className="lpx-drop">
             {drawing(art.stops[n])}
             <p>{line}</p>
           </li>
@@ -36,10 +37,10 @@ export function Closing() {
   const cta = useAuthCta('/signup')
 
   return (
-    <section className="lpx-screen lpx-lilac">
-      {drawing(art.night)}
+    <section className="lpx-sheet lpx-screen lpx-lilac">
+      <div className="lpx-stagebox lpx-drop" data-show="">{drawing(art.night)}</div>
       <h2>
-        The exam is coming <span>either way.</span>
+        <Words text="The exam is coming" /> <Words text="either way." from={4} accent />
       </h2>
       <p className="lpx-lead">Ten honest minutes tonight beat three hours of cramming the week before.</p>
       <Link href={cta.href} className="lpx-btn lpx-btn-blue press">

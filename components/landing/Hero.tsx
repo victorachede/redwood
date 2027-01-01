@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useRef } from 'react'
 import { useAuthCta } from '@/components/useAuthCta'
 import art from './art.json'
+import { Words } from './Motion'
 import { back, between, clamp, mix, outline, ramp, scale, smooth, sparks, useFrames, type Shape } from './engine'
 
 const SHAPES = art.hero as Shape[]
@@ -97,7 +98,8 @@ export function Hero() {
       <HeroArt />
       <div className="lpx-hero-copy">
         <h1>
-          The fun way to <span>pass JAMB.</span>
+          <Words text="The fun way to" />
+          <Words text="pass JAMB." from={4} accent />
         </h1>
         <Link href={cta.href} className="lpx-btn lpx-btn-blue press">
           {cta.signedIn ? 'Continue learning' : 'Get started'}

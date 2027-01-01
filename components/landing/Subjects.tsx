@@ -5,6 +5,7 @@ import { useRef, useState } from 'react'
 import { SUBJECTS } from '@/app/lib/subjects'
 import { useAuthCta } from '@/components/useAuthCta'
 import art from './art.json'
+import { Words, burst } from './Motion'
 import { back, between, clamp, mix, outline, ramp, scale, smooth, sparks, useFrames, type Shape } from './engine'
 
 /** Drawn in the same order as SUBJECTS: calculator, magnet, flask, leaf, speech, coin. */
@@ -18,6 +19,7 @@ const SPARKS = [[44, 34], [256, 52], [44, 140], [256, 156], [62, 10], [240, 12]]
 export function Subjects() {
   const cta = useAuthCta('/signup')
   const svg = useRef<SVGSVGElement>(null)
+  const stage = useRef<HTMLDivElement>(null)
   const body = useRef<SVGPathElement>(null)
   const shadow = useRef<SVGPathElement>(null)
   const parts = useRef<SVGGElement>(null)
@@ -36,6 +38,7 @@ export function Subjects() {
   }
   const pick = (n: number) => {
     state.current.tapped = state.current.now
+    burst(stage.current, 22)
     go(n)
   }
 
@@ -97,12 +100,13 @@ export function Subjects() {
   const subject = SUBJECTS[current]
 
   return (
-    <section id="subjects" className="lpx-screen lpx-mint">
+    <section id="subjects" className="lpx-sheet lpx-screen lpx-mint">
       <h2>
-        Six subjects.
+        <Words text="Six subjects." />
         <br />
-        <span>Thirty topics.</span>
+        <Words text="Thirty topics." from={2} accent />
       </h2>
+      <div ref={stage} className="lpx-stagebox" data-show="">
       <svg
         ref={svg}
         className="lpx-art lpx-tappable"
@@ -116,8 +120,9 @@ export function Subjects() {
         <g ref={parts} />
         <g ref={spk} stroke="#161613" strokeWidth="1.8" strokeLinecap="round" />
       </svg>
+      </div>
       <h3 ref={name}>
-        <Link href={cta.signedIn ? `/learn/${subject.id}` : '/signup'}>{subject.name}</Link>
+        <Link key={subject.id} className="lpx-slam" href={cta.signedIn ? `/learn/${subject.id}` : '/signup'}>{subject.name}</Link>
       </h3>
       <div className="lpx-picks">
         {SUBJECTS.map((s, n) => (

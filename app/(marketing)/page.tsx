@@ -1,6 +1,7 @@
 'use client'
 
 import { Gabarito } from 'next/font/google'
+import { useRef } from 'react'
 import { SUBJECTS } from '@/app/lib/subjects'
 import { SiteHeader } from '@/components/SiteHeader'
 import { SiteFooter } from '@/components/SiteFooter'
@@ -9,6 +10,8 @@ import { HowItGoes } from '@/components/landing/HowItGoes'
 import { Subjects } from '@/components/landing/Subjects'
 import { TryFirst } from '@/components/landing/TryFirst'
 import { Closing, WontDo } from '@/components/landing/Closing'
+import { Ribbon, useShowtime } from '@/components/landing/Motion'
+import { YourTurn } from '@/components/landing/YourTurn'
 import '@/components/landing/landing.css'
 
 /**
@@ -38,17 +41,23 @@ const courseListSchema = {
 }
 
 export default function Home() {
+  const page = useRef<HTMLElement>(null)
+  useShowtime(page)
+
   return (
-    <main className={`lpx ${face.variable}`}>
+    <main ref={page} className={`lpx ${face.variable}`}>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(courseListSchema) }}
       />
       <SiteHeader />
       <Hero />
+      <Ribbon words={SUBJECTS.map((s) => s.name)} />
       <HowItGoes />
       <Subjects />
       <TryFirst />
+      <YourTurn />
+      <Ribbon words={['Try first', 'Then check', 'Fix the step', 'Again']} back />
       <WontDo />
       <Closing />
       <SiteFooter />
