@@ -8,7 +8,7 @@ import { Gabarito } from 'next/font/google'
 import { AuthError } from '@/components/AuthShell'
 import { Eye, EyeOff, Loader2 } from '@/components/icons'
 import { SchoolBag } from '@/components/SchoolBag'
-import './signup.css'
+import '@/components/auth.css'
 
 const gabarito = Gabarito({ subsets: ['latin'], weight: ['400', '500', '700'] })
 

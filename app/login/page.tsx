@@ -4,13 +4,13 @@ import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { FormEvent, useEffect, useState } from 'react'
 import { getSession, refreshSession, signIn, subscribeToAuth } from '@/app/lib/auth'
-import {
-  AuthShell,
-  AuthField,
-  AuthPassword,
-  AuthSubmit,
-  AuthError,
-} from '@/components/AuthShell'
+import { Gabarito } from 'next/font/google'
+import { AuthError } from '@/components/AuthShell'
+import { Eye, EyeOff, Loader2 } from '@/components/icons'
+import { Padlock } from '@/components/Padlock'
+import '@/components/auth.css'
+
+const gabarito = Gabarito({ subsets: ['latin'], weight: ['400', '500', '700'] })
 
 function safeNext(raw: string | null): string {
   // Only same-origin paths: a `next` that accepts anything is an open
@@ -27,6 +27,8 @@ export default function LoginPage() {
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
+  const [shown, setShown] = useState(false)
+  const [unlocked, setUnlocked] = useState(false)
 
   useEffect(() => {
     void refreshSession().then((u) => {
@@ -47,55 +49,60 @@ export default function LoginPage() {
       setError(res.error)
       return
     }
+    setUnlocked(true)
     router.push(next)
   }
 
   return (
-    <AuthShell
-      title="Welcome back."
-      subtitle="Pick up where you left off."
-      footer={
-        <>
-          No account?{' '}
-          <Link href="/signup" className="font-semibold text-primary no-underline hover:underline">
-            Sign up
-          </Link>
-        </>
-      }
-    >
+    <main className={`lps ${gabarito.className}`}>
+      <div className="lps-column">
+        <Link href="/" className="lps-logo">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/ewin-logo.svg" alt="EWIN home" width={92} height={30} />
+        </Link>
 
-      <form onSubmit={onSubmit} className="mt-8 space-y-4">
-        <AuthField
-          label="Email"
-          type="email"
-          autoComplete="email"
-          value={email}
-          onChange={setEmail}
-          required
-        />
+        <Padlock near={email.length > 1} turned={password.length > 0} open={unlocked} shake={Boolean(error)} />
 
-        <div>
-          <AuthPassword
-            value={password}
-            onChange={setPassword}
-            autoComplete="current-password"
-          />
-          <div className="mt-2 flex justify-end">
-            <Link
-              href="/forgot-password"
-              className="text-[13px] font-semibold text-ink-muted no-underline hover:text-ink hover:underline"
-            >
-              Forgot password?
-            </Link>
+        <h1>
+          Welcome <span>back.</span>
+        </h1>
+
+        <form onSubmit={onSubmit}>
+          <div className="lps-field">
+            <input id="email" type="email" autoComplete="email" placeholder=" " required value={email} onChange={(e) => setEmail(e.target.value)} />
+            <label htmlFor="email">Email</label>
           </div>
-        </div>
+          <div className="lps-field lps-password">
+            <input
+              id="password"
+              type={shown ? 'text' : 'password'}
+              autoComplete="current-password"
+              required
+              placeholder=" "
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+            />
+            <label htmlFor="password">Password</label>
+            <button type="button" onClick={() => setShown(!shown)} aria-label={shown ? 'Hide password' : 'Show password'}>
+              {shown ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+            </button>
+          </div>
+          <p className="lps-forgot">
+            <Link href="/forgot-password">Forgot password?</Link>
+          </p>
 
-        {error && <AuthError>{error}</AuthError>}
+          {error && <AuthError>{error}</AuthError>}
 
-        <AuthSubmit loading={loading} loadingLabel="Signing in…">
-          Sign in
-        </AuthSubmit>
-      </form>
-    </AuthShell>
+          <button type="submit" className="lps-submit press" disabled={loading}>
+            {loading && <Loader2 className="h-4 w-4 animate-spin" />}
+            {loading ? 'Signing in…' : 'Sign in'}
+          </button>
+        </form>
+
+        <p className="lps-foot">
+          No account? <Link href="/signup">Sign up</Link>
+        </p>
+      </div>
+    </main>
   )
 }

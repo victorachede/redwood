@@ -19,7 +19,7 @@ import '@/components/landing/landing.css'
  * point needs.
  */
 
-const face = Gabarito({ variable: '--font-landing', subsets: ['latin'], weight: ['600', '900'], display: 'swap' })
+const face = Gabarito({ variable: '--font-landing', subsets: ['latin'], weight: ['600', '700'], display: 'swap' })
 
 /** The subject list is a real course catalog — JAMB syllabus per
  *  subject, already modelled in subjects.ts — so it earns Course markup

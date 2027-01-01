@@ -3,7 +3,7 @@
 .lpx > header { background: #fff7e8; }
 .lpx > header a.rounded-full { background: #3547d6; color: #fff; }
 .lpx svg text { font-family: var(--font-landing); }
-.lpx h1, .lpx h2, .lpx h3 { font-family: var(--font-landing); font-weight: 900; text-align: center; text-wrap: balance; }
+.lpx h1, .lpx h2, .lpx h3 { font-family: var(--font-landing); font-weight: 700; text-align: center; text-wrap: balance; }
 .lpx h1 { font-size: clamp(40px, 11vw, 64px); line-height: 1; }
 .lpx h2 { font-size: clamp(32px, 9vw, 48px); line-height: 1.06; padding: 0 16px; }
 .lpx h3 { font-size: clamp(28px, 8vw, 38px); line-height: 1.1; padding: 0 16px; }
@@ -26,7 +26,7 @@
 .lpx-hero-copy h1 { margin-bottom: 24px; }
 .lpx-hero-copy p { margin-top: 12px; font-size: 14px; color: #6b6459; }
 
-.lpx-btn { display: block; margin-top: 12px; border: 2px solid #161613; border-radius: 99px; background: #fff; padding: 15px 24px; text-align: center; font-size: 17px; font-weight: 900; box-shadow: 3px 4px 0 #161613; text-decoration: none; }
+.lpx-btn { display: block; margin-top: 12px; border: 2px solid #161613; border-radius: 99px; background: #fff; padding: 15px 24px; text-align: center; font-size: 17px; font-weight: 700; box-shadow: 3px 4px 0 #161613; text-decoration: none; }
 .lpx-btn-blue { background: #3547d6; color: #fff; }
 
 /* The middle section holds still while the page scrolls past it. */
@@ -48,7 +48,7 @@
 
 .lpx-wont { padding: 48px 0; overflow: hidden; }
 .lpx-wont ul { display: grid; gap: 40px; max-width: 1120px; margin: 30px auto 0; }
-.lpx-wont li p { margin: 16px auto 0; max-width: 340px; padding: 0 16px; text-align: center; font-size: 24px; font-weight: 900; line-height: 1.22; }
+.lpx-wont li p { margin: 16px auto 0; max-width: 340px; padding: 0 16px; text-align: center; font-size: 24px; font-weight: 700; line-height: 1.22; }
 
 @media (min-width: 900px) {
   .lpx-hero { display: grid; grid-template-columns: 1.15fr 1fr; align-items: center; gap: 32px; max-width: 1120px; margin: 0 auto; padding: 56px 32px 72px; overflow: visible; }
@@ -96,7 +96,7 @@
 @keyframes lpx-lean { 0% { rotate: -9deg; scale: 0.78; } 50% { rotate: 0deg; scale: 1; } 100% { rotate: 8deg; scale: 0.9; } }
 
 .lpx-ribbon { position: relative; z-index: 3; height: 66px; margin-top: -33px; margin-bottom: -3px; overflow: hidden; background: #161613; color: #fff7e8; clip-path: polygon(0 24%, 100% 0, 100% 76%, 0 100%); }
-.lpx-ribbon::before { content: attr(data-line); position: absolute; left: 0; top: 50%; translate: 0 -50%; white-space: pre; font-size: 24px; font-weight: 900; animation: lpx-run 22s linear infinite; }
+.lpx-ribbon::before { content: attr(data-line); position: absolute; left: 0; top: 50%; translate: 0 -50%; white-space: pre; font-size: 24px; font-weight: 700; animation: lpx-run 22s linear infinite; }
 .lpx-ribbon-back { background: #3547d6; clip-path: polygon(0 0, 100% 24%, 100% 100%, 0 76%); }
 .lpx-ribbon-back::before { animation-direction: reverse; }
 @keyframes lpx-run { to { transform: translateX(-50%); } }
@@ -105,15 +105,15 @@
 .lpx-turn .lpx-words { display: block; }
 .lpx-turn .lpx-btn { width: min(360px, calc(100% - 40px)); color: #161613; }
 .lpx-card { position: relative; width: min(360px, calc(100% - 40px)); margin-top: 28px; padding: 24px 18px; border: 2.5px solid #161613; border-radius: 28px; background: #fff; color: #161613; box-shadow: 7px 8px 0 #161613; text-align: center; }
-.lpx-sum { font-size: clamp(38px, 11vw, 48px); font-weight: 900; }
+.lpx-sum { font-size: clamp(38px, 11vw, 48px); font-weight: 700; }
 .lpx-choices { display: grid; gap: 12px; margin-top: 18px; }
-.lpx-choices button { border: 2.5px solid #161613; border-radius: 99px; background: #fff7e8; padding: 14px; font-size: 22px; font-weight: 900; box-shadow: 3px 4px 0 #161613; cursor: pointer; }
+.lpx-choices button { border: 2.5px solid #161613; border-radius: 99px; background: #fff7e8; padding: 14px; font-size: 22px; font-weight: 700; box-shadow: 3px 4px 0 #161613; cursor: pointer; }
 .lpx-choices button:active { transform: translate(3px, 4px); box-shadow: none; }
 .lpx-choices button.right { background: #6fd39b; animation: lpx-yes 0.5s cubic-bezier(0.2, 2, 0.4, 1); }
 .lpx-choices button.wrong { background: #ff9e7d; animation: lpx-no 0.45s; }
 @keyframes lpx-yes { 50% { transform: scale(1.12); } }
 @keyframes lpx-no { 20%, 60% { transform: translateX(-9px); } 40%, 80% { transform: translateX(9px); } }
-.lpx-say { min-height: 3em; margin-top: 16px; font-size: 17px; font-weight: 900; }
+.lpx-say { min-height: 3em; margin-top: 16px; font-size: 17px; font-weight: 700; }
 
 .lpx-bit { position: absolute; left: 50%; top: 50%; width: 10px; height: 16px; margin: -8px 0 0 -5px; border-radius: 3px; pointer-events: none; z-index: 5; animation: lpx-throw 1s cubic-bezier(0.15, 0.8, 0.4, 1) forwards; }
 .lpx-bit-round { width: 12px; height: 12px; border-radius: 99px; }

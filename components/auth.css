@@ -30,3 +30,18 @@
   .lps-bag, .lps-tw { animation: none !important; }
   .lps-item { transition: none; }
 }
+
+.lps-forgot { margin-top: 10px; text-align: right; font-size: 14px; }
+.lps-forgot a { color: #161613; text-decoration: underline; }
+.lps-lock { transform-origin: 135px 230px; animation: lps-bob 3s ease-in-out infinite; }
+.lps-lock.lps-no { animation: lps-shake 0.45s; }
+.lps-shackle { transition: transform 0.45s cubic-bezier(0.3, 1.8, 0.5, 1); }
+.lps-open { transform: translateY(-26px); }
+.lps-key { transform: translateX(34px) rotate(10deg); transform-origin: 262px 168px; transition: transform 0.6s cubic-bezier(0.3, 1.6, 0.5, 1); }
+.lps-near { transform: translate(-6px, 0); }
+.lps-near.lps-turned { transform: translate(-6px, 0) rotate(-28deg); }
+@keyframes lps-shake { 20%, 60% { transform: translateX(-10px); } 40%, 80% { transform: translateX(10px); } }
+@media (prefers-reduced-motion: reduce) {
+  .lps-lock, .lps-lock.lps-no { animation: none; }
+  .lps-key, .lps-shackle { transition: none; }
+}
