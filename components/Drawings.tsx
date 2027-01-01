@@ -172,35 +172,43 @@ export function Art({ name }: { name: ArtName }) {
   )
 }
 
-/** The EWIN flame, drawn like the padlock on sign-in: ink line, colour sitting
- *  off it. Pale and dozing when there is no streak. */
+/** The streak campfire: ink line, colour sitting off it. Burnt low and dozing
+ *  when there is no streak. */
 export function Flame({ lit, size = 48, className = '' }: { lit: boolean; size?: number; className?: string }) {
   const small = size < 32
-  const outer = 'M52 6 Q54 20 68 31 Q73 26 71 19 Q88 37 86 60 Q83 91 49 92 Q16 91 14 62 Q13 45 27 32 Q26 43 35 47 Q31 22 52 6Z'
-  const inner = 'M51 42 Q53 53 62 59 Q70 67 67 77 Q63 88 50 88 Q36 88 33 77 Q32 67 41 59 Q41 66 46 66 Q43 53 51 42Z'
+  const outer = 'M48 6 C51 20 72 29 72 54 C72 70 61 78 49 78 C37 78 26 70 26 56 C26 45 31 39 36 34 C36 44 40 47 43 47 C38 30 41 17 48 6Z'
+  const inner = 'M50 42 C52 51 61 53 60.5 63 C60.5 71 55 75 49 75 C43 75 38 71 38.5 64 C39 55 47 52 50 42Z'
+  const logs = ['M9 81 L16 72 L90 90 L85 99Z', 'M84 72 L91 81 L15 99 L10 90Z']
   return (
-    <svg className={`fl ${lit ? 'fl-lit' : 'fl-off'} ${className}`} width={size} height={size} viewBox="0 0 100 104" aria-hidden>
-      <g stroke="#161613" strokeWidth={small ? 5 : 2.8} strokeLinecap="round" strokeLinejoin="round">
+    <svg className={`fl ${lit ? 'fl-lit' : 'fl-off'} ${className}`} width={size} height={size} viewBox="0 0 100 106" aria-hidden>
+      <g stroke="#161613" strokeWidth={small ? 5 : 2.6} strokeLinecap="round" strokeLinejoin="round">
         <g className="fl-body">
-          <path d={outer} fill={lit ? '#d9430f' : '#dedcd6'} stroke="none" transform="translate(5 3.5)" />
-          <path d={outer} fill={lit ? '#ff7a30' : '#f4f3ef'} />
+          <path d={outer} fill={lit ? '#e86a45' : '#dedcd6'} stroke="none" transform="translate(4 3)" />
+          <path d={outer} fill={lit ? '#ff9e7d' : '#f4f3ef'} />
           <g className="fl-core">
-            <path d={inner} fill={lit ? '#f29d00' : '#dedcd6'} stroke="none" transform="translate(3.5 2.5)" />
-            <path d={inner} fill={lit ? '#ffd43b' : '#fff'} />
+            <path d={inner} fill={lit ? '#e8a100' : '#dedcd6'} stroke="none" transform="translate(3 2.5)" />
+            <path d={inner} fill={lit ? '#ffcb45' : '#fff'} />
           </g>
         </g>
+        {logs.map((d) => (
+          <g key={d}>
+            <path d={d} fill={lit ? '#c9a06a' : '#dedcd6'} stroke="none" transform="translate(3 3)" />
+            <path d={d} fill={lit ? '#ffebd0' : '#f4f3ef'} />
+          </g>
+        ))}
         {!small && (
           <g fill="none">
-            <path d="M14 99 Q50 97 88 99.5" />
+            <path d="M6 105 Q50 103.5 96 105" />
             {lit ? (
               <>
-                <path className="fl-ember" d="M9 26h10M14 21v10" />
-                <path className="fl-ember fl-ember-2" d="M84 20h8M88 16v8" />
+                <path className="fl-ember" d="M10 36h10M15 31v10" />
+                <path className="fl-ember fl-ember-2" d="M82 22h9M86.5 17.5v9" />
+                <path className="fl-ember" d="M80 56h8M84 52v8" />
               </>
             ) : (
               <>
-                <path className="fl-zz" d="M76 24 h10 l-10 11 h10" />
-                <path className="fl-zz fl-ember-2" d="M88 7 h7 l-7 8 h7" />
+                <path className="fl-zz" d="M74 34 h10 l-10 11 h10" />
+                <path className="fl-zz fl-ember-2" d="M88 17 h7 l-7 8 h7" />
               </>
             )}
           </g>

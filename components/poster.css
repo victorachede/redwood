@@ -69,9 +69,9 @@ li:nth-child(3) > .spot-step .spot-num { background: #d6f3e3; }
 
 /* The flame */
 .fl { overflow: visible; flex: none; }
-.fl-lit .fl-body { transform-origin: 50px 95px; animation: fl-burn 1.5s ease-in-out infinite; }
-.fl-lit .fl-core { transform-origin: 50px 91px; animation: fl-burn 1s ease-in-out infinite reverse; }
-.fl-off .fl-body { transform-origin: 50px 95px; animation: fl-doze 3.2s ease-in-out infinite; }
+.fl-lit .fl-body { transform-origin: 49px 80px; animation: fl-burn 1.5s ease-in-out infinite; }
+.fl-lit .fl-core { transform-origin: 49px 76px; animation: fl-burn 1s ease-in-out infinite reverse; }
+.fl-off .fl-body { transform-origin: 49px 80px; animation: fl-doze 3.2s ease-in-out infinite; }
 .fl-lit .fl-ember { animation: fl-rise 1.8s ease-out infinite; }
 .fl-zz { animation: fl-rise 2.8s ease-out infinite; }
 .fl-ember-2 { animation-delay: -.9s; }
