@@ -51,11 +51,12 @@ export type TabName = keyof typeof TAB
 export function TabIcon({ name, on }: { name: TabName; on: boolean }) {
   const [shape, lines, fill, shade] = TAB[name]
   return (
-    <svg viewBox="0 0 34 36" width="33" height="35" aria-hidden style={{ overflow: 'visible' }}>
-      <g stroke={ink} strokeWidth={on ? 2.4 : 1.9} strokeLinecap="round" strokeLinejoin="round">
-        <Off d={shape} fill={on ? fill : '#fff'} shade={on ? shade : fill} by={2.8} />
+    <svg viewBox="0 0 34 34" width="30" height="30" aria-hidden style={{ overflow: 'visible' }}>
+      {/* The peach dot behind the tab you are on. */}
+      <circle className="tb-dot" cx="21" cy="19" r="13" fill="#ff9e7d" opacity={on ? 1 : 0} />
+      <g stroke={ink} strokeWidth={2.1} strokeLinecap="round" strokeLinejoin="round">
+        <Off d={shape} fill={on ? fill : '#fff'} shade={on ? shade : '#fff'} by={2} />
         <path d={lines} fill="none" />
-        {on && <path d="M6 35 Q13 32.5 19 34 Q24 35 28 32.5" fill="none" stroke="#22457f" strokeWidth={2.8} />}
       </g>
     </svg>
   )

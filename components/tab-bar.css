@@ -1,0 +1,15 @@
+/* The phone tab bar, copied from Dataguy: a floating rounded bar, and a soft
+ * highlight that slides to the tab you are on. */
+.tb { position: fixed; left: 0; right: 0; bottom: env(safe-area-inset-bottom); z-index: 40; padding: 0 14px 12px; pointer-events: none; }
+.tb ul { position: relative; display: flex; max-width: 30rem; margin: 0 auto; padding: 6px; border: 1px solid #e6e6e2; border-radius: 34px; background: #fff; box-shadow: 0 8px 22px rgba(22, 22, 19, .10); list-style: none; pointer-events: auto; }
+.tb li:not(.tb-pill) { position: relative; z-index: 1; flex: 1; }
+.tb-pill { position: absolute; top: 6px; bottom: 6px; left: 6px; width: calc((100% - 12px) / 5); border-radius: 26px; background: #eef0fc; transition: transform .34s cubic-bezier(.3, 1.25, .4, 1); }
+.tb a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; height: 60px; color: var(--ink-muted); font-size: 11px; text-decoration: none; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.tb a.tb-on { color: var(--ink); font-weight: 700; }
+.tb svg { transition: transform .34s cubic-bezier(.3, 1.6, .4, 1); }
+.tb-dot { transition: opacity .25s; }
+.tb a.tb-on svg { transform: translateY(-1px) scale(1.12); }
+.tb a:active svg { transform: scale(.9); }
+@media (prefers-reduced-motion: reduce) { .tb-pill, .tb svg { transition: none; } }
+/* Only below md; the left rail takes over above it. */
+@media (min-width: 768px) { .tb { display: none; } }

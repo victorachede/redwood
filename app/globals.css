@@ -112,7 +112,7 @@
   --t-3xl: clamp(2.35rem, 5.6vw, 3.75rem); /* the hero, and only the hero */
 
   /* Layout */
-  --tabbar-h: 60px;
+  --tabbar-h: 86px;
   --margin-w: 168px;   /* the ruled margin on desktop */
 }
 

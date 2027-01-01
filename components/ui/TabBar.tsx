@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { Mark } from '@/components/Mark'
 import { usePathname } from 'next/navigation'
 import { TabIcon, type TabName } from '@/components/Sketch'
+import '@/components/tab-bar.css'
 
 const TABS: { href: string; label: string; icon: TabName; match?: string }[] = [
   { href: '/dashboard', label: 'Today', icon: 'today' },
@@ -19,38 +20,25 @@ export function TabBar() {
   const isActive = (t: (typeof TABS)[number]) =>
     t.match ? pathname.startsWith(t.match) : pathname === t.href
 
+  const at = TABS.findIndex(isActive)
+
   // A subject's own screen is a step into Today, with its own back button.
   if (pathname.startsWith('/subject/')) return null
 
   return (
     <>
-      {/* Mobile — fixed bottom bar */}
-      <nav
-        className="fixed inset-x-0 bottom-0 z-40 border-t-2 border-line bg-paper md:hidden"
-        style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
-        aria-label="Main"
-      >
-        <ul className="mx-auto flex max-w-lg items-stretch">
-          {TABS.map((t) => {
-            const active = isActive(t)
-            return (
-              <li key={t.href} className="flex-1">
-                <Link
-                  href={t.href}
-                  aria-current={active ? 'page' : undefined}
-                  className="press flex h-[60px] flex-col items-center justify-center no-underline"
-                >
-                  <TabIcon name={t.icon} on={active} />
-                  <span
-                    className="text-[10.5px] font-medium transition-colors"
-                    style={{ color: active ? 'var(--primary)' : 'var(--ink-muted)' }}
-                  >
-                    {t.label}
-                  </span>
-                </Link>
-              </li>
-            )
-          })}
+      {/* Mobile — a floating bar whose highlight slides, as in Dataguy */}
+      <nav className="tb md:hidden" aria-label="Main">
+        <ul>
+          {at >= 0 && <li className="tb-pill" aria-hidden style={{ transform: `translateX(${at * 100}%)` }} />}
+          {TABS.map((t, i) => (
+            <li key={t.href}>
+              <Link href={t.href} aria-current={i === at ? 'page' : undefined} className={i === at ? 'tb-on' : undefined}>
+                <TabIcon name={t.icon} on={i === at} />
+                <span>{t.label}</span>
+              </Link>
+            </li>
+          ))}
         </ul>
       </nav>
 
