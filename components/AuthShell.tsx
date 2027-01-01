@@ -5,8 +5,8 @@ import { useState, type ReactNode } from 'react'
 import { Eye, EyeOff, Loader2 } from '@/components/icons'
 import { Wordmark } from '@/components/Mark'
 import { Ayo, type AyoPose } from '@/components/mascots/Mascots'
-import { Blob } from '@/components/Blob'
-import { SUBJECTS } from '@/app/lib/subjects'
+import { Padlock } from '@/components/Padlock'
+import '@/components/auth.css'
 import { signInWithGoogle } from '@/app/lib/auth'
 
 /** Shared frame for login / signup / forgot-password / reset-password. */
@@ -22,60 +22,16 @@ export function AuthShell({
   footer?: ReactNode
 }) {
   return (
-    <main className="min-h-dvh bg-paper text-ink lg:grid lg:grid-cols-[1fr_0.85fr]">
-      {/* Form side */}
-      <div className="flex min-h-dvh flex-col justify-center px-5 py-10 sm:px-8">
-        <div className="mx-auto w-full max-w-md">
-          <Link href="/" className="mb-8 inline-block no-underline">
-            <Wordmark size={30} />
-          </Link>
-
-          <h1 className="font-display text-[clamp(2rem,8vw,2.75rem)] leading-[1.02]">{title}</h1>
-          <p className="mt-2.5 text-[15.5px] font-medium text-ink-muted">{subtitle}</p>
-
-          {children}
-
-          {footer && <div className="mt-7 text-[15px] font-medium text-ink-muted">{footer}</div>}
-        </div>
-      </div>
-
-      {/* Brand side — the same confident dark panel the landing page closes
-          on, so the two feel like one product. No mascot here: the one
-          mascot moment on this screen is Ayo on the password field, a few
-          pixels from where the student is actually looking. A second
-          character in the panel was decoration competing with that. */}
-      <div className="relative hidden overflow-hidden bg-primary lg:block">
-        <Blob
-          id="auth-panel-blob"
-          from="#3a67a8"
-          to="var(--primary)"
-          className="pointer-events-none absolute -right-24 -top-20 h-[420px] w-[480px] opacity-50"
-        />
-        <div className="relative flex min-h-dvh flex-col justify-center px-12 py-14">
-          <span className="h-[3px] w-12 rounded-full bg-on-hero-dim" aria-hidden />
-          <p className="mt-8 max-w-sm font-display text-[2.25rem] leading-[1.1] text-on-primary">
-            Learn one idea.
-            <br />
-            Then prove you got it.
-          </p>
-          <p className="mt-4 max-w-xs text-[15px] font-medium leading-relaxed text-on-hero-dim">
-            Short lessons, a real check after each one, and feedback that names exactly what held
-            up and what did not.
-          </p>
-          <div className="mt-8 flex items-center gap-2">
-            {SUBJECTS.map((s) => (
-              <span
-                key={s.id}
-                aria-hidden
-                className="h-2 w-2 rounded-full"
-                style={{ background: s.accent }}
-              />
-            ))}
-            <span className="ml-1 text-[12.5px] font-semibold text-on-hero-dim">
-              All {SUBJECTS.length} subjects, free to start
-            </span>
-          </div>
-        </div>
+    <main className="lps">
+      <div className="lps-column">
+        <Link href="/" className="lps-logo">
+          <Wordmark size={30} />
+        </Link>
+        <Padlock near={false} turned={false} open={false} shake={false} />
+        <h1>{title}</h1>
+        <p className="mt-2 text-center text-[15.5px] text-ink-muted">{subtitle}</p>
+        {children}
+        {footer && <div className="lps-foot">{footer}</div>}
       </div>
     </main>
   )

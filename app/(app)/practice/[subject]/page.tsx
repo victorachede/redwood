@@ -257,7 +257,7 @@ export default function PracticePage({ params }: { params: Promise<{ subject: st
                 setTimed(!timed)
               }}
               className="relative h-7 w-12 shrink-0 rounded-full transition-colors"
-              style={{ background: timed ? accent : 'var(--line-strong)' }}
+              style={{ background: timed ? 'var(--primary)' : 'var(--faded)' }}
             >
               <span
                 className="absolute top-1 h-5 w-5 rounded-full bg-white shadow-sm transition-transform"
@@ -271,7 +271,7 @@ export default function PracticePage({ params }: { params: Promise<{ subject: st
             onClick={start}
             disabled={!total}
             className="press mt-5 w-full rounded-full py-4 text-[15px] font-semibold text-white disabled:opacity-50"
-            style={{ background: accent }}
+            style={{ background: 'var(--primary)' }}
           >
             Start practice
           </button>
@@ -523,7 +523,7 @@ export default function PracticePage({ params }: { params: Promise<{ subject: st
                           ? 'var(--correct)'
                           : showWrong
                             ? 'var(--wrong)'
-                            : 'var(--line)',
+                            : 'var(--faded)',
                       }}
                     >
                       <span

@@ -162,17 +162,17 @@ export async function signUp(input: {
       password,
       options: { data: { displayName } },
     })
-    if (error) return { ok: false, error: error.message }
-    if (!data.user) return { ok: false, error: 'Could not create account.' }
+    const found = error ? await sessionAfter(sb, error.message) : data.user
+    if (!found) return { ok: false, error: error?.message ?? 'Could not create account.' }
 
     // Ensure profile row (trigger should do this; upsert as backup)
     await sb.from('profiles').upsert({
-      id: data.user.id,
+      id: found.id,
       email,
       display_name: displayName,
     })
 
-    const user = await profileFromAuthUser(data.user.id, email, { display_name: displayName })
+    const user = await profileFromAuthUser(found.id, email, { display_name: displayName })
     cacheSession(user)
     return { ok: true, user }
   }
@@ -198,6 +198,18 @@ export async function signUp(input: {
   return { ok: true, user: toPublic(user) }
 }
 
+/** The account service can accept a password and then answer "nobody" for a
+ *  moment. Ask again before telling a signed-in student something failed. */
+async function sessionAfter(sb: NonNullable<ReturnType<typeof createBrowserClient>>, message: string) {
+  if (!/retrieve user session/i.test(message)) return null
+  for (const wait of [500, 1200, 2500]) {
+    await new Promise((r) => setTimeout(r, wait))
+    const { data } = await sb.auth.getSession()
+    if (data.session?.user) return data.session.user
+  }
+  return null
+}
+
 export async function signIn(input: {
   email: string
   password: string
@@ -209,9 +221,9 @@ export async function signIn(input: {
     const sb = createBrowserClient()
     if (!sb) return { ok: false, error: 'Auth is not configured.' }
     const { data, error } = await sb.auth.signInWithPassword({ email, password })
-    if (error) return { ok: false, error: error.message }
-    if (!data.user) return { ok: false, error: 'Sign in failed.' }
-    const user = await profileFromAuthUser(data.user.id, data.user.email, data.user.user_metadata)
+    const found = error ? await sessionAfter(sb, error.message) : data.user
+    if (!found) return { ok: false, error: error?.message ?? 'Sign in failed.' }
+    const user = await profileFromAuthUser(found.id, found.email, found.user_metadata)
     cacheSession(user)
     return { ok: true, user }
   }

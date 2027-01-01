@@ -1,21 +1,14 @@
 import type { Metadata, Viewport } from 'next'
-import { Bricolage_Grotesque, Figtree, Geist_Mono } from 'next/font/google'
+import { Gabarito, Geist_Mono } from 'next/font/google'
 import './globals.css'
 import { ServiceWorker } from '@/components/ServiceWorker'
 import { CapacitorBridge } from '@/components/CapacitorBridge'
 
-const bodyFace = Figtree({ variable: '--font-body-face', subsets: ['latin'], display: 'swap' })
 const geistMono = Geist_Mono({ variable: '--font-geist-mono', subsets: ['latin'] })
 
-/**
- * Display face for every headline: a grotesque with a hand-cut feel that sits
- * with the ink drawings. Figtree above carries body copy and controls.
- */
-const displayFace = Bricolage_Grotesque({
-  variable: '--font-display-face',
-  subsets: ['latin'],
-  display: 'swap',
-})
+// One face everywhere. Nothing heavier than 700 is loaded, on purpose.
+const bodyFace = Gabarito({ variable: '--font-body-face', subsets: ['latin'], weight: ['400', '500', '700'], display: 'swap' })
+const displayFace = Gabarito({ variable: '--font-display-face', subsets: ['latin'], weight: ['500', '700'], display: 'swap' })
 
 export const metadata: Metadata = {
   title: { default: 'EWIN — learn one idea, then prove it', template: '%s · EWIN' },
@@ -49,7 +42,7 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
-  themeColor: '#fbf8f2',
+  themeColor: '#fff7e8',
 }
 
 
