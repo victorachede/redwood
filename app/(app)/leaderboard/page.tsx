@@ -112,14 +112,43 @@ export default function LeaderboardPage() {
             <Medal league={league} size={210} />
           </span>
           <h2>{league.name} league</h2>
-          <p>
-            {next ? `${next.needed} more right answers to ${next.league.name}` : 'Top league. Hold it till Monday'} · {days}{' '}
-            {days === 1 ? 'day' : 'days'} left
-          </p>
+          <span className="lb-days">
+            {days} {days === 1 ? 'day' : 'days'} left
+          </span>
+
+          {/* How far to the next one: the big number, then the road to it. */}
+          {next ? (
+            <>
+              <p className="lb-need">
+                <b className="tnum">{next.needed}</b>
+                right answers to {next.league.name}
+              </p>
+              <div
+                className="lb-road"
+                role="progressbar"
+                aria-label={`Progress to ${next.league.name}`}
+                aria-valuemin={league.min}
+                aria-valuemax={next.league.min}
+                aria-valuenow={myScore}
+                style={{ '--at': `${((myScore - league.min) / (next.league.min - league.min)) * 100}%`, '--fill': league.colour } as React.CSSProperties}
+              >
+                <i />
+                <span aria-hidden>
+                  <svg viewBox="0 0 26 26" width="26" height="26">
+                    <path d="M8 9v3M18 9v3M7 16Q13 22 19 16" fill="none" stroke="#161613" strokeWidth="2.2" strokeLinecap="round" />
+                  </svg>
+                </span>
+                <Medal league={next.league} size={46} />
+              </div>
+            </>
+          ) : (
+            <p className="lb-need">Top league. Hold it till Monday.</p>
+          )}
+
           <ol className="lb-ladder" aria-label="Leagues">
             {LEAGUES.map((l) => (
-              <li key={l.id} data-reached={myScore >= l.min}>
-                <i style={myScore >= l.min ? { background: l.colour } : undefined} aria-hidden />
+              <li key={l.id} data-reached={myScore >= l.min} data-now={l.id === league.id}>
+                <Medal league={l} size={44} />
                 {l.name}
               </li>
             ))}
