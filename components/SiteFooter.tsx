@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { SUBJECTS } from '@/app/lib/subjects'
+import { Mark } from '@/components/Mark'
 
 /**
  * Site footer.
@@ -96,8 +97,10 @@ export function SiteFooter() {
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr_1fr_1fr]">
           <div>
             <span className="flex items-center gap-2.5">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/ewin-logo.svg" alt="EWIN" width={100} height={28} />
+              <Mark size={26} />
+              <span className="font-marketing text-[18px] font-bold leading-none tracking-tight text-ink">
+                EWIN
+              </span>
             </span>
             <p className="mt-4 max-w-xs text-[14.5px] leading-relaxed text-ink-muted">
               An AI tutor that teaches one idea, then makes you prove you got it. Built for

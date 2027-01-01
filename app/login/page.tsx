@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation'
 import { FormEvent, useEffect, useState } from 'react'
 import { getSession, refreshSession, signIn, subscribeToAuth } from '@/app/lib/auth'
 import { Gabarito } from 'next/font/google'
+import { Wordmark } from '@/components/Mark'
 import { AuthError } from '@/components/AuthShell'
 import { Eye, EyeOff, Loader2 } from '@/components/icons'
 import { Padlock } from '@/components/Padlock'
@@ -57,8 +58,7 @@ export default function LoginPage() {
     <main className={`lps ${gabarito.className}`}>
       <div className="lps-column">
         <Link href="/" className="lps-logo">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/ewin-logo.svg" alt="EWIN home" width={92} height={30} />
+          <Wordmark size={30} />
         </Link>
 
         <Padlock near={email.length > 1} turned={password.length > 0} open={unlocked} shake={Boolean(error)} />

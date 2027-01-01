@@ -44,7 +44,7 @@ export function Words({ text, from = 0, accent }: { text: string; from?: number;
   )
 }
 
-const CONFETTI = ['#3547d6', '#ffcb45', '#ff9e7d', '#6fd39b', '#161613', '#8fc2ff']
+const CONFETTI = ['#22457f', '#ffcb45', '#ff9e7d', '#6fd39b', '#161613', '#8fc2ff']
 
 /** Throws paper out of the middle of `host`, which must be positioned. */
 export function burst(host: HTMLElement | null, count = 36) {

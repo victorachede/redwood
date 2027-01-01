@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { FormEvent, useEffect, useRef, useState } from 'react'
 import { getSession, refreshSession, signUp, subscribeToAuth } from '@/app/lib/auth'
 import { Gabarito } from 'next/font/google'
+import { Wordmark } from '@/components/Mark'
 import { AuthError } from '@/components/AuthShell'
 import { Eye, EyeOff, Loader2 } from '@/components/icons'
 import { SchoolBag } from '@/components/SchoolBag'
@@ -55,8 +56,7 @@ export default function SignupPage() {
     <main className={`lps ${gabarito.className}`}>
       <div className="lps-column">
         <Link href="/" className="lps-logo">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/ewin-logo.svg" alt="EWIN home" width={92} height={30} />
+          <Wordmark size={30} />
         </Link>
 
         <SchoolBag book={displayName.trim().length > 1} pen={email.length > 1} full={password.length >= 8} />

@@ -1,13 +1,13 @@
 /* The landing page only: cream paper, ink drawings, one drawing to a screen. */
 .lpx { background: #fff7e8; color: #161613; font-family: var(--font-landing); }
 .lpx > header { background: #fff7e8; }
-.lpx > header a.rounded-full { background: #3547d6; color: #fff; }
+.lpx > header a.rounded-full { background: #161613; color: #fff; }
 .lpx svg text { font-family: var(--font-landing); }
 .lpx h1, .lpx h2, .lpx h3 { font-family: var(--font-landing); font-weight: 700; text-align: center; text-wrap: balance; }
 .lpx h1 { font-size: clamp(40px, 11vw, 64px); line-height: 1; }
 .lpx h2 { font-size: clamp(32px, 9vw, 48px); line-height: 1.06; padding: 0 16px; }
 .lpx h3 { font-size: clamp(28px, 8vw, 38px); line-height: 1.1; padding: 0 16px; }
-.lpx .lpx-accent { color: #3547d6; }
+.lpx .lpx-accent { color: #22457f; }
 .lpx h1 > .lpx-words { display: block; }
 
 /* Each section has its own soft ground, so scrolling reads as turning pages. */
@@ -27,7 +27,7 @@
 .lpx-hero-copy p { margin-top: 12px; font-size: 14px; color: #6b6459; }
 
 .lpx-btn { display: block; margin-top: 12px; border: 2px solid #161613; border-radius: 99px; background: #fff; padding: 15px 24px; text-align: center; font-size: 17px; font-weight: 700; box-shadow: 3px 4px 0 #161613; text-decoration: none; }
-.lpx-btn-blue { background: #3547d6; color: #fff; }
+.lpx-btn-blue { background: #22457f; color: #fff; }
 
 /* The middle section holds still while the page scrolls past it. */
 .lpx-run { height: 340vh; }
@@ -37,7 +37,7 @@
 .lpx-dots, .lpx-picks { display: flex; justify-content: center; align-items: center; gap: 10px; margin: 0 0 18px; }
 .lpx-dots i, .lpx-picks button { width: 16px; height: 16px; border: 2.5px solid #161613; border-radius: 99px; background: #fff; padding: 0; transition: width 0.4s; }
 .lpx-picks button { cursor: pointer; }
-.lpx-dots i.on, .lpx-picks button.on { width: 44px; background: #3547d6; }
+.lpx-dots i.on, .lpx-picks button.on { width: 44px; background: #22457f; }
 .lpx-picks { margin: 22px 0 0; }
 .lpx h3 a { text-decoration: none; color: inherit; }
 
@@ -97,11 +97,11 @@
 
 .lpx-ribbon { position: relative; z-index: 3; height: 66px; margin-top: -33px; margin-bottom: -3px; overflow: hidden; background: #161613; color: #fff7e8; clip-path: polygon(0 24%, 100% 0, 100% 76%, 0 100%); }
 .lpx-ribbon::before { content: attr(data-line); position: absolute; left: 0; top: 50%; translate: 0 -50%; white-space: pre; font-size: 24px; font-weight: 700; animation: lpx-run 22s linear infinite; }
-.lpx-ribbon-back { background: #3547d6; clip-path: polygon(0 0, 100% 24%, 100% 100%, 0 76%); }
+.lpx-ribbon-back { background: #22457f; clip-path: polygon(0 0, 100% 24%, 100% 100%, 0 76%); }
 .lpx-ribbon-back::before { animation-direction: reverse; }
 @keyframes lpx-run { to { transform: translateX(-50%); } }
 
-.lpx-turn { background: #3547d6; color: #fff; }
+.lpx-turn { background: #22457f; color: #fff; }
 .lpx-turn .lpx-words { display: block; }
 .lpx-turn .lpx-btn { width: min(360px, calc(100% - 40px)); color: #161613; }
 .lpx-card { position: relative; width: min(360px, calc(100% - 40px)); margin-top: 28px; padding: 24px 18px; border: 2.5px solid #161613; border-radius: 28px; background: #fff; color: #161613; box-shadow: 7px 8px 0 #161613; text-align: center; }

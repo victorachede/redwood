@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { useRouter } from 'next/navigation'
 import { Gabarito } from 'next/font/google'
+import { Wordmark } from '@/components/Mark'
 import { getSession, updateProfile } from '@/app/lib/auth'
 import { burst } from '@/components/landing/Motion'
 import { SUBJECTS } from '@/app/lib/subjects'
@@ -53,8 +54,7 @@ export default function OnboardingPage() {
     <main className={`lps ${gabarito.className}`}>
       <div className="lps-column">
         <div className="lps-top">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/ewin-logo.svg" alt="EWIN" width={92} height={30} />
+          <Wordmark size={30} />
           <button type="button" className="lps-skip" onClick={() => finish({})}>
             Skip
           </button>
