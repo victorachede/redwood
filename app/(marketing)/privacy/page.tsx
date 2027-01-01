@@ -28,8 +28,16 @@ export default function PrivacyPage() {
             personal data into the chat.
           </p>
           <p>
-            When Supabase is connected, progress may sync to our servers so you can continue on
-            another device. You can request deletion by emailing support.
+            When you are signed in, your progress is saved on our servers so you can continue on another phone. You can
+            ask us to delete it by emailing support.
+          </p>
+          <p>
+            If you join the leaderboard, other students can see your first name, flame, scores and daily progress. They
+            never see your email or school. You can leave the board at any time.
+          </p>
+          <p>
+            In study rooms and group classes, people there can see your name. Room chat is not saved, except a message
+            you report.
           </p>
           <p>
             Contact:{" "}
