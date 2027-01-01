@@ -6,15 +6,12 @@ import { useRouter } from 'next/navigation'
 import { Caveat, STIX_Two_Text } from 'next/font/google'
 import {
   AlertTriangle,
-  ArrowUp,
-  Calendar,
   Check,
   ClipboardList,
   Hand,
   Mic,
   Radio,
   StickyNote,
-  X,
 } from '@/components/icons'
 import { getSubject } from '@/app/lib/subjects'
 import { Calculator } from '@/components/Calculator'
@@ -45,10 +42,13 @@ import {
   type CallTurn,
 } from '@/app/lib/callSession'
 import { Whiteboard } from '@/components/call/Whiteboard'
-import { CallArtDefs, EndScene, StartScene } from '@/components/call/CallArt'
+import { CallArtDefs } from '@/components/call/CallArt'
+import { CoolingMug, RingingPhone } from '@/components/CallScenes'
+import { Ink } from '@/components/Ink'
+import '@/components/pick.css'
+import '@/components/call.css'
 import { Portrait } from '@/components/cast/Portrait'
 import { defaultTeacher, teacherFor, type Character } from '@/app/lib/cast'
-import { Poster } from '@/components/Poster'
 
 type Recogniser = {
   lang: string
@@ -307,23 +307,29 @@ export default function CallPage({ params }: { params: Promise<{ subject: string
   if (screen === 'not-voice-plan' || screen === 'not-configured') {
     const upgrade = screen === 'not-voice-plan'
     return (
-      <main className="po-full bg-paper text-ink">
-        <div className="po-page w-full">
-          <Poster
-            art="voice"
-            tint="#dcebff"
-            title={upgrade ? 'Talk it through' : 'Calls are coming soon'}
-            note={upgrade ? 'A teacher on a call, with a whiteboard. Part of the Voice plan.' : 'We are still connecting the line.'}
-          >
-            <Link href={upgrade ? '/pricing' : '/dashboard'} className="po-go press">
-              {upgrade ? 'See pricing' : 'Back to Today'}
+      <main className="pk min-h-dvh">
+        <div className="pk-in">
+          <div className="pk-bar">
+            <Link href="/dashboard" className="pk-back press" aria-label="Back">
+              <Ink name="back" />
             </Link>
-            {upgrade && (
-              <Link href="/dashboard" className="po-link">
-                Back to Today
-              </Link>
+          </div>
+          <h1 className="vk-h">
+            {upgrade ? (
+              <>
+                Talk it <em>through.</em>
+              </>
+            ) : (
+              <>
+                Calls are <em>coming.</em>
+              </>
             )}
-          </Poster>
+          </h1>
+          <RingingPhone />
+          <p className="vk-sub mb-4">{upgrade ? 'A teacher on a call, with a whiteboard. Part of the Voice plan.' : 'We are still connecting the line.'}</p>
+          <Link href={upgrade ? '/pricing' : '/dashboard'} className="pk-go press">
+            {upgrade ? 'See pricing' : 'Back to Today'}
+          </Link>
         </div>
       </main>
     )
@@ -340,8 +346,8 @@ export default function CallPage({ params }: { params: Promise<{ subject: string
       <CallArtDefs />
 
       <header className="vc-bar">
-        <button type="button" onClick={live ? finish : () => router.push('/dashboard')} className="vc-icon-btn press" aria-label={live ? 'End call' : 'Close'}>
-          <X className="h-5 w-5" />
+        <button type="button" onClick={live ? finish : () => router.push('/dashboard')} className="pk-back press" aria-label={live ? 'End call' : 'Close'}>
+          <Ink name="back" />
         </button>
         <div className="min-w-0 flex-1">
           <p className="truncate text-[14.5px] font-semibold leading-tight text-ink">{subjectLabel}</p>
@@ -428,11 +434,11 @@ export default function CallPage({ params }: { params: Promise<{ subject: string
               </button>
             ) : canListen && !draft.trim() ? (
               <button type="button" onClick={talk} className="vc-act press" aria-pressed={hearing} aria-label="Say your answer">
-                <Mic className="h-5 w-5" />
+                <Mic className="h-6 w-6" />
               </button>
             ) : (
               <button type="submit" className="vc-act press" disabled={!draft.trim()} aria-label="Send your answer">
-                <ArrowUp className="h-5 w-5" />
+                <Ink name="send" />
               </button>
             )}
           </div>
@@ -460,17 +466,19 @@ export default function CallPage({ params }: { params: Promise<{ subject: string
       {(screen === 'ready' || screen === 'connecting') && (
         <div className="vc-sheet">
           <div className="vc-sheet-card">
-            <StartScene teacher={teacher.look} />
-            <h1 className="mt-4 text-[20px] font-semibold text-ink">Call {teacher.name} about {subjectLabel}</h1>
-            <p className="mt-1.5 text-[14px] leading-relaxed text-ink-muted">
-              About ten minutes. Talk out loud and follow the whiteboard.{' '}
-              <Link href={`/cast?subject=${subject}`} className="font-semibold text-primary no-underline">Change teacher</Link>
+            <h1 className="vk-h">
+              Call <em>{teacher.name}.</em>
+            </h1>
+            <RingingPhone />
+            <p className="vk-sub">
+              About ten minutes on {subjectLabel}. Talk out loud and follow the whiteboard.{' '}
+              <Link href={`/cast?subject=${subject}`} className="font-bold text-primary no-underline">Change teacher</Link>
             </p>
-            <div className="vc-prep">
-              <b><Calendar className="h-3.5 w-3.5" />Today&rsquo;s plan</b>
+            <div className="vk-plan">
+              <b>Today&rsquo;s plan</b>
               {plan}
             </div>
-            <button type="button" onClick={startCall} disabled={screen === 'connecting'} className="vc-btn press">
+            <button type="button" onClick={startCall} disabled={screen === 'connecting'} className="pk-go press">
               {screen === 'connecting' ? 'Connecting…' : 'Start call'}
             </button>
             {demo && <p className="mt-3 text-center text-[12px] text-ink-faint">Development demo. Nothing from this call is saved.</p>}
@@ -481,9 +489,11 @@ export default function CallPage({ params }: { params: Promise<{ subject: string
       {screen === 'ended' && (
         <div className="vc-sheet">
           <div className="vc-sheet-card">
-            <EndScene />
-            <h1 className="mt-4 text-[20px] font-semibold text-ink">Good session.</h1>
-            <p className="mt-1.5 text-[14px] leading-relaxed text-ink-muted">
+            <h1 className="vk-h">
+              Good <em>session.</em>
+            </h1>
+            <CoolingMug />
+            <p className="vk-sub mb-4">
               Call ended after {formatElapsed(Math.max(1, elapsed))}. {demo ? 'This was a demo, so nothing was saved.' : 'Here’s what EWIN saved for you.'}
             </p>
             <ul className="vc-sum">
@@ -504,8 +514,8 @@ export default function CallPage({ params }: { params: Promise<{ subject: string
               ))}
             </ul>
             <NextClassPicker subjectId={subject} subjectName={subjectLabel} teacherName={teacher.name} />
-            <Link href="/dashboard" className="vc-btn press no-underline">Back to Today</Link>
-            <button type="button" onClick={() => setScreen('ready')} className="vc-btn vc-btn-quiet press">Call again</button>
+            <Link href="/dashboard" className="pk-go press">Back to Today</Link>
+            <button type="button" onClick={() => setScreen('ready')} className="pk-go pk-alt press">Call again</button>
           </div>
         </div>
       )}

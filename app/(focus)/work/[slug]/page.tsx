@@ -3,8 +3,7 @@
 import Link from 'next/link'
 import { use, useEffect, useRef, useState } from 'react'
 import { authHeaders } from '@/app/lib/authHeaders'
-import { ArrowLeft, Camera, Lock, Reply, Send, X } from '@/components/icons'
-import { EwinAvatar } from '@/components/EwinAvatar'
+import { Reply, X } from '@/components/icons'
 import { ListenButton } from '@/components/ListenButton'
 import { ChatMessage, DateDivider, type ReplySnapshot } from '@/components/ChatMessage'
 import { addCard } from '@/app/lib/cards'
@@ -14,7 +13,12 @@ import { recordMastery } from '@/app/lib/progress'
 import { prepareImage, type PreparedImage } from '@/app/lib/image'
 import { consumeWorkTicket, clearWorkTicket, type WorkKind } from '@/app/lib/workGate'
 import { completeLatestOpen } from '@/app/lib/assignments'
-import { Poster } from '@/components/Poster'
+import { Ink } from '@/components/Ink'
+import { MarkedPage } from '@/components/CallScenes'
+import { Scribbling } from '@/components/ChatArt'
+import '@/components/pick.css'
+import '@/components/lesson.css'
+import '@/components/call.css'
 
 type Msg = {
   role: 'tutor' | 'student'
@@ -194,16 +198,21 @@ export default function WorkPage({ params }: { params: Promise<{ slug: string }>
 
   if (allowed === false) {
     return (
-      <main className="po-full bg-paper text-ink">
-        <div className="po-page w-full">
-          <Poster art="book" tint="#e8e0ff" title="Opens in a lesson" note="Your teacher sets classwork when you are ready for it.">
-            <Link href="/learn/mathematics" className="po-go press">
-              Start a lesson
+      <main className="pk min-h-dvh">
+        <div className="pk-in">
+          <div className="pk-bar">
+            <Link href="/dashboard" className="pk-back press" aria-label="Back">
+              <Ink name="back" />
             </Link>
-            <Link href="/dashboard" className="po-link">
-              Back to Today
-            </Link>
-          </Poster>
+          </div>
+          <h1>
+            Not set <em>yet.</em>
+          </h1>
+          <MarkedPage />
+          <p className="pk-sub">Your teacher sets classwork in a lesson, when you are ready for it.</p>
+          <Link href="/learn/mathematics" className="pk-go press">
+            Start a lesson
+          </Link>
         </div>
       </main>
     )
@@ -223,54 +232,37 @@ export default function WorkPage({ params }: { params: Promise<{ slug: string }>
   }
 
   return (
-    <main className="flex h-dvh flex-col overflow-hidden bg-paper text-ink">
-      <header className="shrink-0 border-b border-line bg-paper">
-        <div className="mx-auto flex min-h-[56px] max-w-2xl items-center gap-2.5 px-3 py-2.5">
-          <Link
-            href="/dashboard"
-            className="press flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-ink-muted no-underline hover:bg-sunken"
-            aria-label="Back"
-          >
-            <ArrowLeft className="h-5 w-5" />
-          </Link>
-          <EwinAvatar size={30} />
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-[14.5px] font-semibold leading-tight text-ink">
-              {meta.title}
-            </p>
-            <p className="truncate text-[12px] leading-tight text-ink-muted">EWIN marks your work</p>
-          </div>
-          {marked && (
-            <button
-              type="button"
-              onClick={finish}
-              className="press shrink-0 rounded-full bg-primary px-4 py-2 text-[13.5px] font-semibold text-on-primary"
-            >
-              Done
-            </button>
-          )}
-        </div>
+    <main className="lc flex h-dvh flex-col overflow-hidden bg-paper text-ink">
+      <header className="lc-top shrink-0">
+        <Link href="/dashboard" className="ln-round press" aria-label="Back">
+          <Ink name="back" />
+        </Link>
+        <span className="ln-title">
+          <b>{meta.title}</b>
+          <small>EWIN marks your work</small>
+        </span>
+        {marked && (
+          <button type="button" onClick={finish} className="press min-h-[44px] shrink-0 rounded-full border-2 border-line bg-[#ffcb45] px-6 text-[15px] font-bold">
+            Done
+          </button>
+        )}
       </header>
 
       <div className="flex-1 overflow-y-auto">
         <div className="mx-auto max-w-2xl space-y-4 px-3 py-4">
           {messages.length === 0 && (
-            <div className="rounded-2xl border border-line bg-surface p-4">
-              <p className="font-display text-[18px] text-ink">{meta.title}</p>
-              <p className="mt-1.5 text-[14.5px] leading-relaxed text-ink-muted">{meta.blurb}</p>
-
+            <div className="text-center">
+              <h1 className="vk-h">
+                Show your <em>work.</em>
+              </h1>
+              <MarkedPage />
+              <p className="vk-sub">{meta.blurb}</p>
               {ticketBrief && (
-                <div className="mt-3.5 rounded-xl border-l-[3px] border-primary bg-primary-soft px-3.5 py-3">
-                  <p className="mb-1 text-[10.5px] font-semibold uppercase tracking-[0.14em] text-primary">
-                    What EWIN set
-                  </p>
-                  <p className="text-[14px] leading-relaxed text-ink">{ticketBrief}</p>
+                <div className="vk-plan">
+                  <b>What EWIN set</b>
+                  {ticketBrief}
                 </div>
               )}
-
-              <p className="mt-3.5 text-[13px] text-ink-muted">
-                Type your answer, or photograph it straight from your book.
-              </p>
             </div>
           )}
 
@@ -328,24 +320,20 @@ export default function WorkPage({ params }: { params: Promise<{ slug: string }>
 
           {loading && messages[messages.length - 1]?.role !== 'tutor' && (
             <ChatMessage isStudent={false} grouped={false}>
-              <span className="flex items-center gap-1.5 py-1">
-                <span className="dot" />
-                <span className="dot" />
-                <span className="dot" />
-              </span>
+              <Scribbling />
             </ChatMessage>
           )}
 
           {suggested.length > 0 && (
-            <div className="rise rounded-2xl border border-line bg-surface p-4">
-              <p className="text-[10.5px] font-semibold uppercase tracking-[0.14em] text-ink-muted">
+            <div className="rise mt-7">
+              <p className="text-[20px] font-bold">
                 Save for revision
               </p>
               <ul className="mt-2.5 space-y-2">
                 {suggested.map((c) => (
                   <li
                     key={c.front}
-                    className="flex items-start justify-between gap-3 rounded-xl bg-sunken px-3 py-2.5"
+                    className="flex items-center justify-between gap-3 border-t-2 border-line pt-2.5"
                   >
                     <span className="min-w-0 flex-1 text-[13.5px] leading-snug text-ink">
                       {c.front}
@@ -356,7 +344,7 @@ export default function WorkPage({ params }: { params: Promise<{ slug: string }>
                         addCard({ front: c.front, back: c.back, subject: meta.title, source: 'work' })
                         setSuggested((s) => s.filter((x) => x.front !== c.front))
                       }}
-                      className="press shrink-0 rounded-full bg-primary px-3 py-1 text-[11.5px] font-medium text-on-primary"
+                      className="press min-h-[44px] shrink-0 rounded-full border-2 border-line bg-[#ffcb45] px-5 text-[14px] font-bold"
                     >
                       Save
                     </button>
@@ -376,7 +364,7 @@ export default function WorkPage({ params }: { params: Promise<{ slug: string }>
         </div>
       </div>
 
-      <div className="shrink-0 border-t border-line bg-paper px-3 pb-safe pt-2.5">
+      <div className="ln-compose shrink-0 bg-paper px-3 pt-2.5">
         <div className="mx-auto max-w-2xl">
           {replyingTo && (
             <div className="mb-2 flex items-center gap-2 rounded-lg bg-sunken px-3 py-1.5">
@@ -429,15 +417,15 @@ export default function WorkPage({ params }: { params: Promise<{ slug: string }>
             onChange={(e) => void onPickPhotos(e.target.files)}
           />
 
-          <div className="flex items-end gap-1.5 rounded-[22px] border border-line bg-surface p-1.5 focus-within:border-primary">
+          <div className="ln-field">
             <button
               type="button"
               onClick={() => photoRef.current?.click()}
               disabled={loading || photos.length >= 3}
-              className="press flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-ink-faint hover:bg-sunken hover:text-ink disabled:opacity-30"
+              className="lc-tool press"
               aria-label="Photograph your work"
             >
-              <Camera className="h-[19px] w-[19px]" />
+              <Ink name="camera" />
             </button>
 
             <textarea
@@ -460,14 +448,10 @@ export default function WorkPage({ params }: { params: Promise<{ slug: string }>
               type="button"
               onClick={() => void send()}
               disabled={!canSend}
-              className="press flex h-10 w-10 shrink-0 items-center justify-center rounded-full"
-              style={{
-                background: canSend ? 'var(--primary)' : 'var(--sunken)',
-                color: canSend ? 'var(--on-primary)' : 'var(--ink-faint)',
-              }}
+              className="lc-send press"
               aria-label="Send"
             >
-              <Send className="h-[17px] w-[17px]" />
+              <Ink name="send" />
             </button>
           </div>
         </div>

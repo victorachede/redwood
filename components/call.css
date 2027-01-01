@@ -1,0 +1,39 @@
+/* The voice call (vk) in the house style. */
+.vk-art { display: block; width: 100%; max-width: 270px; height: auto; margin: 0 auto; overflow: visible; }
+.vk-ring { transform-origin: 150px 180px; animation: vk-ring 1.8s ease-in-out infinite; }
+.vk-waves { animation: vk-waves 1.8s ease-in-out infinite; }
+.vk-steam { stroke-dasharray: 16 12; animation: vk-steam 1.6s linear infinite; }
+@keyframes vk-ring { 0%, 40%, 100% { transform: rotate(0); } 8%, 24% { transform: rotate(-5deg); } 16%, 32% { transform: rotate(5deg); } }
+@keyframes vk-waves { 0%, 45%, 100% { opacity: 0; } 10%, 30% { opacity: 1; } }
+@keyframes vk-steam { to { stroke-dashoffset: -28; } }
+
+.vc .vc-sheet { background: var(--paper); justify-content: flex-start; overflow-y: auto; }
+.vc .vc-sheet-card { width: 100%; max-width: 27rem; max-height: none; overflow: visible; margin: auto; padding: 16px 22px max(28px, env(safe-area-inset-bottom)); border-radius: 0; background: none; text-align: center; }
+.vk-back { position: absolute; top: max(14px, env(safe-area-inset-top)); left: 18px; }
+.vk-h { margin: 0 0 10px; font-size: 40px; font-weight: 700; line-height: 1.1; color: var(--ink); }
+.vk-h em { font-style: normal; color: var(--primary); }
+.vk-sub { margin-top: 8px; font-size: 15.5px; line-height: 1.5; color: var(--ink-muted); }
+.vk-plan { margin: 20px 0; padding: 16px 20px; border-radius: 30px; background: #ffefc0; font-size: 15px; line-height: 1.5; }
+.vk-plan b { display: block; font-size: 17px; }
+.vc .vc-sum { border-top: 0; gap: 8px; text-align: left; }
+.vc .vc-sum li { padding: 14px 18px; border: 0; border-radius: 26px; background: #f3f2ee; }
+.vc .vc-book { border-radius: 30px; background: #dcebff; }
+
+.vc .vc-bar { min-height: 70px; }
+.vc .vc-timer { padding: 8px 12px; border-radius: 99px; background: #f3f2ee; font-weight: 700; color: var(--ink); }
+.vc .vc-segs { gap: 6px; }
+.vc .vc-segs i { height: 8px; border-radius: 99px; background: #eeede8; }
+.vc .vc-segs i.vc-done { background: #6fd39b; }
+.vc .vc-segs i.vc-now { background: #ffcb45; }
+.vc .vc-plan-label { letter-spacing: 0; text-transform: none; font-size: 13px; }
+.vc .vc-board { border: 2px solid var(--ink); border-radius: 28px; }
+.vc .vc-tile { border-radius: 24px; box-shadow: 5px 5px 0 #b7a4f7; }
+.vc .vc-cap { text-align: center; }
+.vc .vc-cap-who { letter-spacing: 0; text-transform: none; font-size: 13px; font-weight: 700; }
+.vc .vc-cap-text { font-size: 19px; font-weight: 700; }
+.vc .vc-pill { border: 1px solid #e6e6e2; border-radius: 99px; box-shadow: 0 8px 24px rgba(22, 22, 19, .11); }
+.vc .vc-act { width: 52px; border: 2px solid var(--ink); background: #ffcb45; color: var(--ink); }
+.vc .vc-act-quiet { background: #e8e0ff; }
+.vc .vc-act[aria-pressed='true'] { background: var(--primary); color: #fff; }
+.vc .mk button { border: 0; border-radius: 14px; background: #f3f2ee; }
+@media (prefers-reduced-motion: reduce) { .vk-ring, .vk-waves, .vk-steam { animation: none; } }
