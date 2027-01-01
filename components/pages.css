@@ -29,20 +29,15 @@
 @keyframes pg-write { from { transform: translateX(0); } to { transform: translateX(160px) translateY(-6px); } }
 @keyframes pg-line { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
 @media (prefers-reduced-motion: reduce) { .pg-swing, .pg-left, .pg-right, .pg-write, .pg-line { animation: none; } }
-/* The loading book. */
-.pg-load { display: flex; justify-content: center; width: 100%; padding: 24px 0; }
-.pg-load-full { align-items: center; min-height: 100dvh; padding: 0 20px; background: var(--paper); }
-.pg-book { width: 100%; max-width: 250px; height: auto; overflow: visible; }
-.pg-float { animation: pg-float 2.4s ease-in-out infinite; }
-.pg-page { transform-origin: 150px 120px; animation: pg-flip 1.2s ease-in-out infinite; }
-.pg-blink { transform-origin: 150px 108px; animation: pg-blink 3s infinite; }
-.pg-shadow { transform-origin: 150px 196px; animation: pg-shrink 2.4s ease-in-out infinite; }
-.pg-star { transform-box: fill-box; transform-origin: center; animation: pg-star 1.8s ease-in-out infinite; }
-.pg-late { animation-delay: -0.6s; }
-.pg-later { animation-delay: -1.2s; }
-@keyframes pg-float { 50% { transform: translateY(-9px); } }
-@keyframes pg-flip { 0% { transform: scaleX(1); } 70%, 100% { transform: scaleX(-1); } }
-@keyframes pg-blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(0.1); } }
-@keyframes pg-shrink { 50% { transform: scaleX(0.8); } }
-@keyframes pg-star { 0%, 100% { transform: scale(0.3) rotate(0deg); } 50% { transform: scale(1) rotate(45deg); } }
-@media (prefers-reduced-motion: reduce) { .pg-float, .pg-page, .pg-blink, .pg-shadow, .pg-star { animation: none; } }
+/* The bag being packed while things load. */
+.pg-load { display: flex; flex-direction: column; align-items: center; width: 100%; padding: 24px 0; }
+.pg-load-full { justify-content: center; min-height: 100dvh; padding: 0 20px; background: var(--paper); }
+.pg-bag { width: 100%; max-width: 250px; height: auto; overflow: visible; }
+.pg-wait { margin-top: 12px; font-size: 17px; font-weight: 700; color: var(--ink); }
+.pg-drop { opacity: 0; animation: pg-drop 2.4s cubic-bezier(0.5, 0, 0.8, 0.6) infinite; }
+.pg-second { animation-delay: 0.8s; }
+.pg-third { animation-delay: 1.6s; }
+.pg-bounce { transform-origin: 150px 242px; animation: pg-gulp 0.8s ease-out infinite; }
+@keyframes pg-drop { 0% { opacity: 0; transform: translateY(-46px); } 8% { opacity: 1; } 34% { opacity: 1; transform: translateY(100px); } 35%, 100% { opacity: 0; transform: translateY(100px); } }
+@keyframes pg-gulp { 0%, 100% { transform: scale(1, 1); } 25% { transform: scale(1.04, 0.96); } }
+@media (prefers-reduced-motion: reduce) { .pg-bounce { animation: none; } .pg-drop { animation: none; } .pg-drop:first-of-type { opacity: 1; } }

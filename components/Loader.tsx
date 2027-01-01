@@ -1,30 +1,45 @@
 import './pages.css'
 
-/** The one thing shown while anything loads: a book reading itself. */
+/** The one thing shown while anything loads: the school bag being packed. */
 export function Loader({ full = false, label = 'Loading' }: { full?: boolean; label?: string }) {
   return (
     <div className={full ? 'pg-load pg-load-full' : 'pg-load'} role="status">
-      <svg viewBox="0 0 300 220" className="pg-book" aria-hidden>
-        <g stroke="#161613" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <path fill="none" d="M52 206C112 204.5 196 207 250 205" />
-          <ellipse className="pg-shadow" cx="150" cy="196" rx="70" ry="4" fill="#f3f3f1" stroke="none" />
-          <g className="pg-float">
-            <path fill="#5A97E0" d="M44 90Q102 72 150 98Q198 72 256 90L252 176Q198 160 150 184Q102 160 48 176Z" />
-            <path fill="#fff" d="M56 82Q108 64 150 90L150 170Q106 148 58 164Z" />
-            <path fill="#fff" d="M244 82Q192 64 150 90L150 170Q194 148 242 164Z" />
-            <path fill="none" strokeWidth="3" d="M72 132q28-8 60 5M74 147q24-6 52 4M168 137q30-13 58-5M172 152q24-10 52-4" />
-            <path className="pg-page" fill="#FFCB45" d="M150 90Q186 58 232 66L232 142Q190 138 150 170Z" />
-            <g className="pg-blink" fill="#161613" stroke="none">
-              <ellipse cx="101" cy="108" rx="5" ry="8" />
-              <ellipse cx="199" cy="108" rx="5" ry="8" />
-            </g>
-            <path fill="#FF9E7D" stroke="none" d="M78 118a8 5 0 1 0 .1 0ZM222 118a8 5 0 1 0 .1 0Z" />
+      <svg viewBox="0 0 300 260" className="pg-bag" aria-hidden>
+        <g stroke="#161613" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+          <path fill="none" d="M46 244C110 242 198 246 256 243" />
+          {/* the carry handle behind the bag */}
+          <path fill="none" strokeWidth="11" d="M118 142C114 88 186 88 182 142" />
+          <path fill="none" stroke="#E86A45" strokeWidth="6" d="M118 142C114 88 186 88 182 142" />
+          {/* the dark mouth of the bag, behind whatever drops in */}
+          <path fill="#161613" d="M92 140Q150 120 208 140Q150 158 92 140Z" />
+          <g className="pg-drop">
+            <path fill="#6FD39B" d="M122 54L176 50L180 120L126 124Z" />
+            <path fill="#fff" d="M132 64L168 61L169 76L133 79Z" />
           </g>
-          <path className="pg-star" fill="#FFCB45" d="M92 24l5 14 14 5-14 5-5 14-5-14-14-5 14-5Z" />
-          <path className="pg-star pg-late" fill="#6FD39B" d="M206 14l4 11 11 4-11 4-4 11-4-11-11-4 11-4Z" />
-          <path className="pg-star pg-later" fill="#B7A4F7" d="M152 40l3 8 8 3-8 3-3 8-3-8-8-3 8-3Z" />
+          <g className="pg-drop pg-second">
+            <path fill="#fff" d="M139 48h22v26l22 38q6 14-9 14h-48q-15 0-9-14l22-38Z" />
+            <path fill="#B7A4F7" d="M127 102h46l8 13q3 9-7 9h-48q-10 0-7-9Z" />
+          </g>
+          <g className="pg-drop pg-third">
+            <path fill="#FFCB45" d="M140 60l20-4 12 66-20 4Z" />
+            <path fill="#FF9E7D" d="M140 60l-3-14q8-10 20-4l3 14Z" />
+            <path fill="#fff" d="M152 126l20-4-6 20Z" />
+          </g>
+          <g className="pg-bounce">
+            {/* side pockets */}
+            <path fill="#8FC2FF" d="M90 178Q68 180 70 206L73 232Q76 242 92 238ZM210 178Q232 180 230 206L227 232Q224 242 208 238Z" />
+            <path fill="#E86A45" stroke="none" d="M96 148Q156 168 216 148L220 224Q222 246 198 246L116 246Q94 246 96 224Z" />
+            <path fill="#FF9E7D" d="M92 140Q150 162 208 140L212 220Q214 242 190 242L110 242Q86 242 88 220Z" />
+            {/* zip and its pull */}
+            <path fill="none" strokeDasharray="1 7" d="M98 158Q150 176 202 158" />
+            <path fill="#fff" d="M196 160l9 2-1 18-9-2Z" />
+            <path fill="#FFCB45" d="M108 188Q150 180 192 188L190 226Q188 234 176 234L122 234Q110 234 110 226Z" />
+            <path fill="none" d="M110 200Q150 192 191 200" />
+            <path fill="#6FD39B" d="M150 206l5 9 10 2-7 7 1 10-9-4-9 4 1-10-7-7 10-2Z" />
+          </g>
         </g>
       </svg>
+      <p className="pg-wait" aria-hidden>Packing your things…</p>
       <span className="sr-only">{label}</span>
     </div>
   )
