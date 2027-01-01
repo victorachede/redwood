@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { use, useEffect, useRef, useState } from 'react'
 import { authHeaders } from '@/app/lib/authHeaders'
 import { ArrowLeft, Camera, FileText, Plus, Reply, X, BookOpen, Phone } from '@/components/icons'
-import { getSubject } from '@/app/lib/subjects'
+import { SUBJECTS, getSubject } from '@/app/lib/subjects'
 import {
   saveSession,
   saveTutorMessages,
@@ -29,13 +29,16 @@ import { Calculator } from '@/components/Calculator'
 import { MathKeys, usesMathKeys } from '@/components/MathKeys'
 import { ListenButton } from '@/components/ListenButton'
 import { ChatMessage, DateDivider, type ReplySnapshot } from '@/components/ChatMessage'
-import { SubjectIcon } from '@/components/SubjectIcon'
-import { Avatar } from '@/components/ui/Avatar'
+import { SubjectDrawing } from '@/components/SubjectDrawing'
+import '@/components/lesson.css'
 import { Portrait } from '@/components/cast/Portrait'
 import { defaultTeacher, teacherFor, type Character } from '@/app/lib/cast'
 
 /** The transcript shape is owned by the data layer — see progress.ts. */
 type Message = TutorMessage
+
+/** Behind each subject's drawing, in SUBJECTS order. */
+const TINTS = ['#dcebff', '#e8e0ff', '#d6f3e3', '#e9f3c9', '#ffe0d6', '#ffefc0']
 
 type DocAttach = { name: string; text: string }
 
@@ -90,17 +93,9 @@ function Thinking() {
 /**
  * Splits a tutor reply into explanation and its check question.
  * The question is the point of the whole app, so it gets its own block in
- * the subject's colour rather than being buried in a paragraph.
+ * butter yellow rather than being buried in a paragraph.
  */
-function TutorBody({
-  text,
-  accent,
-  streaming,
-}: {
-  text: string
-  accent: string
-  streaming?: boolean
-}) {
+function TutorBody({ text, streaming }: { text: string; streaming?: boolean }) {
   const i = text.search(/Question:/i)
 
   if (i === -1) {
@@ -123,26 +118,9 @@ function TutorBody({
       {body && (
         <p className="whitespace-pre-wrap text-[15px] leading-[1.6] text-ink">{body}</p>
       )}
-      <div
-        className="rounded-xl px-3.5 py-3"
-        style={{
-          background: `color-mix(in srgb, ${accent} 9%, transparent)`,
-          borderLeft: `3px solid ${accent}`,
-        }}
-      >
-        <p
-          className="mb-1 text-[10.5px] font-semibold uppercase tracking-[0.14em]"
-          style={{ color: accent }}
-        >
-          Your turn
-        </p>
-        <p
-          className={`text-[15px] font-medium leading-[1.5] text-ink ${
-            streaming ? 'caret' : ''
-          }`}
-        >
-          {question}
-        </p>
+      <div className="ln-turn">
+        <small>Your turn</small>
+        <p className={streaming ? 'caret' : ''}>{question}</p>
       </div>
     </div>
   )
@@ -154,9 +132,10 @@ export default function LearnPage({ params }: { params: Promise<{ subject: strin
   const [topicFromUrl, setTopicFromUrl] = useState<string | null>(null)
   const autoStarted = useRef(false)
   const meta = getSubject(subject)
+  const subjectIndex = SUBJECTS.findIndex((x) => x.id === subject)
   const subjectLabel =
     meta?.name ?? subject.charAt(0).toUpperCase() + subject.slice(1).replace(/-/g, ' ')
-  /** Subject accent drives the question block, topic numerals and header rule. */
+  /** Subject accent, used on the work the tutor assigns. */
   const accent = meta?.accent ?? 'var(--primary)'
 
   const [topic, setTopic] = useState<string | null>(null)
@@ -463,114 +442,56 @@ export default function LearnPage({ params }: { params: Promise<{ subject: strin
   if (!started) {
     return (
       <main className="min-h-dvh bg-paper text-ink">
-        <header className="sticky top-0 z-30 border-b border-line bg-paper/90 backdrop-blur-md">
-          <div className="mx-auto flex min-h-[56px] max-w-lg items-center gap-2 px-4 py-2.5">
-            <Link
-              href="/dashboard"
-              className="press -ml-1.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-ink-muted no-underline hover:bg-sunken"
-              aria-label="Back"
-            >
+        <header className="ln-top sticky top-0 z-30">
+          <div>
+            <Link href="/dashboard" className="ln-round press" aria-label="Back">
               <ArrowLeft className="h-5 w-5" />
             </Link>
-            <span className="font-display text-[17px] text-ink">{subjectLabel}</span>
+            <span className="ln-title">
+              <small>{meta?.exam ?? 'JAMB'}</small>
+            </span>
           </div>
         </header>
 
-        <div className="mx-auto max-w-lg px-4 pb-10 pt-6">
-          <div className="flex items-start gap-3.5">
-            {meta && <SubjectIcon icon={meta.icon} accent={accent} size={52} tone="solid" />}
-            <div className="min-w-0 flex-1 pt-0.5">
-              <h1 className="font-display text-[26px] leading-tight text-ink">{subjectLabel}</h1>
-              <p className="text-[12.5px] uppercase tracking-wide text-ink-muted">
-                {meta?.exam ?? 'JAMB'}
-              </p>
-            </div>
+        <div className="ln-pick">
+          <div className="ln-hero" style={{ background: TINTS[subjectIndex] ?? TINTS[0] }}>
+            <SubjectDrawing n={Math.max(subjectIndex, 0)} />
           </div>
+          <h1>{subjectLabel}</h1>
 
-          {meta?.blurb && (
-            <p className="mt-4 text-[15px] leading-relaxed text-ink-muted">{meta.blurb}</p>
-          )}
-
-          <div className="dash-card mt-5 flex items-center gap-3 p-3.5">
-            <Portrait character={teacher} className="dash-face dash-face-lg" />
-            <div className="min-w-0 flex-1">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-ink-faint">Your teacher</p>
-              <p className="text-[15px] font-semibold text-ink">{teacher.name}</p>
-              <p className="truncate text-[12.5px] italic text-ink-muted">&ldquo;{teacher.catch}&rdquo;</p>
-            </div>
-            <div className="flex shrink-0 flex-col items-end gap-1.5">
-              <Link href={`/call/${subject}`} className="press inline-flex items-center gap-1.5 rounded-full bg-primary px-3 py-1.5 text-[12.5px] font-semibold text-on-primary no-underline">
-                <Phone className="h-3.5 w-3.5" />
-                Call
+          <div className="ln-teacher">
+            <Portrait character={teacher} className="ln-face" />
+            <span>
+              <b>{teacher.name}</b>
+              <Link href={`/cast?subject=${subject}`} className="ln-change">
+                Change
               </Link>
-              <Link href={`/cast?subject=${subject}`} className="text-[12px] font-semibold text-primary no-underline">Change</Link>
-            </div>
+            </span>
+            <Link href={`/call/${subject}`} className="ln-call press">
+              <Phone className="h-4 w-4" />
+              Call
+            </Link>
           </div>
 
-          {focus && (
-            <div
-              className="mt-4 rounded-xl px-3.5 py-3"
-              style={{
-                background: `color-mix(in srgb, ${accent} 9%, transparent)`,
-                borderLeft: `3px solid ${accent}`,
-              }}
-            >
-              <p className="text-[13.5px] text-ink">
-                Starting on the question you missed.
-              </p>
-            </div>
-          )}
-
+          {focus && <p className="ln-alert">Starting on the question you missed.</p>}
           {error && (
-            <div className="mt-4 rounded-xl bg-wrong-soft px-3.5 py-3">
-              <p className="text-[13.5px] text-wrong">{error}</p>
-            </div>
+            <p className="ln-alert" role="alert">
+              {error}
+            </p>
           )}
 
-          <p className="mt-7 margin-label">
-            Choose a topic
-          </p>
-
-          {/* A contents page, not a stack of cards. These are the numbered
-              topics of a syllabus, so they are set like one: hairline rules,
-              serif numerals in the margin colour, and no box around each row.
-              The card treatment made five topics look like five products. */}
-          <ul className="mt-3 border-t border-line">
+          <ul className="ln-topics" aria-label="Choose a topic">
             {(meta?.topics ?? ['General foundations']).map((t, idx) => {
               const saved = !!savedTopics[t]
               return (
-                <li key={t} className="border-b border-line">
-                  <button
-                    type="button"
-                    disabled={loading}
-                    onClick={() => void startSession(t)}
-                    className="press flex w-full items-baseline gap-4 py-4 text-left disabled:opacity-60"
-                  >
-                    <span
-                      className="tnum shrink-0 font-display text-[22px] leading-none"
-                      style={{ color: accent }}
-                    >
-                      {String(idx + 1).padStart(2, '0')}
-                    </span>
-                    <span className="min-w-0 flex-1 font-display text-[19px] leading-snug text-ink">
-                      {t}
-                    </span>
-                    {saved && (
-                      <span className="shrink-0 self-center rounded-full bg-correct-soft px-2 py-0.5 text-[10.5px] font-medium text-correct">
-                        In progress
-                      </span>
-                    )}
+                <li key={t}>
+                  <button type="button" disabled={loading} onClick={() => void startSession(t)} className="ln-topic press">
+                    <i style={{ background: saved ? '#6fd39b' : TINTS[idx % TINTS.length] }}>{idx + 1}</i>
+                    <span>{t}</span>
                   </button>
-
                   {saved && (
-                    <button
-                      type="button"
-                      disabled={loading}
-                      onClick={() => void startSession(t, { resume: true })}
-                      className="press flex w-full items-center gap-2 pb-3 text-left text-[12.5px] font-medium disabled:opacity-60"
-                      style={{ color: accent }}
-                    >
-                      <BookOpen className="h-3.5 w-3.5" />
+                    <button type="button" disabled={loading} onClick={() => void startSession(t, { resume: true })} className="ln-resume press">
+                      <BookOpen className="h-4 w-4" />
                       Resume where I left off
                     </button>
                   )}
@@ -589,8 +510,8 @@ export default function LearnPage({ params }: { params: Promise<{ subject: strin
   return (
     <main className="flex h-dvh flex-col overflow-hidden bg-paper text-ink">
       {/* Header */}
-      <header className="shrink-0 border-b border-line bg-paper/90 backdrop-blur-md">
-        <div className="mx-auto flex min-h-[56px] max-w-2xl items-center gap-2.5 px-3 py-2.5">
+      <header className="ln-top shrink-0">
+        <div>
           <button
             type="button"
             onClick={() => {
@@ -601,28 +522,19 @@ export default function LearnPage({ params }: { params: Promise<{ subject: strin
               setPendingWork(null)
               setSuggestedCards([])
             }}
-            className="press flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-ink-muted hover:bg-sunken"
+            className="ln-round press"
             aria-label="Back to topics"
           >
             <ArrowLeft className="h-5 w-5" />
           </button>
-
-          <Portrait character={teacher} className="chat-face" />
-
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-[14.5px] font-semibold leading-tight text-ink">
-              {subjectLabel}
-            </p>
-            <p className="truncate text-[12px] leading-tight text-ink-muted">
-              {topic ? `${topic} · ` : ''}with {teacher.name}
-            </p>
-          </div>
+          <span className="ln-title">
+            <b>{topic ?? subjectLabel}</b>
+            <small>
+              {subjectLabel} with {teacher.name}
+            </small>
+          </span>
           {subject !== 'english' && <Calculator />}
-          <Link
-            href={`/call/${subject}`}
-            className="press flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-ink-muted no-underline hover:bg-sunken"
-            aria-label={`Call ${teacher.name}`}
-          >
+          <Link href={`/call/${subject}`} className="ln-round press" aria-label={`Call ${teacher.name}`}>
             <Phone className="h-5 w-5" />
           </Link>
         </div>
@@ -688,7 +600,7 @@ export default function LearnPage({ params }: { params: Promise<{ subject: strin
                   </>
                 ) : (
                   <div className="space-y-3">
-                    <TutorBody text={m.content} accent={accent} streaming={streaming} />
+                    <TutorBody text={m.content} streaming={streaming} />
                     {m.diagrams?.map((d, k) => (
                       <Diagram key={k} spec={d.spec} caption={d.caption} />
                     ))}
@@ -791,7 +703,7 @@ export default function LearnPage({ params }: { params: Promise<{ subject: strin
       </div>
 
       {/* Composer */}
-      <div className="shrink-0 border-t border-line bg-paper px-3 pb-safe pt-2.5">
+      <div className="ln-compose shrink-0 px-3 pb-safe pt-2.5">
         <div className="mx-auto max-w-2xl">
           {replyingTo && (
             <div className="mb-2 flex items-center gap-2 rounded-lg bg-sunken px-3 py-1.5">
@@ -875,7 +787,7 @@ export default function LearnPage({ params }: { params: Promise<{ subject: strin
             onChange={(e) => void onPickFiles(e.target.files)}
           />
 
-          <div className="flex items-end gap-1.5 rounded-[22px] border border-line bg-surface p-1.5 focus-within:border-primary">
+          <div className="ln-field flex items-end gap-1.5 p-1.5">
             <button
               type="button"
               onClick={() => photoRef.current?.click()}
