@@ -29,8 +29,8 @@
 .cs-note { margin-top: 20px; text-align: center; font-size: 12.5px; color: var(--ink-faint); }
 
 .lb-league { text-align: center; }
-.lb-medal { display: inline-block; animation: lb-sway 3s ease-in-out infinite; transform-origin: top center; }
-.lb-league h2 { margin-top: 4px; font-size: 34px; font-weight: 700; line-height: 1.1; }
+.lb-medal { display: inline-block; margin-top: 14px; animation: lb-sway 3s ease-in-out infinite; transform-origin: top center; }
+.lb-league h2 { margin-top: 12px; font-size: 34px; font-weight: 700; line-height: 1.1; }
 .lb-league p { font-size: 15px; color: var(--ink-muted); }
 .lb-ladder { display: grid; grid-template-columns: repeat(4, 1fr); margin-top: 16px; list-style: none; }
 .lb-ladder li { position: relative; display: grid; justify-items: center; gap: 4px; font-size: 12.5px; color: var(--ink-muted); }

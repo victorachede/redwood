@@ -23,7 +23,6 @@ import '@/components/screens.css'
 import { Ink } from '@/components/Ink'
 import '@/components/pick.css'
 import '@/components/last.css'
-import { Podium } from '@/components/LastArt'
 
 type Tab = 'all' | 'flames' | SubjectId
 type Row = { rank: number; userId: string; name: string; avatarColor: string | null; isMe: boolean; score: number; sub: string; streak: number }
@@ -108,10 +107,9 @@ export default function LeaderboardPage() {
         <h1 className="lz-h">
           This week&rsquo;s <em>race.</em>
         </h1>
-        <Podium />
         <header className="lb-league">
           <span className="lb-medal">
-            <Medal league={league} size={72} />
+            <Medal league={league} size={210} />
           </span>
           <h2>{league.name} league</h2>
           <p>

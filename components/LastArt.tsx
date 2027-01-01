@@ -1,35 +1,4 @@
-/* One drawing each: podium (board), hourglass (room), coin jar (pricing). */
-
-const star = (x: number, y: number, late: number) => (
-  <path className="qs-twk" style={{ animationDelay: `${-late}s` }} fill="#FFCB45" d={`M${x} ${y - 11}l3.5 7 7.5 1-5.5 5.5 1.5 8-7-4-7 4 1.5-8-5.5-5.5 7.5-1Z`} />
-)
-
-const block = (x: number, y: number, fill: string, shade: string, n: string) => (
-  <g>
-    <path fill={shade} stroke="none" d={`M${x + 5} ${y + 5}h62V${170}h-62Z`} />
-    <path fill={fill} d={`M${x} ${y}C${x + 20} ${y - 3} ${x + 44} ${y + 2} ${x + 62} ${y - 1}L${x + 63} 166L${x - 1} 167Z`} />
-    <text x={x + 31} y={y + 34} textAnchor="middle" fontSize="24" fontWeight="700" fill="#161613" stroke="none">{n}</text>
-  </g>
-)
-
-export function Podium() {
-  return (
-    <svg viewBox="0 0 300 180" className="lz-art" aria-hidden>
-      <g stroke="#161613" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-        {block(52, 106, '#B7A4F7', '#8B72E0', '2')}
-        {block(119, 72, '#FFCB45', '#E8A100', '1')}
-        {block(186, 124, '#FF9E7D', '#E86A45', '3')}
-        <g className="lz-hop">
-          <path fill="#fff" d="M150 28c12 0 20 9 20 21s-8 20-20 20-20-8-20-20 8-21 20-21Z" />
-          <path fill="none" d="M143 45v2M157 45v2M141 55q9 8 18 0" />
-        </g>
-        <path fill="none" d="M30 170C100 168.5 190 171 272 169" />
-        {star(70, 60, 0)}
-        {star(232, 70, 0.8)}
-      </g>
-    </svg>
-  )
-}
+/* One drawing each: hourglass (room), coin jar (pricing). */
 
 export function Hourglass() {
   return (

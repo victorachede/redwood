@@ -4,11 +4,9 @@
 .lz-h em { font-style: normal; color: var(--primary); }
 .lz-art { display: block; width: 100%; max-width: 280px; height: auto; margin: 8px auto 0; overflow: visible; }
 .lz-small { max-width: 110px; }
-.lz-hop { animation: lz-hop 1.6s ease-in-out infinite; }
 .lz-tip { transform-origin: 80px 95px; animation: lz-tip 4s ease-in-out infinite; }
 .lz-sand { animation: lz-sand .8s linear infinite; }
 .lz-coin { animation: lz-coin 2.4s ease-in infinite; }
-@keyframes lz-hop { 50% { transform: translateY(-9px); } }
 @keyframes lz-tip { 85% { transform: rotate(0); } 92% { transform: rotate(-9deg); } 96% { transform: rotate(6deg); } }
 @keyframes lz-sand { to { stroke-dashoffset: -22; } }
 @keyframes lz-coin { 0% { transform: translateY(-14px); opacity: 0; } 20% { opacity: 1; } 70% { transform: translateY(44px); opacity: 1; } 80%, 100% { transform: translateY(52px); opacity: 0; } }
@@ -34,4 +32,4 @@
 .lz-toggle { display: inline-flex; gap: 4px; margin-top: 18px; padding: 4px; border-radius: 99px; background: #f3f2ee; }
 .lz-toggle button { min-height: 44px; padding: 0 20px; border: 0; border-radius: 99px; background: none; color: var(--ink); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
 .lz-toggle button[aria-pressed='true'] { background: #ffcb45; }
-@media (prefers-reduced-motion: reduce) { .lz-hop, .lz-tip, .lz-sand, .lz-coin { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .lz-tip, .lz-sand, .lz-coin { animation: none; } }
