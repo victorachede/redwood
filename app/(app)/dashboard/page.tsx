@@ -2,10 +2,11 @@
 
 import Link from 'next/link'
 import { useEffect, useMemo, useState } from 'react'
-import { BarsIcon, Layers, Target, TickIcon, Users, Phone } from '@/components/icons'
+import { Gabarito } from 'next/font/google'
+import { TickIcon, Phone } from '@/components/icons'
 import { SUBJECTS, getSubject } from '@/app/lib/subjects'
-import { AppHeader } from '@/components/ui/AppHeader'
-import { SubjectIcon } from '@/components/SubjectIcon'
+import { Wordmark } from '@/components/Mark'
+import { SubjectDrawing } from '@/components/SubjectDrawing'
 import { StreakFlame } from '@/components/StreakFlame'
 import { Avatar } from '@/components/ui/Avatar'
 import { Portrait } from '@/components/cast/Portrait'
@@ -32,6 +33,12 @@ import { cachedBoard, isOptedIn } from '@/app/lib/leaderboard'
 import { onSync } from '@/app/lib/sync'
 import { MilestonePopup, useMilestoneCheck } from '@/components/MilestonePopup'
 import { InstallPrompt } from '@/components/InstallPrompt'
+import '@/components/today.css'
+
+const gabarito = Gabarito({ subsets: ['latin'], weight: ['400', '500', '700'] })
+
+/** Behind each subject's drawing, in SUBJECTS order. */
+const TINTS = ['#dcebff', '#e8e0ff', '#d6f3e3', '#e9f3c9', '#ffe0d6', '#ffefc0']
 
 /** "Tuesday, 3 September" — the date a student would write in the margin. */
 function todayLabel() {
@@ -204,10 +211,6 @@ export default function TodayPage() {
   const nextSubject = getSubject(nextSubjectId) ?? SUBJECTS[0]
   const nextTeacher = teachers[nextSubjectId] ?? defaultTeacher(nextSubjectId)
 
-  /** Practice goes where it helps most: the weakest subject practised so far. */
-  const practiceTarget =
-    [...practiced].sort((a, b) => a.pct - b.pct)[0]?.subject.id ?? nextSubjectId
-
   const planCount = work.length + (due > 0 ? 1 : 0) + (todaysSession ? 1 : 0)
   const planDone = todaysSession ? 1 : 0
 
@@ -221,128 +224,122 @@ export default function TodayPage() {
 
   const { current: milestone, dismiss: dismissMilestone } = useMilestoneCheck(`${ready}-${streak}`)
 
+  const drawingOf = (id: string) => SUBJECTS.findIndex((x) => x.id === id)
+  const started = streak > 0 || sessions.length > 0 || practice.length > 0
+
   return (
-    <main className="bg-paper text-ink">
+    <main className={`td ${gabarito.className}`}>
       <StreakPop />
       {milestone && <MilestonePopup milestone={milestone} onDismiss={dismissMilestone} />}
-      <AppHeader
-        title="Today"
-        action={
-          user ? (
-            <Link href="/settings" aria-label="Your profile" className="press -m-1.5 rounded-full p-1.5">
-              <Avatar name={user.displayName} size={32} />
-            </Link>
-          ) : undefined
-        }
-      />
 
-      <div className="mx-auto max-w-5xl px-4 pb-10 pt-6">
-        <header className="dash-hello mb-5">
-          <p className="text-[12.5px] font-semibold text-ink-muted">{todayLabel()}</p>
-          <h2 className="mt-1 font-display text-[clamp(1.7rem,6vw,2.4rem)] leading-[1.08] text-ink">
+      <div className="td-in">
+        <header className="td-bar">
+          <span className="td-logo">
+            <Wordmark size={30} />
+          </span>
+          {user && (
+            <Link href="/settings" aria-label="Your profile" className="td-me press">
+              <Avatar name={user.displayName} size={36} />
+            </Link>
+          )}
+        </header>
+
+        <div className="td-hello">
+          <small>{todayLabel()}</small>
+          <h2 className="td-hi">
             {greeting()}
             {user && (
               <>
-                , <span className="text-primary">{user.displayName.split(' ')[0]}</span>
+                , <span>{user.displayName.split(' ')[0]}</span>
               </>
             )}
           </h2>
-          {ready ? <p className="mt-1.5 text-[14.5px] text-ink-muted">{status}</p> : <div className="skeleton mt-3 h-4 w-64" />}
-        </header>
+          {ready && (work.length > 0 || due > 0 || todaysSession) && <p className="td-status">{status}</p>}
+        </div>
 
-        {/* Nothing to show a flame for until a first lesson or practice is done. */}
-        {/* ── Streak: our own flame, and the week it has been burning ──── */}
-        {ready && (streak > 0 || sessions.length > 0 || practice.length > 0) && (
-        <section className="dash-fire mb-4" aria-label="Your streak">
-          <StreakFlame lit={streak > 0} size={64} />
-          <div className="min-w-0 flex-1">
-            <p className="font-display text-[20px] leading-tight text-ink">
-              {!ready ? ' ' : streak > 0 ? `${streak} day streak` : 'Light your flame'}
-            </p>
-            <ol className="mt-2 flex justify-between gap-1" aria-label="This week">
-              {week.map((d, i) => (
-                <li key={i} className="dash-day" data-today={d.isToday} aria-label={`${d.letter}${d.studied ? ', studied' : ''}${d.isToday ? ', today' : ''}`}>
-                  <StreakFlame lit={d.studied} size={22} />
-                  <span>{d.letter}</span>
-                </li>
-              ))}
-            </ol>
-          </div>
-          {ready && KEMI && (
-            <div className="dash-kemi">
-              <Portrait character={KEMI} className="dash-face" />
-              <p>
-                <b>Coach Kemi</b>
-                {kemiLine({ count: streak, last: streakLast, today: studyDay(), hasStudied: sessions.length + practice.length > 0 })}
-              </p>
-            </div>
-          )}
-        </section>
-        )}
+        <div className="td-grid">
+          <div className="td-stack">
+            {/* The lesson comes first, so its button is there without scrolling. */}
+            <section className="td-box td-next" aria-label="Up next">
+              <p className="td-eyebrow">Up next · {nextSubject.name}</p>
+              <SubjectDrawing key={nextSubjectId} n={drawingOf(nextSubject.id)} />
+              <div className="td-panel">
+                <div className="td-who">
+                  <Portrait character={nextTeacher} className="td-face" />
+                  <h3 className="td-topic">{last ? last.topic : 'Your first lesson'}</h3>
+                </div>
+                <p className="td-desc">
+                  {last
+                    ? `Last studied ${ago(last.at)}. ${nextTeacher.name} picks up where you stopped.`
+                    : `${nextTeacher.name} teaches one idea at a time, then checks you’ve got it.`}
+                </p>
+                <Link href={`/learn/${nextSubjectId}`} className="td-btn td-btn-main">
+                  {last ? 'Continue lesson' : 'Start lesson'}
+                </Link>
+                <Link href={`/call/${nextSubjectId}`} className="td-btn">
+                  <Phone className="h-4 w-4" />
+                  Call {nextTeacher.name}
+                </Link>
+              </div>
+            </section>
 
-        <InstallPrompt />
+            {/* Nothing to show a flame for until a first lesson or practice is done. */}
+            {ready && started && (
+              <section className="td-box td-fire" aria-label="Your streak">
+                <div className="td-fire-top">
+                  <StreakFlame lit={streak > 0} size={36} />
+                  <p>{streak > 0 ? `${streak} day streak` : 'Light your flame'}</p>
+                </div>
+                <ol className="td-week" aria-label="This week">
+                  {week.map((d, i) => (
+                    <li key={i} data-today={d.isToday} data-studied={d.studied} aria-label={`${d.letter}${d.studied ? ', studied' : ''}${d.isToday ? ', today' : ''}`}>
+                      {d.letter}
+                    </li>
+                  ))}
+                </ol>
+                {KEMI && (
+                  <div className="td-kemi">
+                    <Portrait character={KEMI} className="td-face" />
+                    <p>
+                      <b>Coach Kemi</b>
+                      {kemiLine({ count: streak, last: streakLast, today: studyDay(), hasStudied: sessions.length + practice.length > 0 })}
+                    </p>
+                  </div>
+                )}
+              </section>
+            )}
 
-        {/* ── Up next: the lesson, and the teacher who takes it ─────────── */}
-        <section className="dash-next" aria-label="Up next">
-          <div className="dash-next-text">
-            <p className="text-[11.5px] font-semibold uppercase tracking-[0.12em] text-on-hero-dim">
-              Up next · {nextSubject.name}
-            </p>
-            <p className="mt-2 font-display text-[clamp(1.4rem,4.5vw,1.85rem)] leading-tight text-on-hero">
-              {last ? last.topic : 'Your first lesson'}
-            </p>
-            <p className="mt-1.5 max-w-[34ch] text-[13.5px] leading-relaxed text-on-hero-dim">
-              {last
-                ? `Last studied ${ago(last.at)}. ${nextTeacher.name} picks up where you stopped.`
-                : `${nextTeacher.name} teaches one idea at a time, then checks you’ve got it.`}
-            </p>
-          </div>
-          <div className="dash-next-actions">
-              <Link href={`/learn/${nextSubjectId}`} className="dash-btn dash-btn-light press no-underline">
-                {last ? 'Continue lesson' : 'Start lesson'}
-              </Link>
-              <Link href={`/call/${nextSubjectId}`} className="dash-btn dash-btn-ghost press no-underline">
-                <Phone className="h-4 w-4" />
-                Call {nextTeacher.name}
-              </Link>
-          </div>
-          <Portrait character={nextTeacher} className="dash-next-portrait" />
-        </section>
+            <InstallPrompt />
 
-        <div className="dash-grid">
-          <div className="dash-col">
             {/* ── Today's plan: real work only, never invented counts ───── */}
             {(planCount > 0 || nextClass) && (
-            <section className="order-1 lg:order-none" aria-labelledby="plan-h">
-              <div className="flex items-baseline justify-between">
-                <h2 id="plan-h" className="margin-label">Today&rsquo;s plan</h2>
-                {planCount > 0 && (
-                  <span className="tnum text-[12.5px] font-semibold text-ink-muted">
-                    {planDone} of {planCount} done
-                  </span>
-                )}
-              </div>
-              {nextClass && (
-                <Link href={`/call/${nextClass.subjectId}`} className="dash-card press mt-2.5 block px-4 py-3.5 no-underline">
-                  <span className="block text-[14px] font-medium text-ink">
-                    {getSubject(nextClass.subjectId)?.name} class with {nextClass.teacherName}
-                  </span>
-                  <span className="block text-[12px] text-ink-muted">
-                    {new Date(nextClass.at).toLocaleString('en-NG', { weekday: 'long', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}
-                  </span>
-                </Link>
-              )}
-              {planCount > 0 && (
-                <ul className="dash-card mt-2.5 divide-y divide-line overflow-hidden">
-                  {todaysSession && (
-                    <li className="flex items-center gap-3 px-4 py-3.5">
-                      <span className="dash-check dash-check-done" aria-hidden><TickIcon size={11} /></span>
-                      <span className="min-w-0 flex-1">
-                        <span className="block truncate text-[14px] font-medium text-ink-muted line-through decoration-line-strong">
-                          {todaysSession.topic}
+              <section aria-labelledby="plan-h">
+                <div className="td-head">
+                  <h2 id="plan-h" className="td-label">Today&rsquo;s plan</h2>
+                  {planCount > 0 && <span className="tnum">{planDone} of {planCount} done</span>}
+                </div>
+                <ul className="td-box td-items">
+                  {nextClass && (
+                    <li>
+                      <Link href={`/call/${nextClass.subjectId}`} className="td-item">
+                        <span>
+                          <b>{getSubject(nextClass.subjectId)?.name} class with {nextClass.teacherName}</b>
+                          <small>
+                            {new Date(nextClass.at).toLocaleString('en-NG', { weekday: 'long', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}
+                          </small>
                         </span>
-                        <span className="block text-[12px] text-ink-faint">{todaysSession.subjectName} · lesson done</span>
-                      </span>
+                      </Link>
+                    </li>
+                  )}
+                  {todaysSession && (
+                    <li>
+                      <div className="td-item">
+                        <span className="td-check td-check-done" aria-hidden><TickIcon size={11} /></span>
+                        <span>
+                          <b className="line-through">{todaysSession.topic}</b>
+                          <small>{todaysSession.subjectName} · lesson done</small>
+                        </span>
+                      </div>
                     </li>
                   )}
                   {work.slice(0, 4).map((a) => {
@@ -350,60 +347,58 @@ export default function TodayPage() {
                     const t = a.subjectId ? teachers[a.subjectId] : undefined
                     return (
                       <li key={a.id}>
-                        <button type="button" onClick={() => reopenWork(a)} className="press flex w-full items-center gap-3 px-4 py-3.5 text-left hover:bg-paper">
-                          <span className="dash-check" aria-hidden />
-                          <span className="min-w-0 flex-1">
-                            <span className="block truncate text-[14px] font-medium text-ink">
+                        <button type="button" onClick={() => reopenWork(a)} className="td-item">
+                          <span className="td-check" aria-hidden />
+                          <span>
+                            <b>
                               <span className="capitalize">{a.kind}</span>
                               {a.topic ? ` · ${a.topic}` : ''}
-                            </span>
-                            <span className="block truncate text-[12px] text-ink-muted">
+                            </b>
+                            <small className="truncate">
                               {a.brief ?? s?.name}
                               {t ? ` · set by ${t.name}` : ''}
-                            </span>
+                            </small>
                           </span>
-                          <span className="dash-due">Due</span>
+                          <span className="td-due">Due</span>
                         </button>
                       </li>
                     )
                   })}
                   {due > 0 && (
                     <li>
-                      <Link href="/cards" className="press flex items-center gap-3 px-4 py-3.5 no-underline hover:bg-paper">
-                        <span className="dash-check" aria-hidden />
-                        <span className="min-w-0 flex-1">
-                          <span className="block text-[14px] font-medium text-ink">Review {plural(due, 'study card')}</span>
-                          <span className="block text-[12px] text-ink-muted">A few minutes, and they stick</span>
+                      <Link href="/cards" className="td-item">
+                        <span className="td-check" aria-hidden />
+                        <span>
+                          <b>Review {plural(due, 'study card')}</b>
+                          <small>A few minutes, and they stick</small>
                         </span>
                       </Link>
                     </li>
                   )}
                 </ul>
-              )}
-            </section>
+              </section>
             )}
 
             {/* ── What tripped you up ──────────────────────────────────── */}
             {weak.length > 0 && (
-              <section className="order-3 lg:order-none" aria-labelledby="weak-h">
-                <h2 id="weak-h" className="margin-label">Worth another look</h2>
-                <ul className="mt-2.5 space-y-2">
+              <section aria-labelledby="weak-h">
+                <div className="td-head">
+                  <h2 id="weak-h" className="td-label">Worth another look</h2>
+                </div>
+                <ul className="td-box td-items">
                   {weak.map((w, i) => {
                     const s = getSubject(w.subjectId)
                     const t = teachers[w.subjectId]
                     return (
                       <li key={`${w.subjectId}-${w.topic}-${i}`}>
-                        <Link
-                          href={`/learn/${w.subjectId}?topic=${encodeURIComponent(w.topic)}`}
-                          className="dash-card press flex items-center gap-3 px-3.5 py-3 no-underline hover:border-line-strong"
-                        >
-                          {t && <Portrait character={t} className="dash-face" />}
-                          <span className="min-w-0 flex-1">
-                            <span className="block truncate text-[14px] font-medium text-ink">{w.topic}</span>
-                            <span className="block truncate text-[12px] text-ink-muted">
+                        <Link href={`/learn/${w.subjectId}?topic=${encodeURIComponent(w.topic)}`} className="td-item">
+                          {t && <Portrait character={t} className="td-face" />}
+                          <span>
+                            <b>{w.topic}</b>
+                            <small>
                               {s?.name}
                               {t ? ` · go over it with ${t.name}` : ''}
-                            </span>
+                            </small>
                           </span>
                         </Link>
                       </li>
@@ -412,110 +407,106 @@ export default function TodayPage() {
                 </ul>
               </section>
             )}
+          </div>
+
+          <div className="td-stack">
+            {CHIDI && (
+              <Link href="/spot" className="td-box td-spot press">
+                <Portrait character={CHIDI} className="td-face" />
+                <span>
+                  <b>Spot Chidi&rsquo;s mistake</b>
+                  <small>He solved it. One line is wrong. Find it.</small>
+                </span>
+              </Link>
+            )}
+
+            <div className="td-duo">
+              <Link href="/rooms" className="td-box press" style={{ background: '#ffefc0' }}>
+                <svg viewBox="0 0 96 76" fill="none" stroke="#161613" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                  <g className="td-bob">
+                    <path d="M8 14q0-7 8-7h34q8 0 8 8v14q0 8-8 8H30L16 48l2-11q-10 0-10-9z" fill="#fff" />
+                    <path d="M19 18h28M19 27h17" />
+                  </g>
+                  <g className="td-bob td-late">
+                    <path d="M36 45q0-6 7-6h38q7 0 7 7v8q0 7-7 7h-2l2 9-13-9H43q-7 0-7-7z" fill="#22457f" />
+                    <path d="M51 50h.1M62 50h.1M73 50h.1" stroke="#fff" strokeWidth="5" />
+                  </g>
+                </svg>
+                <b>Group class</b>
+                <small>Learn with friends</small>
+              </Link>
+              <Link href="/listen" className="td-box press" style={{ background: '#d6f3e3' }}>
+                <svg viewBox="0 0 96 76" fill="none" stroke="#161613" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                  <path d="M22 46V35a26 26 0 0 1 52 0v11" />
+                  <rect x="14" y="43" width="17" height="27" rx="8" fill="#fff" />
+                  <rect x="65" y="43" width="17" height="27" rx="8" fill="#fff" />
+                  <path className="td-bob" d="M48 38v24M40 45v10M56 45v10" />
+                </svg>
+                <b>Listen</b>
+                <small>Audio lessons</small>
+              </Link>
+            </div>
 
             {/* ── Subjects ─────────────────────────────────────────────── */}
-            <section className="order-4 lg:order-none" aria-labelledby="subj-h">
-              <div className="flex items-baseline justify-between">
-                <h2 id="subj-h" className="margin-label">Your subjects</h2>
+            <section aria-labelledby="subj-h">
+              <div className="td-head">
+                <h2 id="subj-h" className="td-label">Your subjects</h2>
                 <span className="flex gap-4">
-                  <Link href="/onboarding" className="-my-3 inline-flex min-h-[44px] items-center text-[12.5px] font-semibold text-primary no-underline">Change subjects</Link>
-                  <Link href="/cast" className="-my-3 inline-flex min-h-[44px] items-center text-[12.5px] font-semibold text-primary no-underline">Change teachers</Link>
+                  <Link href="/onboarding">Change subjects</Link>
+                  <Link href="/cast">Change teachers</Link>
                 </span>
               </div>
-              <ul className="dash-card mt-2.5 divide-y divide-line overflow-hidden">
+              <ul className="td-subjects">
                 {orderedSubjects.map((s) => {
-                  const started = new Set(sessions.filter((x) => x.subjectId === s.id).map((x) => x.topic)).size
+                  const done = new Set(sessions.filter((x) => x.subjectId === s.id).map((x) => x.topic)).size
                   const pr = practiceBySubject.find((x) => x.subject.id === s.id)
                   const t = teachers[s.id]
+                  const n = drawingOf(s.id)
                   return (
                     <li key={s.id}>
-                      <Link href={`/learn/${s.id}`} className="press flex items-center gap-3 px-3.5 py-3 no-underline hover:bg-paper">
-                        <SubjectIcon icon={s.icon} accent={s.accent} size={40} tone="solid" />
-                        <span className="min-w-0 flex-1">
-                          <span className="block truncate text-[15px] font-semibold text-ink">{s.name}</span>
-                          <span className="block truncate text-[12.5px] text-ink-muted">
-                            {started ? `${started} of ${s.topics.length} topics` : `with ${t?.name}`}
-                          </span>
-                          {started > 0 && (
-                            <span className="mt-1.5 block h-[4px] overflow-hidden rounded-full bg-sunken" aria-hidden>
-                              <span className="block h-full rounded-full" style={{ width: `${Math.round((started / s.topics.length) * 100)}%`, background: s.accent }} />
+                      <Link href={`/learn/${s.id}`} className="td-box td-subject press">
+                        <span className="td-art" style={{ background: TINTS[n] }}>
+                          <SubjectDrawing n={n} />
+                        </span>
+                        <span>
+                          <b>{s.name}</b>
+                          <small>{done ? `${done} of ${s.topics.length} topics` : `with ${t?.name}`}</small>
+                          {done > 0 && (
+                            <span className="td-track" aria-hidden>
+                              <i style={{ width: `${Math.round((done / s.topics.length) * 100)}%` }} />
                             </span>
                           )}
                         </span>
-                        {pr?.pct != null && <span className="tnum text-[14px] font-semibold text-ink">{pr.pct}%</span>}
+                        {pr?.pct != null && <span className="td-pct tnum">{pr.pct}%</span>}
+                        {t && <Portrait character={t} className="td-face" />}
                       </Link>
                     </li>
                   )
                 })}
               </ul>
             </section>
-          </div>
 
-          <div className="dash-col">
             {/* ── Practice accuracy, labelled per subject ──────────────── */}
             {accuracy !== null && (
-            <section className="dash-card order-5 p-4 lg:order-none" aria-labelledby="acc-h">
-              <h2 id="acc-h" className="margin-label">Practice accuracy</h2>
-                <>
-                  <p className="mt-3 flex items-baseline gap-2">
-                    <span className="tnum font-display text-[32px] leading-none text-ink">{accuracy}%</span>
-                    <span className="text-[12.5px] text-ink-muted">across {plural(answered, 'question')}</span>
-                  </p>
-                  <ul className="mt-4 space-y-2.5">
-                    {practiced.map(({ subject, pct, total }) => (
-                      <li key={subject.id} className="grid grid-cols-[88px_minmax(0,1fr)_40px] items-center gap-2.5 text-[12.5px]">
-                        <span className="truncate text-ink">{subject.name}</span>
-                        <span className="h-2 overflow-hidden rounded-full bg-sunken" title={`${pct}% of ${total} questions`}>
-                          <span className="block h-full rounded-full" style={{ width: `${pct}%`, background: subject.accent }} />
-                        </span>
-                        <span className="tnum text-right font-semibold text-ink">{pct}%</span>
-                      </li>
-                    ))}
-                  </ul>
-                </>
-            </section>
+              <section className="td-box td-acc" aria-labelledby="acc-h">
+                <h2 id="acc-h" className="td-label">Practice accuracy</h2>
+                <p>
+                  <b className="tnum">{accuracy}%</b>
+                  across {plural(answered, 'question')}
+                </p>
+                <ul>
+                  {practiced.map(({ subject, pct, total }) => (
+                    <li key={subject.id}>
+                      <span className="truncate">{subject.name}</span>
+                      <span className="td-track" title={`${pct}% of ${total} questions`}>
+                        <i style={{ width: `${pct}%` }} />
+                      </span>
+                      <b className="tnum">{pct}%</b>
+                    </li>
+                  ))}
+                </ul>
+              </section>
             )}
-
-            {CHIDI && (
-              <Link href="/spot" className="dash-card press order-2 flex items-center gap-3 px-4 py-3.5 no-underline lg:order-none">
-                <Portrait character={CHIDI} className="dash-face dash-face-lg" />
-                <span className="min-w-0 flex-1">
-                  <span className="block text-[14.5px] font-semibold text-ink">Spot Chidi&rsquo;s mistake</span>
-                  <span className="block text-[12.5px] text-ink-muted">He solved it. One line is wrong. Find it.</span>
-                </span>
-              </Link>
-            )}
-
-            <div className="order-2 grid grid-cols-2 gap-3 lg:order-none">
-              <Link href="/rooms" className="sticker press px-4 py-3.5 text-ink no-underline" style={{ '--sticker': '#f2c14e' } as React.CSSProperties}>
-                <span className="block text-[15px] font-bold">Group class</span>
-                <span className="block text-[12px] text-ink-muted">Learn with friends</span>
-              </Link>
-              <Link href="/listen" className="sticker press px-4 py-3.5 text-ink no-underline" style={{ '--sticker': '#f6b9a0' } as React.CSSProperties}>
-                <span className="block text-[15px] font-bold">Listen</span>
-                <span className="block text-[12px] text-ink-muted">Audio lessons</span>
-              </Link>
-            </div>
-
-            {/* ── Shortcuts ────────────────────────────────────────────── */}
-            <nav className="order-2 grid grid-cols-4 gap-2 lg:order-none" aria-label="Shortcuts">
-              <Link href={`/practice/${practiceTarget}`} className="dash-tile press no-underline">
-                <Target className="h-[18px] w-[18px] text-primary" />
-                <span>Practice</span>
-              </Link>
-              <Link href="/cards" className="dash-tile press no-underline">
-                <Layers className="h-[18px] w-[18px] text-primary" />
-                <span>Cards</span>
-              </Link>
-              <Link href="/rooms" className="dash-tile press no-underline">
-                <Users className="h-4 w-4 text-primary" />
-                <span>Rooms</span>
-              </Link>
-              <Link href="/leaderboard" className="dash-tile press no-underline">
-                <BarsIcon size={16} className="text-primary" />
-                <span>Ranks</span>
-              </Link>
-            </nav>
           </div>
         </div>
       </div>

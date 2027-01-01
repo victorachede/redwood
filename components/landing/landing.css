@@ -26,7 +26,7 @@
 .lpx-hero-copy h1 { margin-bottom: 24px; }
 .lpx-hero-copy p { margin-top: 12px; font-size: 14px; color: #6b6459; }
 
-.lpx-btn { display: block; margin-top: 12px; border: 2px solid #161613; border-radius: 99px; background: #fff; padding: 15px 24px; text-align: center; font-size: 17px; font-weight: 700; box-shadow: 3px 4px 0 #161613; text-decoration: none; }
+.lpx-btn { display: block; margin-top: 12px; border: 2px solid #161613; border-radius: 99px; background: #fff; padding: 15px 24px; text-align: center; font-size: 17px; font-weight: 700; text-decoration: none; }
 .lpx-btn-blue { background: #22457f; color: #fff; }
 
 /* The middle section holds still while the page scrolls past it. */
@@ -104,11 +104,11 @@
 .lpx-turn { background: #22457f; color: #fff; }
 .lpx-turn .lpx-words { display: block; }
 .lpx-turn .lpx-btn { width: min(360px, calc(100% - 40px)); color: #161613; }
-.lpx-card { position: relative; width: min(360px, calc(100% - 40px)); margin-top: 28px; padding: 24px 18px; border: 2.5px solid #161613; border-radius: 28px; background: #fff; color: #161613; box-shadow: 7px 8px 0 #161613; text-align: center; }
+.lpx-card { position: relative; width: min(360px, calc(100% - 40px)); margin-top: 28px; padding: 24px 18px; border: 2.5px solid #161613; border-radius: 28px; background: #fff; color: #161613; text-align: center; }
 .lpx-sum { font-size: clamp(38px, 11vw, 48px); font-weight: 700; }
 .lpx-choices { display: grid; gap: 12px; margin-top: 18px; }
-.lpx-choices button { border: 2.5px solid #161613; border-radius: 99px; background: #fff7e8; padding: 14px; font-size: 22px; font-weight: 700; box-shadow: 3px 4px 0 #161613; cursor: pointer; }
-.lpx-choices button:active { transform: translate(3px, 4px); box-shadow: none; }
+.lpx-choices button { border: 2.5px solid #161613; border-radius: 99px; background: #fff7e8; padding: 14px; font-size: 22px; font-weight: 700; cursor: pointer; }
+.lpx-choices button:active { transform: translateY(2px); }
 .lpx-choices button.right { background: #6fd39b; animation: lpx-yes 0.5s cubic-bezier(0.2, 2, 0.4, 1); }
 .lpx-choices button.wrong { background: #ff9e7d; animation: lpx-no 0.45s; }
 @keyframes lpx-yes { 50% { transform: scale(1.12); } }

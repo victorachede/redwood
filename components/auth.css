@@ -6,13 +6,13 @@
 .lps h1 span { color: #22457f; }
 .lps-field { position: relative; margin-top: 12px; }
 .lps input { display: block; width: 100%; height: 60px; padding: 20px 18px 4px; border: 2px solid #161613; border-radius: 18px; background: #fff; font-size: 17px; font-weight: 500; outline: 0; }
-.lps input:focus { box-shadow: 4px 5px 0 #8fc2ff; }
+.lps input:focus { border-color: #22457f; outline: 2px solid #22457f; }
 .lps-field label { position: absolute; left: 20px; top: 50%; translate: 0 -50%; color: #5d5a52; font-size: 17px; font-weight: 400; pointer-events: none; transition: top 0.15s, font-size 0.15s; }
 .lps-field input:focus + label, .lps-field input:not(:placeholder-shown) + label, .lps-field input:autofill + label { top: 17px; font-size: 12.5px; }
 .lps-password input { padding-right: 56px; }
 .lps-password button { position: absolute; right: 8px; bottom: 10px; display: grid; place-items: center; width: 40px; height: 40px; cursor: pointer; }
 .lps form > p { margin-top: 14px; }
-.lps-submit { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; margin-top: 20px; padding: 16px; border: 2px solid #161613; border-radius: 99px; background: #22457f; color: #fff; box-shadow: 3px 5px 0 #161613; font-size: 18px; font-weight: 700; cursor: pointer; }
+.lps-submit { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; margin-top: 20px; padding: 16px; border: 2px solid #161613; border-radius: 99px; background: #22457f; color: #fff; font-size: 18px; font-weight: 700; cursor: pointer; }
 .lps-submit:disabled { opacity: 0.7; }
 .lps-foot { margin-top: 18px; text-align: center; font-weight: 400; }
 .lps-foot a { font-weight: 700; }
