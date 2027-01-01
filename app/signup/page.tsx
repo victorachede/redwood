@@ -4,13 +4,13 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { FormEvent, useEffect, useRef, useState } from 'react'
 import { getSession, refreshSession, signUp, subscribeToAuth } from '@/app/lib/auth'
-import {
-  AuthShell,
-  AuthField,
-  AuthPassword,
-  AuthSubmit,
-  AuthError,
-} from '@/components/AuthShell'
+import { Gabarito } from 'next/font/google'
+import { AuthError } from '@/components/AuthShell'
+import { Eye, EyeOff, Loader2 } from '@/components/icons'
+import { SchoolBag } from '@/components/SchoolBag'
+import './signup.css'
+
+const gabarito = Gabarito({ subsets: ['latin'], weight: ['700', '900'] })
 
 export default function SignupPage() {
   const router = useRouter()
@@ -19,6 +19,7 @@ export default function SignupPage() {
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
+  const [shown, setShown] = useState(false)
   // A fresh signUp() fires the same auth-change event the listener below
   // reacts to, which would race it to /dashboard before the explicit
   // post-signup push to /onboarding lands. This flag tells the listener
@@ -51,48 +52,56 @@ export default function SignupPage() {
   }
 
   return (
-    <AuthShell
-      title="Start for free."
-      subtitle="Twenty seconds. Six subjects, the tutor and practice, free to start."
-      footer={
-        <>
-          Already have an account?{' '}
-          <Link href="/login" className="font-semibold text-primary no-underline hover:underline">
-            Sign in
-          </Link>
-        </>
-      }
-    >
+    <main className={`lps ${gabarito.className}`}>
+      <div className="lps-column">
+        <Link href="/" className="lps-logo">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/ewin-logo.svg" alt="EWIN home" width={92} height={30} />
+        </Link>
 
-      <form onSubmit={onSubmit} className="mt-8 space-y-4">
-        <AuthField
-          label="Name"
-          autoComplete="name"
-          value={displayName}
-          onChange={setDisplayName}
-          placeholder="What should EWIN call you?"
-        />
-        <AuthField
-          label="Email"
-          type="email"
-          autoComplete="email"
-          value={email}
-          onChange={setEmail}
-          required
-        />
-        <AuthPassword
-          value={password}
-          onChange={setPassword}
-          autoComplete="new-password"
-          placeholder="At least 8 characters"
-        />
+        <SchoolBag book={displayName.trim().length > 1} pen={email.length > 1} full={password.length >= 8} />
 
-        {error && <AuthError>{error}</AuthError>}
+        <h1>
+          Start <span>for free.</span>
+        </h1>
 
-        <AuthSubmit loading={loading} loadingLabel="Creating…">
-          Create account
-        </AuthSubmit>
-      </form>
-    </AuthShell>
+        <form onSubmit={onSubmit}>
+          <label>
+            Name
+            <input autoComplete="name" value={displayName} onChange={(e) => setDisplayName(e.target.value)} />
+          </label>
+          <label>
+            Email
+            <input type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+          </label>
+          <label htmlFor="password">Password</label>
+          <div className="lps-password">
+            <input
+              id="password"
+              type={shown ? 'text' : 'password'}
+              autoComplete="new-password"
+              required
+              placeholder="At least 8 characters"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+            />
+            <button type="button" onClick={() => setShown(!shown)} aria-label={shown ? 'Hide password' : 'Show password'}>
+              {shown ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+            </button>
+          </div>
+
+          {error && <AuthError>{error}</AuthError>}
+
+          <button type="submit" className="lps-submit press" disabled={loading}>
+            {loading && <Loader2 className="h-4 w-4 animate-spin" />}
+            {loading ? 'Creating…' : 'Create account'}
+          </button>
+        </form>
+
+        <p className="lps-foot">
+          Already have an account? <Link href="/login">Sign in</Link>
+        </p>
+      </div>
+    </main>
   )
 }
