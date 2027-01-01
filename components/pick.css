@@ -28,3 +28,36 @@
 .pk-ways svg { display: block; width: 150px; height: 140px; margin: 0 auto 4px; overflow: visible; }
 .pk-ways b { display: block; font-size: 19px; font-weight: 700; }
 .pk-ways span { font-size: 14px; color: var(--ink-muted); }
+
+/* Practice: the paper bobs, the pencil marks three answers, the ticks land. */
+.pz { display: block; width: 100%; max-width: 360px; height: auto; margin: 44px auto 12px; overflow: visible; }
+.pz-paper { animation: pz-bob 3s ease-in-out infinite; }
+.pz-pencil { animation: pz-mark 4.8s ease-in-out infinite; }
+.pz-tick { transform-box: fill-box; transform-origin: 30% 80%; animation: pz-t0 4.8s cubic-bezier(.2, 1.5, .4, 1) infinite; }
+.pz-t1 { animation-name: pz-t1; }
+.pz-t2 { animation-name: pz-t2; }
+.pz-clock { transform-origin: 240px 194px; animation: pz-wig 2.4s ease-in-out infinite; }
+.pz-ring { animation-duration: .6s; }
+.pz-hand { transform-origin: 240px 158px; animation: pz-round 4s linear infinite; }
+.pz-ring .pz-hand { animation-duration: 1s; }
+.pz-spark { transform-box: fill-box; transform-origin: center; animation: pz-twk 1.8s ease-in-out infinite; }
+.pz-s1 { animation-delay: -.6s; }
+.pz-s2 { animation-delay: -1.2s; }
+@keyframes pz-bob { 50% { transform: translateY(-5px); } }
+@keyframes pz-mark { 0%, 100% { transform: translate(8px, -6px); } 8% { transform: translate(-13px, 10px); } 14% { transform: translate(0, -2px); } 30% { transform: translate(8px, 34px); } 38% { transform: translate(-13px, 50px); } 44% { transform: translate(0, 38px); } 60% { transform: translate(8px, 74px); } 68% { transform: translate(-13px, 90px); } 74% { transform: translate(0, 78px); } 88% { transform: translate(14px, 60px); } }
+@keyframes pz-t0 { 0%, 8% { transform: scale(0); } 16%, 92% { transform: scale(1); } 100% { transform: scale(0); } }
+@keyframes pz-t1 { 0%, 38% { transform: scale(0); } 46%, 92% { transform: scale(1); } 100% { transform: scale(0); } }
+@keyframes pz-t2 { 0%, 68% { transform: scale(0); } 76%, 92% { transform: scale(1); } 100% { transform: scale(0); } }
+@keyframes pz-wig { 0%, 60%, 100% { transform: rotate(0); } 70% { transform: rotate(-6deg); } 80% { transform: rotate(5deg); } 90% { transform: rotate(-3deg); } }
+@keyframes pz-round { to { transform: rotate(360deg); } }
+@keyframes pz-twk { 0%, 100% { opacity: .25; transform: scale(.6); } 50% { opacity: 1; transform: scale(1.15); } }
+@media (prefers-reduced-motion: reduce) { .pz * { animation: none !important; } }
+
+.pz-timed { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 60px; margin-top: 14px; text-align: left; }
+.pz-timed b { display: block; font-size: 18px; font-weight: 700; }
+.pz-timed small { font-size: 14px; color: var(--ink-muted); }
+.pz-switch { position: relative; flex: none; width: 60px; height: 34px; border: 2px solid var(--ink); border-radius: 99px; background: #fff; cursor: pointer; }
+.pz-switch[aria-checked='true'] { background: #FF9E7D; }
+.pz-switch::before { content: ''; position: absolute; inset: -8px -2px; }
+.pz-switch span { position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border: 2px solid var(--ink); border-radius: 99px; background: #fff; transition: transform .25s cubic-bezier(.2, 1.5, .4, 1); }
+.pz-switch[aria-checked='true'] span { transform: translateX(26px); }

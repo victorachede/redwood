@@ -20,8 +20,10 @@ import { canAccessTimedMocks, isPro } from '@/app/lib/billing'
 import { getSession } from '@/app/lib/auth'
 import { Portrait } from '@/components/cast/Portrait'
 import { getCharacter } from '@/app/lib/cast'
-import { Poster, TINTS } from '@/components/Poster'
+import { TINTS } from '@/components/Poster'
 import { Art } from '@/components/Drawings'
+import { PracticeScene } from '@/components/PracticeScene'
+import '@/components/pick.css'
 
 const ZAINAB = getCharacter('zainab')
 
@@ -153,24 +155,30 @@ export default function PracticePage({ params }: { params: Promise<{ subject: st
 
   if (phase === 'idle') {
     return (
-      <main className="bg-paper text-ink">
-        <AppHeader title={`${subjectLabel} practice`} subtitle="JAMB style" back="/dashboard" />
+      <main className="pk min-h-dvh">
+        <div className="pk-in">
+          <header className="pk-bar">
+            <Link href={`/subject/${subject}`} aria-label={`Back to ${subjectLabel}`} className="pk-back press">
+              <ArrowLeft className="h-5 w-5" />
+            </Link>
+          </header>
 
-        <div className="po-page">
-          <Poster subject={subject} title={`${total} questions`} note="Feedback after each answer" />
+          <h1>
+            {total} {subject === 'mathematics' ? 'Maths' : subjectLabel} <em>questions.</em>
+          </h1>
+          <PracticeScene timed={timed} />
 
-          {/* Timed */}
-          <div className="po-box mt-6 flex items-center justify-between gap-4 px-5 py-4">
-            <div className="min-w-0">
-              <p className="text-[14.5px] font-medium text-ink">Timed mode</p>
-              <p className="mt-0.5 text-[12.5px] text-ink-muted">
+          <div className="pz-timed">
+            <div>
+              <b>Beat the clock</b>
+              <small>
                 {perQ}s a question
                 {!isPro() && (
-                  <Link href="/pricing" className="ml-1.5 font-medium text-primary no-underline">
+                  <Link href="/pricing" className="ml-1.5 inline-block py-2 font-bold text-primary no-underline">
                     Pro
                   </Link>
                 )}
-              </p>
+              </small>
             </div>
             <button
               type="button"
@@ -184,20 +192,15 @@ export default function PracticePage({ params }: { params: Promise<{ subject: st
                 }
                 setTimed(!timed)
               }}
-              className="relative h-7 w-12 shrink-0 rounded-full transition-colors"
-              style={{ background: timed ? 'var(--primary)' : 'var(--faded)' }}
+              className="pz-switch"
             >
-              <span
-                className="absolute left-0 top-1 h-5 w-5 rounded-full bg-white shadow-sm transition-transform"
-                style={{ transform: timed ? 'translateX(24px)' : 'translateX(4px)' }}
-              />
+              <span />
             </button>
           </div>
 
-          <button type="button" onClick={start} disabled={!total} className="po-go press mt-4">
-            Start practice
+          <button type="button" onClick={start} disabled={!total} className="pk-go press">
+            Start
           </button>
-
         </div>
       </main>
     )
