@@ -1,5 +1,7 @@
 import Link from 'next/link'
-import { Art } from '@/components/Drawings'
+import { LoosePlug } from '@/components/PageArt'
+import '@/components/pages.css'
+import '@/components/pick.css'
 
 export const metadata = { title: 'Offline' }
 
@@ -13,25 +15,21 @@ export const metadata = { title: 'Offline' }
 export default function Offline() {
   return (
     <main className="flex min-h-dvh flex-col items-center justify-center bg-paper px-5 text-center text-ink">
-      <div className="po-blob w-full max-w-[260px]" style={{ background: '#e8e0ff' }}><Art name="plug" /></div>
-      <h1 className="mt-7 font-display text-[clamp(1.75rem,7vw,2.5rem)] leading-tight">
-        No connection.
-      </h1>
+      <div className="pg-top w-full">
+        <h1>
+          No <em>connection.</em>
+        </h1>
+        <LoosePlug />
+      </div>
       <p className="mx-auto mt-4 max-w-sm text-[15.5px] leading-relaxed text-ink-muted">
         The lesson needs a signal, but your cards and practice questions are saved on this
         phone — those still work.
       </p>
-      <div className="mt-8 flex flex-col gap-2.5 sm:flex-row">
-        <Link
-          href="/cards"
-          className="press rounded-full bg-primary px-6 py-3.5 text-[15px] font-semibold text-on-primary no-underline"
-        >
+      <div className="mt-4 w-full max-w-sm">
+        <Link href="/cards" className="pk-go press">
           Review cards
         </Link>
-        <Link
-          href="/practice/mathematics"
-          className="press rounded-full border border-line-strong bg-surface px-6 py-3.5 text-[15px] font-semibold text-ink no-underline"
-        >
+        <Link href="/practice/mathematics" className="pk-go pk-alt press">
           Practice offline
         </Link>
       </div>

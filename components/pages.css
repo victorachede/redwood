@@ -1,0 +1,17 @@
+/* Support, privacy, terms and offline (pg). */
+.pg-top { padding: 34px 20px 0; text-align: center; }
+.pg-top h1 { font-size: 40px; font-weight: 700; line-height: 1.1; }
+.pg-top em { font-style: normal; color: var(--primary); }
+.pg-top p { max-width: 26rem; margin: 10px auto 0; font-size: 15px; line-height: 1.5; color: var(--ink-muted); }
+.pg-art { display: block; width: 100%; max-width: 260px; height: auto; margin: 14px auto 0; overflow: visible; }
+.pg-bob { transform-origin: 150px 170px; animation: pg-bob 3s ease-in-out infinite; }
+.pg-pull { animation: pg-pull 2.4s ease-in-out infinite; }
+.pg-spark { animation: pg-spark 2.4s ease-in-out infinite; }
+@keyframes pg-bob { 50% { transform: rotate(3deg) translateY(-6px); } }
+@keyframes pg-pull { 0%, 100% { transform: translateX(-10px); } 55% { transform: translateX(16px); } }
+@keyframes pg-spark { 0%, 40%, 75%, 100% { opacity: 0; } 55% { opacity: 1; } }
+.pg-cards { display: grid; gap: 12px; margin-top: 8px; list-style: none; text-align: center; }
+.pg-cards li { padding: 22px; border-radius: 32px; }
+.pg-cards b { display: block; font-size: 20px; }
+.pg-cards p { font-size: 14px; color: var(--ink-muted); }
+@media (prefers-reduced-motion: reduce) { .pg-bob, .pg-pull, .pg-spark { animation: none; } }
