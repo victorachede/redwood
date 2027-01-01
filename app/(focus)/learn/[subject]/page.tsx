@@ -550,10 +550,12 @@ export default function LearnPage({ params }: { params: Promise<{ subject: strin
           <b>{teacher.name}</b>
           <small>{topic ?? subjectLabel}</small>
         </span>
-        {subject !== 'english' && <Calculator />}
-        <Link href={`/call/${subject}`} className="ln-round press" aria-label={`Call ${teacher.name}`}>
-          <Phone className="h-5 w-5" />
-        </Link>
+        <span className="lc-tray">
+          {subject !== 'english' && <Calculator />}
+          <Link href={`/call/${subject}`} className="ln-round press" aria-label={`Call ${teacher.name}`}>
+            <Phone className="h-5 w-5" />
+          </Link>
+        </span>
       </header>
 
       {/* Messages */}
@@ -807,12 +809,12 @@ export default function LearnPage({ params }: { params: Promise<{ subject: strin
             onChange={(e) => void onPickFiles(e.target.files)}
           />
 
-          <div className="ln-field flex items-end gap-1.5 p-1.5">
+          <div className="ln-field">
             <button
               type="button"
               onClick={() => photoRef.current?.click()}
               disabled={loading || photos.length >= 3}
-              className="press flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-ink-faint hover:bg-sunken hover:text-ink disabled:opacity-30"
+              className="lc-tool press"
               aria-label="Take a photo of your work"
             >
               <Camera className="h-[19px] w-[19px]" />
@@ -822,7 +824,7 @@ export default function LearnPage({ params }: { params: Promise<{ subject: strin
               type="button"
               onClick={() => fileRef.current?.click()}
               disabled={loading || docs.length >= 3}
-              className="press flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-ink-faint hover:bg-sunken hover:text-ink disabled:opacity-30"
+              className="lc-tool press"
               aria-label="Attach notes"
             >
               <Plus className="h-[19px] w-[19px]" />
@@ -847,11 +849,7 @@ export default function LearnPage({ params }: { params: Promise<{ subject: strin
               onPointerDown={(e) => e.preventDefault()}
               onClick={() => void send()}
               disabled={!canSend}
-              className="press flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-colors"
-              style={{
-                background: canSend ? 'var(--primary)' : 'var(--sunken)',
-                color: canSend ? 'var(--on-primary)' : 'var(--ink-faint)',
-              }}
+              className="lc-send press"
               aria-label="Send"
             >
               <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden>

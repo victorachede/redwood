@@ -1,18 +1,17 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { AppHeader } from '@/components/ui/AppHeader'
 import { Portrait } from '@/components/cast/Portrait'
 import { useCharacterVoice } from '@/components/cast/useCharacterVoice'
 import { StreakPop } from '@/components/StreakPop'
 import { teacherFor } from '@/app/lib/cast'
-import { getSubject } from '@/app/lib/subjects'
 import { LESSONS, type Lesson } from '@/app/lib/lessons'
 import { touchStreak } from '@/app/lib/progress'
 import { SUBJECTS } from '@/app/lib/subjects'
-import { TINTS } from '@/components/Poster'
 import { SubjectDrawing } from '@/components/SubjectDrawing'
-import { Art } from '@/components/Drawings'
+import { Headphones } from '@/components/ListenArt'
+import { PlayMark, Wave } from '@/components/Wave'
+import '@/components/listen.css'
 
 const SPEEDS = [0.8, 1, 1.25]
 
@@ -78,56 +77,75 @@ export default function ListenPage() {
   }
 
   return (
-    <main className="min-h-dvh bg-paper text-ink">
-      <AppHeader title="Listen" back="/dashboard" />
+    <main className="ls">
       {done && <StreakPop />}
-      <div className="mx-auto max-w-2xl px-4 pb-10 pt-5">
-        {lesson && teacher && (
-          <section className="sticker class-board mb-6" style={{ '--sticker': getSubject(lesson.subjectId)?.accent, background: teacher.bg } as React.CSSProperties}>
-            <Portrait character={teacher} talking={talking} className="class-teacher" />
-            <p className="class-teacher-name">{lesson.title}</p>
-            <ol className="listen-lines">
+      <div className="ls-in">
+        <h1>
+          Just <em>listen.</em>
+        </h1>
+
+        {lesson && teacher ? (
+          <section className="ls-player" aria-label={lesson.title}>
+            <Portrait character={teacher} talking={talking} className="ls-face" />
+            <h2>
+              {teacher.name} · {lesson.title}
+            </h2>
+            <p className="ls-now" aria-live="polite">
+              {lesson.lines[line]}
+            </p>
+            <Wave on={playing && talking} />
+            <ol className="ls-dots">
               {lesson.lines.map((text, i) => (
                 <li key={text}>
-                  <button type="button" data-on={i === line} onClick={() => { setPlaying(true); setDone(false); read(lesson, i, speed) }}>
-                    {text}
-                  </button>
+                  <button type="button" aria-label={`Line ${i + 1}`} aria-current={i === line ? 'step' : undefined} onClick={() => { setPlaying(true); setDone(false); read(lesson, i, speed) }} />
                 </li>
               ))}
             </ol>
-            <div className="listen-bar">
-              <button type="button" onClick={toggle} className="class-go press">{playing ? 'Pause' : done ? 'Play again' : 'Play'}</button>
+            <div className="ls-controls">
               <button
                 type="button"
-                className="class-second press"
+                className="ls-side press"
                 onClick={() => {
                   const next = SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length]
                   setSpeed(next)
                   if (playing) read(lesson, line, next)
                 }}
               >
-                {speed}× speed
+                {speed}×
+              </button>
+              <button type="button" onClick={toggle} className="ls-main press" aria-label={playing ? 'Pause' : done ? 'Play again' : 'Play'}>
+                <PlayMark on={playing} />
+              </button>
+              <button type="button" className="ls-side press" onClick={() => { stop(); setPlaying(false); setLesson(null) }}>
+                All
               </button>
             </div>
           </section>
+        ) : (
+          <>
+            <Headphones />
+            <ul className="ls-list">
+              {LESSONS.map((l) => {
+                const n = SUBJECTS.findIndex((s) => s.id === l.subjectId)
+                return (
+                  <li key={l.subjectId}>
+                    <button type="button" onClick={() => open(l)} className="press">
+                      <SubjectDrawing n={n} className="ls-pic" />
+                      <span>
+                        <b>{l.title}</b>
+                        <small>{SUBJECTS[n].name}</small>
+                      </span>
+                      <i>
+                        <PlayMark on={false} />
+                      </i>
+                    </button>
+                  </li>
+                )
+              })}
+            </ul>
+          </>
         )}
-
-        {!lesson && <div className="po-blob mb-5" style={{ background: '#ffefc0' }}><Art name="radio" /></div>}
-        <ul className="po-tiles">
-          {LESSONS.map((l) => {
-            const n = SUBJECTS.findIndex((s) => s.id === l.subjectId)
-            return (
-              <li key={l.subjectId} className="flex">
-                <button type="button" onClick={() => open(l)} className="po-tile press" style={{ background: TINTS[n] }}>
-                  <SubjectDrawing n={n} className="po-art" />
-                  <b>{l.title}</b>
-                  <span>{SUBJECTS[n].name}</span>
-                </button>
-              </li>
-            )
-          })}
-        </ul>
-        <p className="mt-5 text-[12.5px] leading-relaxed text-ink-faint">Read by your phone’s own voice. Keep the screen on while you listen.</p>
+        <p className="ls-foot">Read by your phone’s own voice. Keep the screen on while you listen.</p>
       </div>
     </main>
   )
