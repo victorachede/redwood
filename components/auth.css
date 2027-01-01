@@ -45,3 +45,16 @@
   .lps-lock, .lps-lock.lps-no { animation: none; }
   .lps-key, .lps-shackle { transition: none; }
 }
+
+.lps-top { display: flex; align-items: center; justify-content: space-between; }
+.lps-skip { padding: 8px 4px; color: #3547d6; font-weight: 700; cursor: pointer; }
+.lps-top + h1 { margin-top: 16px; }
+.lps-subjects { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; }
+.lps-subjects button { position: relative; padding: 12px 8px 10px; border: 2px solid #161613; border-radius: 24px; background: #fff; font-size: 16px; font-weight: 500; cursor: pointer; transition: transform 0.25s cubic-bezier(0.3, 2, 0.5, 1); }
+.lps-subjects button:active { transform: scale(0.94); }
+.lps-subjects button[aria-pressed="true"] { font-weight: 700; box-shadow: 4px 5px 0 #161613; }
+.lps-subjects svg { display: block; width: 100%; height: auto; max-height: 116px; margin-bottom: 6px; }
+.lps-subjects button[aria-pressed="true"] svg { animation: lps-hop 0.55s cubic-bezier(0.3, 1.6, 0.5, 1); }
+.lps-subjects i { position: absolute; top: 8px; right: 8px; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 99px; background: #161613; color: #fff; font-style: normal; font-weight: 700; }
+.lps-go { position: sticky; bottom: 0; padding-bottom: 14px; background: linear-gradient(transparent, #fff7e8 35%); }
+@media (prefers-reduced-motion: reduce) { .lps-subjects svg { animation: none !important; } }
