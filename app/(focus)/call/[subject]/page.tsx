@@ -1,5 +1,6 @@
 'use client'
 
+import { Loader } from '@/components/Loader'
 import { use, useCallback, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
@@ -294,12 +295,8 @@ export default function CallPage({ params }: { params: Promise<{ subject: string
 
   if (screen === 'checking') {
     return (
-      <main className="flex min-h-dvh items-center justify-center bg-paper px-6">
-        <div className="w-full max-w-sm space-y-3">
-          <div className="skeleton h-11 w-11 rounded-2xl" />
-          <div className="skeleton h-5 w-2/3" />
-          <div className="skeleton h-4 w-full" />
-        </div>
+      <main className="bg-paper">
+        <Loader full />
       </main>
     )
   }

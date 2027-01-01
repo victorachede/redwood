@@ -1,5 +1,6 @@
 'use client'
 
+import { Loader } from '@/components/Loader'
 import Link from 'next/link'
 import { FormEvent, useCallback, useEffect, useMemo, useState } from 'react'
 import { FlipCard } from '@/components/FlipCard'
@@ -209,7 +210,7 @@ export default function CardsPage() {
         )}
 
         {!ready ? (
-          <div className="skeleton mt-5 aspect-[4/5] max-h-[46dvh] w-full rounded-[30px]" />
+          <Loader />
         ) : tab === 'review' ? (
           <section aria-label="Review">
             {current ? (

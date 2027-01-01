@@ -1,5 +1,6 @@
 'use client'
 
+import { Loader } from '@/components/Loader'
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { Lock } from '@/components/icons'
@@ -176,11 +177,7 @@ export default function LeaderboardPage() {
         </div>
 
         {shownRows === null ? (
-          <ul className="mt-4 space-y-2">
-            {[0, 1, 2, 3].map((i) => (
-              <li key={i} className="skeleton h-[62px] rounded-full" />
-            ))}
-          </ul>
+          <Loader />
         ) : (
           list.length > 3 && (
             <ul className="lb-list">

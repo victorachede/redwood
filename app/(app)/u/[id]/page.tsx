@@ -1,5 +1,6 @@
 'use client'
 
+import { Loader } from '@/components/Loader'
 import Link from 'next/link'
 import { use, useEffect, useState } from 'react'
 import { Avatar } from '@/components/ui/Avatar'
@@ -96,7 +97,7 @@ export default function ProfilePage({ params }: { params: Promise<{ id: string }
           </Link>
         </div>
 
-        {!data && <div className="skeleton h-[320px] rounded-[36px]" />}
+        {!data && <Loader />}
 
         {data && !them && (
           <p className="lz-sub">{data.them === null ? 'Could not load this profile just now.' : 'This student keeps their profile private.'}</p>

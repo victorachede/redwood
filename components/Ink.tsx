@@ -2,7 +2,7 @@
 
 type Shape = { d: string; fill: string; shade: string; lines?: string }
 
-const ICONS: Record<'camera' | 'clip' | 'send' | 'calc' | 'phone' | 'back' | 'play' | 'pause', Shape> = {
+const ICONS: Record<'camera' | 'clip' | 'send' | 'calc' | 'phone' | 'back' | 'play' | 'pause' | 'exit', Shape> = {
   camera: {
     d: 'M4 11 Q7 9.5 10 10 L12.5 6 Q17 5 21.5 6 L24 10 Q27.5 9.5 29 11.5 Q30 19 28.5 27 Q17 28.5 4.5 27 Q3 19 4 11Z',
     lines: 'M16.5 13.5 C20 13.5 22.5 16 22 19.5 C21.5 23 18 24.5 15 23.5 C11.5 22.5 10.5 18.5 12 16 C13 14.5 14.5 13.5 17.5 13.8',
@@ -32,6 +32,12 @@ const ICONS: Record<'camera' | 'clip' | 'send' | 'calc' | 'phone' | 'back' | 'pl
     lines: 'M20 5 Q27 7 28.5 14 M20 10 Q23 11 23.5 14',
     fill: '#ffe0d6',
     shade: '#ff9a6b',
+  },
+  exit: {
+    d: 'M4 4.5 Q11 3.5 18.5 4.5 Q19.5 16 18.5 29.5 Q11 30.5 4 29.5 Q3 17 4 4.5Z',
+    lines: 'M14.5 17v.5 M18.5 16.8 Q24 16 31 17 M26.5 11.5 Q29 14.8 31.5 17 Q29 19.5 26.5 22.5 M2 30 Q17 29.2 30 30',
+    fill: '#ffcb45',
+    shade: '#e8a100',
   },
   back: { d: '', lines: 'M27 17 Q17 16 6 17.5 M13 9 Q9 13.5 5.5 17.3 Q9.5 21 13.5 25.5', fill: 'none', shade: 'none' },
   play: { d: 'M9 5 Q11 4 13 5 Q21 10.5 28 15.5 Q29.5 17 28 18.5 Q20 24 12.5 29 Q9.5 30 9 27 Q8 16 9 5Z', fill: '#fff', shade: '#ffcb45' },

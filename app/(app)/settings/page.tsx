@@ -3,7 +3,8 @@
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
-import { Check, LogOut } from '@/components/icons'
+import { Check } from '@/components/icons'
+import { Ink } from '@/components/Ink'
 import { EwinAvatar } from '@/components/EwinAvatar'
 import {
   changePassword,
@@ -437,7 +438,7 @@ export default function SettingsPage() {
         </div>
 
         <button type="button" onClick={() => void signOutAndGoHome()} className="pk-go pk-alt press mt-6 gap-2">
-          <LogOut className="h-4 w-4" />
+          <Ink name="exit" size={32} />
           Sign out
         </button>
       </div>
