@@ -15,6 +15,15 @@ export default function Error({
 }) {
   useEffect(() => {
     console.error('page error', error)
+    void fetch('/api/client-error', {
+      method: 'POST',
+      keepalive: true,
+      body: JSON.stringify({
+        path: window.location.pathname,
+        message: `${error.name}: ${error.message}`.slice(0, 300),
+        stack: error.stack?.slice(0, 900),
+      }),
+    }).catch(() => {})
     // After an update, a page left open can ask for files that no longer exist.
     // Loading it afresh fixes that; once a minute at most, so it cannot loop.
     if (!/ChunkLoadError|Loading chunk|dynamically imported module|Failed to load chunk/i.test(`${error.name} ${error.message}`)) return
@@ -42,7 +51,9 @@ export default function Error({
             Back to Today
           </Link>
         </div>
-        {error.digest && <p className="mt-4 font-mono text-[11px] text-ink-faint">ref {error.digest}</p>}
+        <p className="mt-4 break-words font-mono text-[11px] text-ink-faint">
+          {error.digest ? `ref ${error.digest}` : error.message.slice(0, 160)}
+        </p>
       </div>
     </main>
   )
