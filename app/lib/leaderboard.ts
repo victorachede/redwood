@@ -8,6 +8,7 @@
 
 import { createBrowserClient, isCloudConfigured } from '@/app/lib/backend'
 import { getSession } from '@/app/lib/auth'
+import type { CompareRow } from '@/app/lib/compare'
 import { readLocal, writeLocal, isCloud, push, db } from '@/app/lib/sync'
 
 const CACHE = 'ewin-leaderboard-v1'
@@ -128,6 +129,21 @@ export async function fetchProfile(id: string): Promise<StudentProfile | 'privat
     onBoard: Boolean(r.on_board),
     isMe: Boolean(r.is_me),
   }
+}
+
+/** Null when it could not be fetched, so the page never draws an empty graph as fact. */
+export async function fetchCompare(id: string): Promise<CompareRow[] | null> {
+  const sb = isCloudConfigured ? createBrowserClient() : null
+  if (!sb || !/^[0-9a-f-]{36}$/i.test(id)) return null
+  const { data, error } = await sb.rpc('student_compare', { uid: id })
+  if (error || !data) return null
+  return data.map((r) => ({
+    day: String(r.day).slice(0, 10),
+    subjectId: r.subject_id,
+    theirs: Boolean(r.is_theirs),
+    correct: Number(r.correct),
+    total: Number(r.total),
+  }))
 }
 
 /* ── Opt-in ───────────────────────────────────────────────────────────── */

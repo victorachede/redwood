@@ -254,6 +254,25 @@ AS $$
   GROUP BY p.id
 $$;
 
+-- The last 14 Lagos days, by subject, for one student and for whoever is asking.
+-- Behind the same switch as the profile: nothing unless they joined the board.
+CREATE OR REPLACE FUNCTION public.student_compare(uid UUID)
+RETURNS TABLE (day DATE, subject_id TEXT, is_theirs BOOLEAN, correct BIGINT, total BIGINT)
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public, pg_temp
+AS $$
+  SELECT (a.at AT TIME ZONE 'Africa/Lagos')::date, a.subject_id, w.is_theirs,
+         sum(a.correct), sum(a.total)
+  FROM (VALUES (student_compare.uid, true), (auth.user_id()::uuid, false)) AS w (id, is_theirs)
+  JOIN practice_attempts a ON a.user_id = w.id
+  WHERE EXISTS (SELECT 1 FROM profiles p WHERE p.id = student_compare.uid
+                AND (p.leaderboard_opt_in OR p.id = auth.user_id()::uuid))
+    AND (a.at AT TIME ZONE 'Africa/Lagos')::date > (now() AT TIME ZONE 'Africa/Lagos')::date - 14
+  GROUP BY 1, 2, 3
+$$;
+
+REVOKE ALL ON FUNCTION public.student_compare(UUID) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.student_compare(UUID) TO authenticated;
+
 REVOKE ALL ON FUNCTION public.board_week(TEXT, INT) FROM PUBLIC;
 REVOKE ALL ON FUNCTION public.board_flames(INT) FROM PUBLIC;
 REVOKE ALL ON FUNCTION public.student_profile(UUID) FROM PUBLIC;

@@ -1,0 +1,27 @@
+/* A student's page: you against them (vs). */
+.vs-faces { display: flex; justify-content: center; align-items: center; gap: 6px; margin-top: 24px; }
+.vs-faces figure { display: grid; justify-items: center; gap: 6px; min-width: 104px; font-size: 14px; font-weight: 700; }
+.vs-faces figure:first-child { animation: vs-lean 2.4s ease-in-out infinite; }
+.vs-faces figure:last-child { animation: vs-lean 2.4s ease-in-out -1.2s infinite; }
+.vs-bolt { width: 54px; height: 84px; flex: none; overflow: visible; }
+@keyframes vs-lean { 50% { transform: translateY(-7px) rotate(2deg); } }
+.vs-stats { margin-top: 22px; list-style: none; }
+.vs-stats li { display: grid; grid-template-columns: 1fr 1.2fr 1fr; align-items: center; min-height: 58px; border-bottom: 1px solid #e6e6e2; text-align: center; }
+.vs-stats b { font-size: 24px; font-weight: 700; color: var(--ink-muted); }
+.vs-stats b[data-win] { color: var(--ink); background: #ffe49a; border-radius: 99px; }
+.vs-stats span { font-size: 13px; color: var(--ink-muted); }
+.vs-head { margin-top: 34px; text-align: center; font-size: 22px; font-weight: 700; }
+.vs-graph { margin-top: 12px; }
+.vs-graph svg { display: block; width: 100%; height: auto; touch-action: pan-y; }
+.vs-graph text { font-size: 11px; fill: #6b675e; }
+.vs-key { display: flex; justify-content: center; gap: 20px; list-style: none; font-size: 14px; }
+.vs-key li { display: flex; align-items: center; gap: 7px; }
+.vs-key i { width: 16px; height: 3px; border-radius: 3px; }
+.vs-day { margin: 2px 0 8px; text-align: center; font-size: 12px; color: var(--ink-muted); }
+.vs-line { stroke-dasharray: 1 1; animation: vs-draw 1.1s ease-out both; }
+@keyframes vs-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.vs-graph summary { min-height: 44px; padding-top: 12px; text-align: center; font-size: 13px; font-weight: 700; color: var(--primary); cursor: pointer; }
+.vs-graph table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; text-align: right; }
+.vs-graph th, .vs-graph td { padding: 5px 4px; border-bottom: 1px solid #e6e6e2; }
+.vs-graph th:first-child { text-align: left; font-weight: 500; }
+@media (prefers-reduced-motion: reduce) { .vs-faces figure, .vs-line { animation: none !important; } }

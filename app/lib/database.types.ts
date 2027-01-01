@@ -271,6 +271,16 @@ export type Database = {
         Args: { limit_n?: number }
         Returns: { rank: number; user_id: string; display_name: string; avatar_color: string | null; streak: number; is_me: boolean }[]
       }
+      student_compare: {
+        Args: { uid: string }
+        Returns: {
+          day: string
+          subject_id: string
+          is_theirs: boolean
+          correct: number
+          total: number
+        }[]
+      }
       student_profile: {
         Args: { uid: string }
         Returns: { display_name: string; avatar_color: string | null; streak: number; week_correct: number; all_correct: number; all_total: number; joined: string; on_board: boolean; is_me: boolean }[]

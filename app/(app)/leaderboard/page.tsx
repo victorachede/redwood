@@ -205,7 +205,7 @@ export default function LeaderboardPage() {
           <section className="lb-join">
             <p>
               {joinable
-                ? 'Students see your first name, streak and scores, never your school, email or photo. Leave any time and you disappear.'
+                ? 'Students see your first name, streak, scores and daily progress, never your school, email or photo. Leave any time and you disappear.'
                 : 'Make an account to join the board.'}
             </p>
             {joinable ? (
