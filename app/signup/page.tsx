@@ -10,7 +10,7 @@ import { Eye, EyeOff, Loader2 } from '@/components/icons'
 import { SchoolBag } from '@/components/SchoolBag'
 import './signup.css'
 
-const gabarito = Gabarito({ subsets: ['latin'], weight: ['700', '900'] })
+const gabarito = Gabarito({ subsets: ['latin'], weight: ['400', '500', '700'] })
 
 export default function SignupPage() {
   const router = useRouter()
@@ -66,25 +66,27 @@ export default function SignupPage() {
         </h1>
 
         <form onSubmit={onSubmit}>
-          <label>
-            Name
-            <input autoComplete="name" value={displayName} onChange={(e) => setDisplayName(e.target.value)} />
-          </label>
-          <label>
-            Email
-            <input type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
-          </label>
-          <label htmlFor="password">Password</label>
-          <div className="lps-password">
+          {/* The input comes first and holds a blank placeholder, so CSS can
+              lift the label out of the way once there is something typed. */}
+          <div className="lps-field">
+            <input id="name" autoComplete="name" placeholder=" " value={displayName} onChange={(e) => setDisplayName(e.target.value)} />
+            <label htmlFor="name">Name</label>
+          </div>
+          <div className="lps-field">
+            <input id="email" type="email" autoComplete="email" placeholder=" " required value={email} onChange={(e) => setEmail(e.target.value)} />
+            <label htmlFor="email">Email</label>
+          </div>
+          <div className="lps-field lps-password">
             <input
               id="password"
               type={shown ? 'text' : 'password'}
               autoComplete="new-password"
               required
-              placeholder="At least 8 characters"
+              placeholder=" "
               value={password}
               onChange={(e) => setPassword(e.target.value)}
             />
+            <label htmlFor="password">Password, 8 or more characters</label>
             <button type="button" onClick={() => setShown(!shown)} aria-label={shown ? 'Hide password' : 'Show password'}>
               {shown ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
             </button>
