@@ -1,0 +1,35 @@
+/* Study cards (cd-). */
+.cd-scene { display: block; width: 100%; max-width: 330px; height: auto; margin: 14px auto 0; overflow: visible; }
+.cd-rise { animation: cd-rise 3s cubic-bezier(.3, 1.5, .5, 1) infinite; }
+.cd-r1 { animation-delay: -1s; }
+.cd-r2 { animation-delay: -2s; }
+.cd-stamp { animation: cd-pulse 1.6s ease-in-out infinite; transform-origin: 214px 98px; }
+@keyframes cd-rise { 0%, 100% { transform: translateY(20px); } 45%, 60% { transform: translateY(-14px); } }
+@keyframes cd-pulse { 50% { transform: scale(1.12) rotate(-6deg); } }
+@media (prefers-reduced-motion: reduce) { .cd-scene * { animation: none !important; } }
+
+.cd-tabs { display: flex; justify-content: center; gap: 26px; margin-top: 10px; }
+.cd-tabs button { min-height: 44px; border: 0; border-bottom: 4px solid transparent; background: none; color: var(--ink-muted); font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; }
+.cd-tabs button[aria-selected='true'] { border-color: #ffcb45; color: var(--ink); }
+
+/* The card you are on, with the rest of the deck peeking out behind. */
+.cd-card { position: relative; display: block; width: 100%; aspect-ratio: 4 / 5; max-height: 46dvh; margin-top: 18px; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; cursor: pointer; perspective: 1200px; }
+.cd-behind { position: absolute; inset: 0; border: 2px solid var(--ink); border-radius: 30px; }
+.cd-turner { position: relative; display: block; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform .45s cubic-bezier(.3, 1.3, .5, 1); }
+.cd-side { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 22px; border: 2px solid var(--ink); border-radius: 30px; background: #fff; backface-visibility: hidden; }
+.cd-back { transform: rotateY(180deg); background: #ffcb45; }
+.cd-side small { font-size: 13px; font-weight: 700; color: var(--ink-muted); }
+.cd-back small { color: var(--ink); }
+.cd-text { display: grid; place-items: center; flex: 1; width: 100%; overflow-y: auto; font-size: clamp(20px, 6vw, 27px); font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
+
+.cd-grades { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 26px; }
+.cd-grades button { min-height: 62px; border: 2px solid var(--ink); border-radius: 99px; color: var(--ink); font: inherit; font-size: 17px; font-weight: 700; cursor: pointer; }
+.cd-grades span { display: block; font-size: 12px; font-weight: 400; }
+
+.cd-link { min-height: 44px; margin-top: 10px; padding: 0 10px; border: 0; background: none; color: var(--primary); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+
+.cd-all { margin-top: 18px; text-align: left; }
+.cd-field { display: block; width: 100%; min-height: 54px; margin-top: 6px; padding: 12px 20px; border: 2px solid var(--ink); border-radius: 26px; background: #fff; color: var(--ink); font: inherit; font-size: 16px; font-weight: 400; }
+.cd-label { display: block; margin-top: 14px; font-size: 14px; font-weight: 700; }
+.cd-list { margin-top: 20px; list-style: none; }
+.cd-list li { display: flex; gap: 12px; padding: 16px 0; border-top: 2px solid var(--ink); font-size: 15px; line-height: 1.45; }

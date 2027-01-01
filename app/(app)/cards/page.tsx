@@ -2,13 +2,12 @@
 
 import Link from 'next/link'
 import { FormEvent, useCallback, useEffect, useMemo, useState } from 'react'
-import { AppHeader } from '@/components/ui/AppHeader'
 import { FlipCard } from '@/components/FlipCard'
-import { SubjectIcon } from '@/components/SubjectIcon'
-import { Portrait } from '@/components/cast/Portrait'
-import { LayersIcon, Plus, RefreshCw, Trash2, X } from '@/components/icons'
+import { CardsScene } from '@/components/CardsScene'
+import '@/components/pick.css'
+import '@/components/cards.css'
+import { Trash2 } from '@/components/icons'
 import { SUBJECTS, getSubject } from '@/app/lib/subjects'
-import { getCharacter } from '@/app/lib/cast'
 import {
   addCard,
   deleteCard,
@@ -17,19 +16,14 @@ import {
   hydrateCardsFromCloud,
   listCards,
   restoreCard,
-  reviewedToday,
   subjectIdOf,
   type StudyCard,
 } from '@/app/lib/cards'
 import { dueLabel, previewLabel, type Grade } from '@/app/lib/cardSchedule'
 import { onSync } from '@/app/lib/sync'
-import { Art } from '@/components/Poster'
 
 /**
  * Study cards: review what is due, and look after the whole deck.
- *
- * Baba Ayo keeps this page. He does the weekly recap elsewhere, and his line
- * is the point of the page: what you revise, you keep.
  *
  * Review is a proper session. "Again" sends a card to the back of the
  * sitting instead of losing it until tomorrow, every grade can be undone,
@@ -38,10 +32,10 @@ import { Art } from '@/components/Poster'
  */
 
 const GRADES: { g: Grade; label: string; key: string; tone: string }[] = [
-  { g: 1, label: 'Again', key: '1', tone: 'var(--wrong)' },
-  { g: 3, label: 'Hard', key: '2', tone: 'var(--streak)' },
-  { g: 4, label: 'Good', key: '3', tone: 'var(--primary)' },
-  { g: 5, label: 'Easy', key: '4', tone: 'var(--correct)' },
+  { g: 1, label: 'Again', key: '1', tone: '#ff9e7d' },
+  { g: 3, label: 'Hard', key: '2', tone: '#ffcb45' },
+  { g: 4, label: 'Good', key: '3', tone: '#8fc2ff' },
+  { g: 5, label: 'Easy', key: '4', tone: '#6fd39b' },
 ]
 
 const SOURCE: Record<NonNullable<StudyCard['source']>, string> = {
@@ -50,8 +44,6 @@ const SOURCE: Record<NonNullable<StudyCard['source']>, string> = {
   work: 'From marked work',
   manual: 'Added by you',
 }
-
-const BABA = getCharacter('ayo')
 
 type Undo = { before: StudyCard; queue: string[]; done: number; again: number }
 
@@ -71,7 +63,6 @@ export default function CardsPage() {
   const [done, setDone] = useState(0)
   const [again, setAgain] = useState(0)
   const [undo, setUndo] = useState<Undo | null>(null)
-  const [today, setToday] = useState(0)
   // The clock, read when cards load rather than during render.
   const [now, setNow] = useState(0)
 
@@ -85,7 +76,6 @@ export default function CardsPage() {
 
   const reload = useCallback(() => {
     setCards(listCards())
-    setToday(reviewedToday())
     setNow(Date.now())
   }, [])
 
@@ -173,54 +163,28 @@ export default function CardsPage() {
     startSession(key)
   }
 
-  const sessionTotal = done + queue.length
-  const progress = sessionTotal ? (done / sessionTotal) * 100 : 0
   const subject = current ? getSubject(deckOf(current)) : undefined
 
-  const babaLine = !cards.length
-    ? 'Your cards will live here. Learn something with your teacher, then save the part worth keeping.'
-    : current
-      ? `${queue.length} ${queue.length === 1 ? 'card is' : 'cards are'} waiting. What you revise, you keep.`
-      : done > 0
-        ? `Ehen. ${done} reviewed${again ? `, ${again} you went over twice` : ''}. Now you are walking on your own legs.`
-        : nextDue
-          ? `Nothing is due. Your next card comes back ${dueLabel(nextDue, now)}.`
-          : 'Nothing is due right now.'
+  const title: [string, string] = !ready
+    ? ['Your', 'cards.']
+    : !cards.length
+      ? ['No cards', 'yet.']
+      : tab === 'all'
+        ? ['Your', 'cards.']
+        : current
+          ? [String(queue.length), 'to go.']
+          : ['All', 'done.']
 
   return (
-    <main className="bg-paper text-ink">
-      <AppHeader
-        title="Study cards"
-        subtitle={ready ? `${cards.length} saved · ${totalDue} due` : undefined}
-        back="/dashboard"
-      />
+    <main className="pk min-h-dvh">
+      <div className="pk-in">
+        <h1 className="pt-4">
+          {title[0]} <em>{title[1]}</em>
+        </h1>
 
-      <div className="mx-auto max-w-2xl px-4 py-5">
-        {/* ── Baba Ayo, who keeps the cards ──────────────────────────────── */}
-        <section className="po-box flex items-center gap-3.5 p-4" style={{ background: '#e8e0ff' }} aria-label="Baba Ayo">
-          {BABA && <Portrait character={BABA} talking={false} className="dash-face dash-face-lg" />}
-          <p className="min-w-0 flex-1 text-[13.5px] leading-snug text-ink-muted">
-            <span className="font-semibold text-ink">Baba Ayo: </span>
-            {ready ? babaLine : '…'}
-          </p>
-          {today > 0 && (
-            <span className="shrink-0 text-right">
-              <span className="tnum block font-display text-[20px] leading-none text-ink">{today}</span>
-              <span className="block text-[10.5px] text-ink-faint">today</span>
-            </span>
-          )}
-        </section>
-
-        <div className="mt-5 inline-flex rounded-xl border border-line bg-surface p-1" role="tablist" aria-label="Cards">
+        <div className="cd-tabs" role="tablist" aria-label="Cards">
           {(['review', 'all'] as const).map((t) => (
-            <button
-              key={t}
-              type="button"
-              role="tab"
-              aria-selected={tab === t}
-              onClick={() => setTab(t)}
-              className={`min-h-[44px] rounded-lg px-4 py-2 text-[13px] font-semibold ${tab === t ? 'bg-primary text-on-primary' : 'text-ink-muted hover:text-ink'}`}
-            >
+            <button key={t} type="button" role="tab" aria-selected={tab === t} onClick={() => setTab(t)}>
               {t === 'review' ? 'Review' : `All cards${ready ? ` (${cards.length})` : ''}`}
             </button>
           ))}
@@ -238,7 +202,6 @@ export default function CardsPage() {
                   count={tab === 'review' ? d.due : d.total}
                   active={deck === d.key}
                   onClick={() => pickDeck(deck === d.key ? null : d.key)}
-                  icon={s ? <SubjectIcon icon={s.icon} accent={s.accent} size={20} /> : <LayersIcon size={14} className="text-ink-faint" />}
                 />
               )
             })}
@@ -246,97 +209,65 @@ export default function CardsPage() {
         )}
 
         {!ready ? (
-          <div className="mt-5 space-y-3">
-            <div className="skeleton h-2 w-full rounded-full" />
-            <div className="skeleton aspect-[4/3] w-full rounded-2xl" />
-          </div>
+          <div className="skeleton mt-5 aspect-[4/5] max-h-[46dvh] w-full rounded-[30px]" />
         ) : tab === 'review' ? (
-          <section className="mt-5" aria-label="Review">
+          <section aria-label="Review">
             {current ? (
               <>
-                <div className="mb-4 flex items-center gap-3">
-                  <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-sunken">
-                    <span className="block h-full rounded-full bg-primary transition-[width] duration-300" style={{ width: `${progress}%` }} />
-                  </span>
-                  <span className="tnum shrink-0 text-[12.5px] text-ink-muted">{queue.length} to go</span>
-                </div>
-
                 <FlipCard
                   key={`${current.id}-${done}-${again}`}
                   front={current.front}
                   back={current.back}
                   subject={subject?.name ?? current.subject}
-                  accent={subject?.accent}
                   note={current.source ? SOURCE[current.source] : undefined}
                   flipped={flipped}
                   onFlip={setFlipped}
                 />
 
                 {flipped ? (
-                  <div className="mt-6 grid grid-cols-4 gap-2" role="group" aria-label="How well did you know it?">
-                    {GRADES.map(({ g, label, key, tone }) => (
+                  <div className="cd-grades" role="group" aria-label="How well did you know it?">
+                    {GRADES.map(({ g, label, tone }) => (
                       <button
                         key={g}
                         type="button"
                         onClick={() => grade(g)}
-                        className="press flex flex-col items-center rounded-xl border py-2.5"
-                        style={{ borderColor: `color-mix(in srgb, ${tone} 40%, transparent)`, background: `color-mix(in srgb, ${tone} 9%, var(--surface))` }}
+                        className="press"
+                        style={{ background: tone }}
                         aria-label={`${label}, back ${previewLabel(current, g) === '10m' ? 'in 10 minutes' : `in ${previewLabel(current, g)}`}`}
                       >
-                        <span className="text-[13.5px] font-semibold" style={{ color: tone }}>{label}</span>
-                        <span className="tnum mt-0.5 text-[11px] text-ink-muted">{previewLabel(current, g)}</span>
-                        <kbd className="mt-1 hidden text-[10px] text-ink-faint sm:block">{key}</kbd>
+                        {label}
+                        <span className="tnum">{previewLabel(current, g)}</span>
                       </button>
                     ))}
                   </div>
                 ) : (
-                  <button type="button" onClick={() => setFlipped(true)} className="press mt-6 w-full rounded-xl bg-primary py-3.5 text-[14.5px] font-semibold text-on-primary">
+                  <button type="button" onClick={() => setFlipped(true)} className="pk-go press mt-6">
                     Show answer
                   </button>
                 )}
-
-                <div className="mt-4 flex items-center justify-between text-[12px] text-ink-faint">
-                  <span className="hidden sm:inline">Space to flip · 1 to 4 to grade · U to undo</span>
-                  {undo && (
-                    <button type="button" onClick={undoLast} className="ml-auto inline-flex items-center gap-1.5 font-semibold text-primary">
-                      <RefreshCw className="h-3.5 w-3.5" />
-                      Undo last
-                    </button>
-                  )}
-                </div>
               </>
             ) : (
-              <div className="po">
-                <div className="po-blob" style={{ background: '#ffefc0' }}>
-                  <Art name={done > 0 ? 'trophy' : 'cards'} />
-                </div>
-                <p className="po-title">{!cards.length ? 'No cards yet' : done > 0 ? 'Session done' : 'All caught up'}</p>
-                <p className="mx-auto mt-2 max-w-sm text-[14px] leading-relaxed text-ink-muted">
+              <>
+                <CardsScene done={cards.length > 0} />
+                <p className="pk-sub mt-3">
                   {!cards.length
                     ? 'Save facts from a lesson, or add your own.'
                     : nextDue
-                      ? `The next card comes back ${dueLabel(nextDue, now)}. Reviewing a little every day beats a lot the night before.`
+                      ? `The next card comes back ${dueLabel(nextDue, now)}.`
                       : 'Nothing else is scheduled.'}
                 </p>
-                <div className="mt-6 flex flex-wrap justify-center gap-2">
-                  {cards.length > 0 && (
-                    <button type="button" onClick={() => setTab('all')} className="press rounded-full border border-line-strong bg-surface px-5 py-2.5 text-[13.5px] font-semibold text-ink">
-                      Browse your cards
-                    </button>
-                  )}
-                  <Link href="/learn/mathematics" className="press rounded-full bg-primary px-5 py-2.5 text-[13.5px] font-semibold text-on-primary no-underline">
-                    Start a lesson
-                  </Link>
-                </div>
-              </div>
-            )}
-            {undo && !current && (
-              <p className="mt-3 text-center">
-                <button type="button" onClick={undoLast} className="inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-primary">
-                  <RefreshCw className="h-3.5 w-3.5" />
-                  Undo last grade
+                <Link href="/learn/mathematics" className="pk-go press">
+                  Start a lesson
+                </Link>
+                <button type="button" onClick={() => setTab('all')} className="pk-go pk-alt press">
+                  {cards.length ? 'Browse your cards' : 'Add a card'}
                 </button>
-              </p>
+              </>
+            )}
+            {undo && (
+              <button type="button" onClick={undoLast} className="cd-link">
+                Undo last
+              </button>
             )}
           </section>
         ) : (
@@ -347,17 +278,15 @@ export default function CardsPage() {
   )
 }
 
-function DeckChip({ label, count, active, onClick, icon }: { label: string; count: number; active: boolean; onClick: () => void; icon?: React.ReactNode }) {
+function DeckChip({ label, count, active, onClick }: { label: string; count: number; active: boolean; onClick: () => void }) {
   return (
     <button
       type="button"
       onClick={onClick}
       aria-pressed={active}
-      className={`press inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-full border py-1.5 pl-2.5 pr-3.5 text-[13px] font-semibold ${active ? 'border-primary bg-primary-soft text-primary' : 'border-line bg-surface text-ink-muted'}`}
+      className={`press min-h-[44px] shrink-0 rounded-full border-2 border-line px-4 text-[14px] font-bold ${active ? 'bg-primary text-on-primary' : 'bg-surface text-ink'}`}
     >
-      {icon}
-      {label}
-      <span className={`tnum rounded-full px-1.5 text-[11px] ${active ? 'bg-primary text-on-primary' : 'bg-sunken text-ink-muted'}`}>{count}</span>
+      {label} <span className="tnum font-normal">{count}</span>
     </button>
   )
 }
@@ -392,79 +321,65 @@ function AllCards({ cards, deck, now, onChange }: { cards: StudyCard[]; deck: st
   }
 
   return (
-    <section className="mt-5" aria-label="All cards">
-      <div className="flex gap-2">
-        <label className="flex flex-1 items-center rounded-xl border border-line bg-surface px-3">
-          <span className="sr-only">Search cards</span>
-          <input
-            type="search"
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            placeholder="Search your cards"
-            className="w-full bg-transparent py-2.5 text-[14px] text-ink outline-none placeholder:text-ink-faint"
-          />
-        </label>
-        <button
-          type="button"
-          onClick={() => setAdding((a) => !a)}
-          aria-expanded={adding}
-          className="press inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-primary px-4 text-[13.5px] font-semibold text-on-primary"
-        >
-          {adding ? <X className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
-          {adding ? 'Close' : 'Add a card'}
-        </button>
-      </div>
+    <section className="cd-all" aria-label="All cards">
+      <button type="button" onClick={() => setAdding((a) => !a)} aria-expanded={adding} className="pk-go press">
+        {adding ? 'Close' : 'Add a card'}
+      </button>
 
       {adding && (
-        <form onSubmit={save} className="dash-card mt-3 space-y-3 p-4">
-          <label className="block text-[12.5px] font-semibold text-ink-muted">
+        <form onSubmit={save}>
+          <label className="cd-label">
             Subject
-            <select value={subjectId} onChange={(e) => setSubjectId(e.target.value)} className="mt-1 block w-full rounded-lg border border-line-strong bg-paper px-3 py-2.5 text-[14px] text-ink">
+            <select value={subjectId} onChange={(e) => setSubjectId(e.target.value)} className="cd-field">
               {SUBJECTS.map((s) => (
                 <option key={s.id} value={s.id}>{s.name}</option>
               ))}
             </select>
           </label>
-          <label className="block text-[12.5px] font-semibold text-ink-muted">
+          <label className="cd-label">
             Question
-            <textarea value={front} onChange={(e) => setFront(e.target.value)} rows={2} required maxLength={300} placeholder="What happens to a term when it crosses the equals sign?" className="mt-1 block w-full resize-none rounded-lg border border-line-strong bg-paper px-3 py-2.5 text-[14px] text-ink" />
+            <textarea value={front} onChange={(e) => setFront(e.target.value)} rows={2} required maxLength={300} placeholder="What happens to a term when it crosses the equals sign?" className="cd-field resize-none" />
           </label>
-          <label className="block text-[12.5px] font-semibold text-ink-muted">
+          <label className="cd-label">
             Answer
-            <textarea value={back} onChange={(e) => setBack(e.target.value)} rows={2} required maxLength={300} placeholder="Its sign flips: + becomes −, and − becomes +." className="mt-1 block w-full resize-none rounded-lg border border-line-strong bg-paper px-3 py-2.5 text-[14px] text-ink" />
+            <textarea value={back} onChange={(e) => setBack(e.target.value)} rows={2} required maxLength={300} placeholder="Its sign flips: + becomes −, and − becomes +." className="cd-field resize-none" />
           </label>
-          <div className="flex items-center gap-3">
-            <button type="submit" className="press rounded-full bg-primary px-5 py-2.5 text-[13.5px] font-semibold text-on-primary">Save card</button>
-            {saved && <span role="status" className="text-[12.5px] font-semibold text-correct">Saved. It&rsquo;s due for review now.</span>}
-          </div>
+          <button type="submit" className="pk-go pk-work press">Save card</button>
+          {saved && <p role="status" className="mt-2 text-center text-[14px] font-bold text-correct">Saved. It&rsquo;s due for review now.</p>}
         </form>
       )}
 
+      {cards.length > 0 && (
+        <label className="mt-5 block">
+          <span className="sr-only">Search cards</span>
+          <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search your cards" className="cd-field" />
+        </label>
+      )}
+
       {list.length === 0 ? (
-        <p className="mt-6 text-center text-[13.5px] text-ink-muted">{q ? 'No cards match that search.' : 'No cards in this subject yet.'}</p>
+        <p className="pk-sub mt-6 text-center">{q ? 'No cards match that search.' : cards.length ? 'No cards in this subject yet.' : 'Nothing here yet.'}</p>
       ) : (
-        <ul className="dash-card mt-3 divide-y divide-line overflow-hidden">
+        <ul className="cd-list">
           {list.map((c) => {
             const s = getSubject(deckOf(c))
             return (
-              <li key={c.id} className="flex gap-3 px-4 py-3.5">
-                <span className="mt-1 h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: s?.accent ?? 'var(--line-strong)' }} aria-hidden />
+              <li key={c.id}>
                 <div className="min-w-0 flex-1">
-                  <p className="text-[14px] font-medium leading-snug text-ink">{c.front}</p>
-                  <p className="mt-0.5 line-clamp-2 text-[13px] leading-snug text-ink-muted">{c.back}</p>
-                  <p className="mt-1.5 text-[11.5px] text-ink-faint">
-                    {s?.name ?? c.subject ?? 'Other'} · {c.due <= now ? <span className="font-semibold text-primary">due now</span> : `back ${dueLabel(c.due, now)}`}
+                  <p className="font-bold">{c.front}</p>
+                  <p className="mt-0.5 line-clamp-2 text-ink-muted">{c.back}</p>
+                  <p className="mt-1 text-[12px] text-ink-muted">
+                    {s?.name ?? c.subject ?? 'Other'} · {c.due <= now ? <span className="font-bold text-primary">due now</span> : `back ${dueLabel(c.due, now)}`}
                     {c.source ? ` · ${SOURCE[c.source]}` : ''}
                   </p>
                 </div>
                 {confirm === c.id ? (
                   <span className="flex shrink-0 items-start gap-1">
-                    <button type="button" onClick={() => { deleteCard(c.id); setConfirm(null); onChange() }} className="press rounded-lg bg-wrong px-2.5 py-1.5 text-[12px] font-semibold text-on-primary">Delete</button>
-                    <button type="button" onClick={() => setConfirm(null)} className="press rounded-lg px-2 py-1.5 text-[12px] font-semibold text-ink-muted">Keep</button>
+                    <button type="button" onClick={() => { deleteCard(c.id); setConfirm(null); onChange() }} className="press min-h-[44px] rounded-full bg-wrong px-3 text-[13px] font-bold text-on-primary">Delete</button>
+                    <button type="button" onClick={() => setConfirm(null)} className="press min-h-[44px] px-2 text-[13px] font-bold">Keep</button>
                   </span>
                 ) : (
-                  <button type="button" onClick={() => setConfirm(c.id)} aria-label={`Delete card: ${c.front}`} className="press h-8 w-8 shrink-0 rounded-lg text-ink-faint hover:bg-sunken hover:text-wrong">
-                    <Trash2 className="mx-auto h-4 w-4" />
+                  <button type="button" onClick={() => setConfirm(c.id)} aria-label={`Delete card: ${c.front}`} className="press h-11 w-11 shrink-0">
+                    <Trash2 className="mx-auto h-5 w-5" />
                   </button>
                 )}
               </li>
