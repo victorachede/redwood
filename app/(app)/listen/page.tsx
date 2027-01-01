@@ -1,7 +1,6 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Portrait } from '@/components/cast/Portrait'
 import { useCharacterVoice } from '@/components/cast/useCharacterVoice'
 import { StreakPop } from '@/components/StreakPop'
 import { teacherFor } from '@/app/lib/cast'
@@ -10,7 +9,9 @@ import { touchStreak } from '@/app/lib/progress'
 import { SUBJECTS } from '@/app/lib/subjects'
 import { SubjectDrawing } from '@/components/SubjectDrawing'
 import { Headphones } from '@/components/ListenArt'
-import { PlayMark, Wave } from '@/components/Wave'
+import { Squiggle } from '@/components/Wave'
+import { Ink } from '@/components/Ink'
+import { Cassette } from '@/components/Cassette'
 import '@/components/listen.css'
 
 const SPEEDS = [0.8, 1, 1.25]
@@ -86,21 +87,26 @@ export default function ListenPage() {
 
         {lesson && teacher ? (
           <section className="ls-player" aria-label={lesson.title}>
-            <Portrait character={teacher} talking={talking} className="ls-face" />
+            <Cassette on={playing && talking} />
             <h2>
               {teacher.name} · {lesson.title}
             </h2>
-            <p className="ls-now" aria-live="polite">
-              {lesson.lines[line]}
+
+            {/* Like song words: the line before, the line now, the line next. */}
+            <div className="ls-lyrics" aria-live="polite">
+              {[line - 1, line, line + 1].map((i) =>
+                lesson.lines[i] ? (
+                  <button key={i} type="button" className={i === line ? 'ls-now' : 'ls-off'} onClick={() => { setPlaying(true); setDone(false); read(lesson, i, speed) }}>
+                    {lesson.lines[i]}
+                  </button>
+                ) : null,
+              )}
+            </div>
+            <Squiggle on={playing && talking} wide />
+            <p className="ls-count">
+              {line + 1} of {lesson.lines.length}
             </p>
-            <Wave on={playing && talking} />
-            <ol className="ls-dots">
-              {lesson.lines.map((text, i) => (
-                <li key={text}>
-                  <button type="button" aria-label={`Line ${i + 1}`} aria-current={i === line ? 'step' : undefined} onClick={() => { setPlaying(true); setDone(false); read(lesson, i, speed) }} />
-                </li>
-              ))}
-            </ol>
+
             <div className="ls-controls">
               <button
                 type="button"
@@ -114,7 +120,7 @@ export default function ListenPage() {
                 {speed}×
               </button>
               <button type="button" onClick={toggle} className="ls-main press" aria-label={playing ? 'Pause' : done ? 'Play again' : 'Play'}>
-                <PlayMark on={playing} />
+                <Ink name={playing ? 'pause' : 'play'} size={38} />
               </button>
               <button type="button" className="ls-side press" onClick={() => { stop(); setPlaying(false); setLesson(null) }}>
                 All
@@ -136,7 +142,7 @@ export default function ListenPage() {
                         <small>{SUBJECTS[n].name}</small>
                       </span>
                       <i>
-                        <PlayMark on={false} />
+                        <Ink name="play" size={24} />
                       </i>
                     </button>
                   </li>

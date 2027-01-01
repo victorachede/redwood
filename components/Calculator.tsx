@@ -1,5 +1,6 @@
 'use client'
 
+import { Ink } from '@/components/Ink'
 import { useState } from 'react'
 import { calculate } from '@/app/lib/calc'
 
@@ -20,8 +21,8 @@ export function Calculator() {
 
   return (
     <>
-      <button type="button" onClick={() => setOpen((o) => !o)} className="calc-open press" aria-expanded={open}>
-        Calc
+      <button type="button" onClick={() => setOpen((o) => !o)} className="calc-open press" aria-expanded={open} aria-label="Calculator">
+        <Ink name="calc" />
       </button>
       {open && (
         <div className="calc" role="dialog" aria-label="Calculator">

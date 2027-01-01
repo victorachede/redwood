@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { speak, unlockSpeech, type Speaking } from '@/app/lib/speak'
-import { PlayMark, Wave } from '@/components/Wave'
+import { Ink } from '@/components/Ink'
+import { Squiggle } from '@/components/Wave'
 
 /** Markdown and symbols a voice would otherwise spell out. */
 function spoken(text: string): string {
@@ -50,9 +51,9 @@ export function ListenButton({ text }: { text: string }) {
   return (
     <button type="button" onClick={playing ? stop : play} className="ls-chip press" aria-pressed={playing}>
       <b>
-        <PlayMark on={playing} />
+        <Ink name={playing ? 'pause' : 'play'} size={22} />
       </b>
-      <Wave on={playing} bars={7} />
+      <Squiggle on={playing} />
       {playing ? 'Stop' : 'Listen'}
     </button>
   )

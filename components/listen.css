@@ -1,11 +1,9 @@
 /* Everything to do with listening looks like a player, so it stands apart. */
-.wv { display: inline-flex; align-items: center; gap: 3px; height: 32px; }
-.wv i { width: 3.5px; border-radius: 9px; background: currentColor; transform: scaleY(.45); }
-.wv-on i { animation: wv .7s ease-in-out infinite alternate; }
-@keyframes wv { from { transform: scaleY(.3); } to { transform: scaleY(1); } }
+.sq { overflow: visible; flex: none; }
+.sq path { stroke-dasharray: none; transform-origin: center; }
+.sq-on path { animation: sq .45s ease-in-out infinite alternate; }
+@keyframes sq { from { transform: scaleY(.35); } to { transform: scaleY(1.1); } }
 
-.ls-chip { display: inline-flex; align-items: center; gap: 12px; min-height: 52px; margin-top: 10px; padding: 5px 20px 5px 5px; border: 0; border-radius: 99px; background: #e8e0ff; color: #3b2a8c; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
-.ls-chip b { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 99px; background: #6f52d9; color: #fff; font-size: 20px; }
 
 /* The Listen screen */
 .ls { min-height: 100dvh; background: #efe9ff; color: var(--ink); text-align: center; }
@@ -24,20 +22,30 @@
 .ls-list span { flex: 1; min-width: 0; }
 .ls-list b { display: block; font-size: 16px; font-weight: 700; line-height: 1.25; }
 .ls-list small { font-size: 13px; color: var(--ink-muted); }
-.ls-list i, .ls-main { display: grid; place-items: center; flex: none; border-radius: 99px; background: #6f52d9; color: #fff; font-style: normal; }
-.ls-list i { width: 46px; height: 46px; font-size: 22px; }
 
-.ls-player { margin-top: 14px; padding: 20px 18px; border-radius: 34px; background: #fff; }
-.ls-player .ls-face { width: 112px; height: 112px; margin: 0 auto; border-radius: 99px; }
+.ls-player { margin-top: 10px; }
 .ls-player h2 { margin-top: 8px; font-size: 14px; font-weight: 700; color: var(--ink-muted); }
-.ls-now { display: grid; place-items: center; min-height: 128px; font-size: 21px; font-weight: 700; line-height: 1.4; }
-.ls-player .wv { color: #6f52d9; }
-.ls-dots { display: flex; justify-content: center; flex-wrap: wrap; margin-top: 4px; list-style: none; }
-.ls-dots button { display: grid; place-items: center; width: 28px; height: 44px; border: 0; background: none; cursor: pointer; }
-.ls-dots button::before { content: ''; width: 9px; height: 9px; border-radius: 99px; background: #d9d0fa; }
-.ls-dots button[aria-current='step']::before { width: 20px; background: #6f52d9; }
 .ls-controls { display: flex; align-items: center; justify-content: center; gap: 20px; margin-top: 6px; }
-.ls-main { width: 76px; height: 76px; border: 0; font-size: 34px; cursor: pointer; }
-.ls-side { min-width: 64px; min-height: 44px; border: 0; border-radius: 99px; background: #efe9ff; color: #3b2a8c; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.ls-side { min-width: 64px; min-height: 44px; border: 0; border-radius: 99px; background: #fff; color: #3b2a8c; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
 .ls-foot { margin-top: 18px; font-size: 13px; color: var(--ink-muted); }
-@media (prefers-reduced-motion: reduce) { .wv i, .la-bop, .la-note { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .sq path, .cs *, .la-bop, .la-note { animation: none !important; } }
+
+.ls-chip { display: inline-flex; align-items: center; gap: 12px; min-height: 52px; margin-top: 10px; padding: 0 18px 0 0; border: 0; background: none; color: #3b2a8c; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.ls-chip b, .ls-list i, .ls-main { display: grid; place-items: center; flex: none; border: 2px solid var(--ink); background: #b7a4f7; font-style: normal; border-radius: 48% 52% 50% 50% / 52% 48% 52% 48%; }
+.ls-chip b { width: 48px; height: 46px; }
+.ls-chip .sq { color: #6f52d9; }
+.ls-list i { width: 50px; height: 48px; }
+.ls-main { width: 84px; height: 80px; cursor: pointer; }
+.cs { display: block; width: 100%; max-width: 300px; height: auto; margin: 0 auto; overflow: visible; }
+.cs-reel.cs-on { animation: cs-turn 1.6s linear infinite; }
+.cs-body { transform-origin: 150px 170px; }
+.cs-body.cs-on { animation: cs-groove .8s ease-in-out infinite alternate; }
+@keyframes cs-turn { to { transform: rotate(360deg); } }
+@keyframes cs-groove { from { transform: rotate(-1.2deg); } to { transform: rotate(1.2deg) translateY(-3px); } }
+.ls-lyrics { display: flex; flex-direction: column; justify-content: center; gap: 10px; min-height: 180px; margin: 8px 0; }
+.ls-lyrics button { border: 0; background: none; font: inherit; cursor: pointer; }
+.ls-lyrics .ls-off { color: #8d86a8; font-size: 15px; line-height: 1.45; }
+.ls-lyrics .ls-now { color: var(--ink); font-size: 23px; font-weight: 700; line-height: 1.38; }
+.ls-player .sq { color: #6f52d9; max-width: 100%; }
+.ls-count { font-size: 12px; font-weight: 700; color: var(--ink-muted); }
+.ls-player .sq { display: block; margin: 0 auto; }

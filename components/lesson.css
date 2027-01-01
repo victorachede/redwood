@@ -132,3 +132,9 @@
 .lc-tool:disabled { opacity: .4; }
 .lc-send { display: grid; place-items: center; width: 48px; height: 44px; margin-left: auto; border: 0; border-radius: 99px; background: var(--primary); color: #fff; cursor: pointer; }
 .lc-send:disabled { background: #e9e8e3; color: #8a877f; }
+.lc .calc-open svg { width: 26px; height: 26px; }
+.lc-tool, .lc .lc-tool:disabled { background: none; }
+.lc-send { background: #ffcb45; border: 2px solid var(--ink); }
+.lc-send:disabled { border-color: #d9d7d0; background: #f3f2ee; }
+.lc-send:disabled svg { opacity: .45; }
+.lc .mk button { border: 0; border-radius: 14px; background: #f3f2ee; }

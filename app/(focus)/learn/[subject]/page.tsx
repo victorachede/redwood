@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { use, useEffect, useRef, useState } from 'react'
 import { authHeaders } from '@/app/lib/authHeaders'
-import { ArrowLeft, Camera, Lock, FileText, Plus, Reply, X, Phone } from '@/components/icons'
+import { ArrowLeft, Lock, FileText, Reply, X, Phone } from '@/components/icons'
 import { getSubject } from '@/app/lib/subjects'
 import {
   saveSession,
@@ -32,6 +32,7 @@ import { ListenButton } from '@/components/ListenButton'
 import { ChatMessage, DateDivider, type ReplySnapshot } from '@/components/ChatMessage'
 import '@/components/lesson.css'
 import { Signpost } from '@/components/TopicArt'
+import { Ink } from '@/components/Ink'
 import { Chalking, Scribbling } from '@/components/ChatArt'
 import { TopicTest } from '@/components/TopicTest'
 import { openUpTo, passedIndex, savePass, testFor } from '@/app/lib/topicGate'
@@ -543,7 +544,7 @@ export default function LearnPage({ params }: { params: Promise<{ subject: strin
           className="ln-round press"
           aria-label="Back to topics"
         >
-          <ArrowLeft className="h-5 w-5" />
+          <Ink name="back" />
         </button>
         <Portrait character={teacher} className="ln-face" />
         <span className="ln-title">
@@ -553,7 +554,7 @@ export default function LearnPage({ params }: { params: Promise<{ subject: strin
         <span className="lc-tray">
           {subject !== 'english' && <Calculator />}
           <Link href={`/call/${subject}`} className="ln-round press" aria-label={`Call ${teacher.name}`}>
-            <Phone className="h-5 w-5" />
+            <Ink name="phone" />
           </Link>
         </span>
       </header>
@@ -817,7 +818,7 @@ export default function LearnPage({ params }: { params: Promise<{ subject: strin
               className="lc-tool press"
               aria-label="Take a photo of your work"
             >
-              <Camera className="h-[19px] w-[19px]" />
+              <Ink name="camera" />
             </button>
 
             <button
@@ -827,7 +828,7 @@ export default function LearnPage({ params }: { params: Promise<{ subject: strin
               className="lc-tool press"
               aria-label="Attach notes"
             >
-              <Plus className="h-[19px] w-[19px]" />
+              <Ink name="clip" />
             </button>
 
             <textarea
@@ -852,15 +853,7 @@ export default function LearnPage({ params }: { params: Promise<{ subject: strin
               className="lc-send press"
               aria-label="Send"
             >
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden>
-                <path
-                  d="M12 20V4M12 4L5 11M12 4l7 7"
-                  stroke="currentColor"
-                  strokeWidth="2.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
+              <Ink name="send" />
             </button>
           </div>
           {pad && usesMathKeys(subject) && !abc && (
