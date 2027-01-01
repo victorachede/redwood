@@ -2,7 +2,7 @@
 
 import { useEffect } from 'react'
 import Link from 'next/link'
-import { RefreshCw } from '@/components/icons'
+import { Art } from '@/components/Drawings'
 
 export default function Error({
   error,
@@ -18,9 +18,7 @@ export default function Error({
   return (
     <main className="flex min-h-dvh items-center justify-center bg-paper px-5 text-ink">
       <div className="w-full max-w-sm rounded-2xl border border-line bg-surface p-7 text-center">
-        <span className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-primary-soft">
-          <RefreshCw className="h-6 w-6 text-primary" />
-        </span>
+        <div className="po-blob mb-4" style={{ background: '#ffe0d6' }}><Art name="plug" /></div>
         <h1 className="font-display text-[20px] text-ink">Something broke on our side</h1>
         <p className="mx-auto mt-2.5 max-w-xs text-[14px] leading-relaxed text-ink-muted">
           Not your fault. Try again — and if it keeps happening, tell us on Discord.

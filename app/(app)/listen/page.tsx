@@ -12,6 +12,7 @@ import { touchStreak } from '@/app/lib/progress'
 import { SUBJECTS } from '@/app/lib/subjects'
 import { TINTS } from '@/components/Poster'
 import { SubjectDrawing } from '@/components/SubjectDrawing'
+import { Art } from '@/components/Drawings'
 
 const SPEEDS = [0.8, 1, 1.25]
 
@@ -111,6 +112,7 @@ export default function ListenPage() {
           </section>
         )}
 
+        {!lesson && <div className="po-blob mb-5" style={{ background: '#ffefc0' }}><Art name="radio" /></div>}
         <ul className="po-tiles">
           {LESSONS.map((l) => {
             const n = SUBJECTS.findIndex((s) => s.id === l.subjectId)

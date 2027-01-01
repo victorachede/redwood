@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { Mark } from '@/components/Mark'
+import { Art } from '@/components/Drawings'
 
 export const metadata = { title: 'Offline' }
 
@@ -13,7 +13,7 @@ export const metadata = { title: 'Offline' }
 export default function Offline() {
   return (
     <main className="flex min-h-dvh flex-col items-center justify-center bg-paper px-5 text-center text-ink">
-      <Mark size={44} />
+      <div className="po-blob w-full max-w-[260px]" style={{ background: '#e8e0ff' }}><Art name="plug" /></div>
       <h1 className="mt-7 font-display text-[clamp(1.75rem,7vw,2.5rem)] leading-tight">
         No connection.
       </h1>

@@ -29,6 +29,7 @@ import {
   type RoomPresence,
   type RoomReaction,
 } from '@/app/lib/rooms'
+import { Art } from '@/components/Drawings'
 
 type Bubble = RoomReaction & { id: string }
 
@@ -265,8 +266,7 @@ export default function RoomPage({ params }: { params: Promise<{ subjectId: stri
             </>
           ) : joinable ? (
             <>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/illustrations/timer.svg" alt="" className="scene float-right -mt-1 h-[84px]" />
+              <div className="po-blob po-small mb-3" style={{ background: '#dcebff' }}><Art name="lamp" /></div>
               <p className="margin-label">Start a focus session</p>
               <p className="mt-1.5 text-[13px] text-ink-muted">
                 Everyone in the room sees the same countdown once it starts.
@@ -342,8 +342,7 @@ export default function RoomPage({ params }: { params: Promise<{ subjectId: stri
             <div className="max-h-[340px] min-h-[120px] overflow-y-auto px-4 py-3">
               {visibleMessages.length === 0 ? (
                 <div className="py-3 text-center">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src="/illustrations/audience-hands.svg" alt="" className="scene mx-auto h-[92px]" />
+                  <div className="po-blob po-small mb-2" style={{ background: '#ffefc0' }}><Art name="table" /></div>
                   <p className="text-[13px] text-ink-muted">No messages yet. Say hello.</p>
                 </div>
               ) : (

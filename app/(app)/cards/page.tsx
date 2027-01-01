@@ -308,7 +308,7 @@ export default function CardsPage() {
             ) : (
               <div className="po">
                 <div className="po-blob" style={{ background: '#ffefc0' }}>
-                  <Art name="cards" />
+                  <Art name={done > 0 ? 'trophy' : 'cards'} />
                 </div>
                 <p className="po-title">{!cards.length ? 'No cards yet' : done > 0 ? 'Session done' : 'All caught up'}</p>
                 <p className="mx-auto mt-2 max-w-sm text-[14px] leading-relaxed text-ink-muted">

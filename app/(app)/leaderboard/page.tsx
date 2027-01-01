@@ -21,6 +21,7 @@ import {
 } from '@/app/lib/leaderboard'
 import { onSync } from '@/app/lib/sync'
 import '@/components/screens.css'
+import { Art } from '@/components/Drawings'
 
 type Tab = 'all' | 'flames' | SubjectId
 type Row = { rank: number; userId: string; name: string; avatarColor: string | null; isMe: boolean; score: number; sub: string; streak: number }
@@ -183,8 +184,7 @@ export default function LeaderboardPage() {
           </ul>
         ) : list.length === 0 ? (
           <div className="lb-empty">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/illustrations/trophy.svg" alt="" />
+            <div className="po-blob mb-3" style={{ background: '#ffefc0' }}><Art name="trophy" /></div>
             <p>
               {unreachable
                 ? 'Could not reach the board just now.'

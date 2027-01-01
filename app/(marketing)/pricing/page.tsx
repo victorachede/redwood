@@ -190,6 +190,7 @@ export default function PricingPage() {
             <div
               className="po-box h-full p-7 sm:p-8"
             >
+              <div className="po-blob po-small mb-3" style={{ background: '#d6f3e3' }}><Art name="sprout" /></div>
               <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-ink-muted">
                 Free
               </p>
@@ -226,6 +227,7 @@ export default function PricingPage() {
                 Most popular
               </span>
 
+              <div className="po-blob po-small mb-3" style={{ background: '#fff' }}><Art name="rocket" /></div>
               <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-primary">
                 Pro
               </p>
@@ -288,6 +290,7 @@ export default function PricingPage() {
             <div
               className="po-box relative h-full p-7 sm:p-8" style={{ background: '#e8e0ff' }}
             >
+              <div className="po-blob po-small mb-3" style={{ background: '#fff' }}><Art name="voice" /></div>
               <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-ink-muted">
                 Voice
               </p>

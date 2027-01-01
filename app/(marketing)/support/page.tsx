@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { SiteHeader } from '@/components/SiteHeader'
 import { SiteFooter } from '@/components/SiteFooter'
+import { Art } from '@/components/Drawings'
 
 export default function SupportPage() {
   return (
@@ -23,6 +24,7 @@ export default function SupportPage() {
       </section>
 
       <div className="mx-auto max-w-2xl px-5 py-14 sm:px-6">
+        <div className="po-blob" style={{ background: '#dcebff' }}><Art name="mail" /></div>
         <ul className="mt-8 space-y-4 text-sm">
           <li className="press rounded-2xl border border-line bg-surface p-5 shadow-[var(--shadow-sm)]">
             <p className="font-semibold">Discord</p>

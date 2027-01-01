@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { SiteHeader } from '@/components/SiteHeader'
 import { SiteFooter } from '@/components/SiteFooter'
+import { Art } from '@/components/Drawings'
 
 export default function NotFound() {
   return (
@@ -8,9 +9,7 @@ export default function NotFound() {
       <SiteHeader />
 
       <section className="mx-auto flex w-full max-w-lg flex-1 flex-col justify-center px-4 py-16 text-center">
-        <p className="font-display text-[clamp(3.5rem,18vw,5.5rem)] leading-none text-primary opacity-30">
-          404
-        </p>
+        <div className="po-blob" style={{ background: '#d6f3e3' }}><Art name="lost" /></div>
         <h1 className="mt-3 font-display text-[24px] text-ink">
           That page is not in the syllabus
         </h1>

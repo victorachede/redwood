@@ -21,6 +21,7 @@ import { getSession } from '@/app/lib/auth'
 import { Portrait } from '@/components/cast/Portrait'
 import { getCharacter } from '@/app/lib/cast'
 import { Poster, TINTS } from '@/components/Poster'
+import { Art } from '@/components/Drawings'
 
 const ZAINAB = getCharacter('zainab')
 
@@ -216,6 +217,9 @@ export default function PracticePage({ params }: { params: Promise<{ subject: st
 
         <div className="mx-auto max-w-2xl px-4 py-8">
           <div className="flex flex-col items-center">
+            <div className="po-blob mb-5" style={{ background: pct >= 70 ? '#ffefc0' : pct >= 50 ? '#dcebff' : '#d6f3e3' }}>
+              <Art name={pct >= 70 ? 'trophy' : pct >= 50 ? 'target' : 'sprout'} />
+            </div>
             <div className="relative h-32 w-32">
               <svg viewBox="0 0 128 128" className="h-full w-full -rotate-90">
                 <circle cx="64" cy="64" r={R} fill="none" stroke="var(--sunken)" strokeWidth="10" />

@@ -11,6 +11,7 @@ import { getCharacter } from '@/app/lib/cast'
 import { SPOTS } from '@/app/lib/spot'
 import { SUBJECTS } from '@/app/lib/subjects'
 import { touchStreak } from '@/app/lib/progress'
+import { Art } from '@/components/Drawings'
 
 const CHIDI = getCharacter('chidi')!
 
@@ -47,6 +48,7 @@ export default function SpotPage() {
     <main className="min-h-dvh bg-paper text-ink">
       <AppHeader title="Spot my mistake" back="/dashboard" />
       <div className="mx-auto max-w-2xl px-4 pb-10 pt-5">
+        <div className="po-blob po-small mb-4" style={{ background: '#e8e0ff' }}><Art name="magnify" /></div>
         <div className="flex flex-wrap gap-2" role="group" aria-label="Subject">
           {SUBJECTS.map((s) => (
             <button key={s.id} type="button" onClick={() => go(s.id)} aria-pressed={s.id === subjectId} className="spot-chip press">
@@ -104,8 +106,7 @@ export default function SpotPage() {
         ) : (
           <>
           <StreakPop />
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/illustrations/trophy.svg" alt="" className="mx-auto mt-6 h-[150px]" />
+          <div className="po-blob mt-6" style={{ background: '#ffefc0' }}><Art name="trophy" /></div>
           <Link href="/dashboard" className="press mt-6 block rounded-full border border-line py-3.5 text-center text-[15px] font-semibold text-ink no-underline">
             Back to Today
           </Link>

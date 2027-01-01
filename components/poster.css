@@ -48,3 +48,35 @@
 li:nth-child(2) > .spot-step .spot-num { background: #e8e0ff; }
 li:nth-child(3) > .spot-step .spot-num { background: #d6f3e3; }
 .spot-chip { border: 2px solid var(--ink); }
+
+/* Small movements in the drawings */
+.po-twinkle { animation: po-twinkle 2s ease-in-out infinite; }
+.po-twinkle.po-late { animation-delay: -1s; }
+.po-sway { transform-origin: 150px 140px; animation: po-sway 3s ease-in-out infinite; }
+.po-bounce { transform-origin: 150px 208px; animation: po-bounce 1.2s ease-in-out infinite; }
+.po-note { animation: po-float 2s ease-in-out infinite; }
+.po-nudge { animation: po-nudge 1.8s ease-in-out infinite; }
+.po-seek { animation: po-seek 4s ease-in-out infinite; }
+.po-glow { animation: po-glow 3s ease-in-out infinite; }
+.po-flicker { transform-origin: 150px 180px; animation: po-flicker .5s ease-in-out infinite; }
+@keyframes po-twinkle { 50% { transform: scale(.4) rotate(40deg); } }
+@keyframes po-sway { 50% { transform: rotate(5deg); } }
+@keyframes po-bounce { 50% { transform: scale(1.02, .98); } }
+@keyframes po-nudge { 50% { transform: translate(7px, -3px); } }
+@keyframes po-seek { 33% { transform: translate(-40px, -28px); } 66% { transform: translate(-14px, 30px); } }
+@keyframes po-glow { 50% { opacity: .5; } }
+@keyframes po-flicker { 50% { transform: scaleY(.75); } }
+
+/* The flame */
+.fl { overflow: visible; flex: none; }
+.fl-lit .fl-body { transform-origin: 50px 95px; animation: fl-burn 1.5s ease-in-out infinite; }
+.fl-lit .fl-core { transform-origin: 50px 91px; animation: fl-burn 1s ease-in-out infinite reverse; }
+.fl-off .fl-body { transform-origin: 50px 95px; animation: fl-doze 3.2s ease-in-out infinite; }
+.fl-lit .fl-ember { animation: fl-rise 1.8s ease-out infinite; }
+.fl-zz { animation: fl-rise 2.8s ease-out infinite; }
+.fl-ember-2 { animation-delay: -.9s; }
+@keyframes fl-burn { 30% { transform: scale(.97, 1.05) rotate(-1.5deg); } 65% { transform: scale(1.03, .97) rotate(1.5deg); } }
+@keyframes fl-doze { 50% { transform: scale(1.03, .96); } }
+@keyframes fl-rise { 0% { opacity: 0; transform: translateY(6px); } 30% { opacity: 1; } 100% { opacity: 0; transform: translateY(-12px); } }
+@media (prefers-reduced-motion: reduce) { .po-twinkle, .po-sway, .po-bounce, .po-note, .po-nudge, .po-seek, .po-glow, .po-flicker, .fl-body, .fl-core, .fl-ember, .fl-zz { animation: none !important; } }
+.po-blob.po-small { width: min(180px, 60%); }
