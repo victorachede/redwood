@@ -182,6 +182,12 @@ export function Flame({ lit, size = 48, className = '' }: { lit: boolean; size?:
   return (
     <svg className={`fl ${lit ? 'fl-lit' : 'fl-off'} ${className}`} width={size} height={size} viewBox="0 0 100 106" aria-hidden>
       <g stroke="#161613" strokeWidth={small ? 5 : 2.6} strokeLinecap="round" strokeLinejoin="round">
+        {lit && (
+          <>
+            <path className="fl-lick" d="M31 74 C20 66 20 54 27 44 C28 54 34 54 36 58 C40 65 38 72 31 74Z" fill="#ff9e7d" />
+            <path className="fl-lick fl-lick-2" d="M68 74 C79 67 81 54 74 42 C73 53 67 54 65 59 C60 66 62 72 68 74Z" fill="#ff9e7d" />
+          </>
+        )}
         <g className="fl-body">
           <path d={outer} fill={lit ? '#e86a45' : '#dedcd6'} stroke="none" transform="translate(4 3)" />
           <path d={outer} fill={lit ? '#ff9e7d' : '#f4f3ef'} />
@@ -196,6 +202,13 @@ export function Flame({ lit, size = 48, className = '' }: { lit: boolean; size?:
             <path d={d} fill={lit ? '#ffebd0' : '#f4f3ef'} />
           </g>
         ))}
+        {lit && !small && (
+          <g fill="#ffcb45" strokeWidth={1.6}>
+            {[[36, 34, 0], [62, 30, 0.7], [50, 14, 1.3], [30, 50, 1.8], [70, 48, 0.4]].map(([x, y, wait]) => (
+              <circle key={x} className="fl-spark" cx={x} cy={y} r="2.4" style={{ animationDelay: `-${wait}s` }} />
+            ))}
+          </g>
+        )}
         {!small && (
           <g fill="none">
             <path d="M6 105 Q50 103.5 96 105" />

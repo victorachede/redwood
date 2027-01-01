@@ -67,16 +67,22 @@ li:nth-child(3) > .spot-step .spot-num { background: #d6f3e3; }
 @keyframes po-glow { 50% { opacity: .5; } }
 @keyframes po-flicker { 50% { transform: scaleY(.75); } }
 
-/* The flame */
+/* The campfire. Lit, every part moves at its own speed so it never looks looped. */
 .fl { overflow: visible; flex: none; }
-.fl-lit .fl-body { transform-origin: 49px 80px; animation: fl-burn 1.5s ease-in-out infinite; }
-.fl-lit .fl-core { transform-origin: 49px 76px; animation: fl-burn 1s ease-in-out infinite reverse; }
+.fl-lit .fl-body { transform-origin: 49px 80px; animation: fl-burn .9s ease-in-out infinite; }
+.fl-lit .fl-core { transform-origin: 49px 76px; animation: fl-core .55s ease-in-out infinite; }
+.fl-lick { transform-origin: 34px 76px; animation: fl-lick .7s ease-in-out infinite; }
+.fl-lick-2 { transform-origin: 66px 76px; animation-duration: 1.05s; animation-delay: -.4s; }
+.fl-spark { animation: fl-spark 2.1s ease-out infinite; }
 .fl-off .fl-body { transform-origin: 49px 80px; animation: fl-doze 3.2s ease-in-out infinite; }
 .fl-lit .fl-ember { animation: fl-rise 1.8s ease-out infinite; }
 .fl-zz { animation: fl-rise 2.8s ease-out infinite; }
 .fl-ember-2 { animation-delay: -.9s; }
-@keyframes fl-burn { 30% { transform: scale(.97, 1.05) rotate(-1.5deg); } 65% { transform: scale(1.03, .97) rotate(1.5deg); } }
+@keyframes fl-burn { 20% { transform: scale(.94, 1.1) skewX(-4deg); } 45% { transform: scale(1.06, .93) skewX(2deg); } 70% { transform: scale(.97, 1.07) skewX(4deg); } 85% { transform: scale(1.03, .96) skewX(-1deg); } }
+@keyframes fl-core { 30% { transform: scale(.86, 1.18) skewX(5deg); } 65% { transform: scale(1.1, .88) skewX(-5deg); } }
+@keyframes fl-lick { 40% { transform: scale(.75, 1.3) rotate(-7deg); } 75% { transform: scale(1.05, .7) rotate(6deg); } }
+@keyframes fl-spark { 0% { opacity: 0; transform: translate(0, 14px) scale(.4); } 20% { opacity: 1; } 60% { transform: translate(5px, -18px) scale(1); } 100% { opacity: 0; transform: translate(-4px, -44px) scale(.3); } }
 @keyframes fl-doze { 50% { transform: scale(1.03, .96); } }
 @keyframes fl-rise { 0% { opacity: 0; transform: translateY(6px); } 30% { opacity: 1; } 100% { opacity: 0; transform: translateY(-12px); } }
-@media (prefers-reduced-motion: reduce) { .po-twinkle, .po-sway, .po-bounce, .po-note, .po-nudge, .po-seek, .po-glow, .po-flicker, .fl-body, .fl-core, .fl-ember, .fl-zz { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .po-twinkle, .po-sway, .po-bounce, .po-note, .po-nudge, .po-seek, .po-glow, .po-flicker, .fl-body, .fl-core, .fl-lick, .fl-spark, .fl-ember, .fl-zz { animation: none !important; } }
 .po-blob.po-small { width: min(180px, 60%); }
