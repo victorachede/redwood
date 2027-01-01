@@ -48,6 +48,7 @@ import { Whiteboard } from '@/components/call/Whiteboard'
 import { CallArtDefs, EndScene, StartScene } from '@/components/call/CallArt'
 import { Portrait } from '@/components/cast/Portrait'
 import { defaultTeacher, teacherFor, type Character } from '@/app/lib/cast'
+import { Poster } from '@/components/Poster'
 
 type Recogniser = {
   lang: string
@@ -306,32 +307,23 @@ export default function CallPage({ params }: { params: Promise<{ subject: string
   if (screen === 'not-voice-plan' || screen === 'not-configured') {
     const upgrade = screen === 'not-voice-plan'
     return (
-      <main className="flex min-h-dvh items-center justify-center bg-paper px-5 text-ink">
-        <div className="w-full max-w-sm rounded-2xl border border-line bg-surface p-7 text-center">
-          <span className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-primary-soft">
-            <Radio className="h-6 w-6 text-primary" />
-          </span>
-          <h1 className="font-display text-[20px] text-ink">
-            {upgrade ? 'Voice is a Voice-tier feature' : 'Voice is launching soon'}
-          </h1>
-          <p className="mx-auto mt-2.5 max-w-xs text-[14px] leading-relaxed text-ink-muted">
-            {upgrade
-              ? 'A teacher on a call, with a whiteboard. Upgrade to unlock it.'
-              : 'The call screen is built. We’re still connecting the line. Check back soon.'}
-          </p>
-          <Link
-            href={upgrade ? '/pricing' : '/dashboard'}
-            className="press mt-6 inline-block rounded-full bg-primary px-6 py-3 text-[14.5px] font-medium text-on-primary no-underline"
+      <main className="po-full bg-paper text-ink">
+        <div className="po-page w-full">
+          <Poster
+            art="voice"
+            tint="#dcebff"
+            title={upgrade ? 'Talk it through' : 'Calls are coming soon'}
+            note={upgrade ? 'A teacher on a call, with a whiteboard. Part of the Voice plan.' : 'We are still connecting the line.'}
           >
-            {upgrade ? 'See pricing' : 'Back to Today'}
-          </Link>
-          {upgrade && (
-            <p className="mt-3.5 text-[13px] text-ink-muted">
-              <Link href="/dashboard" className="font-medium text-primary no-underline">
+            <Link href={upgrade ? '/pricing' : '/dashboard'} className="po-go press">
+              {upgrade ? 'See pricing' : 'Back to Today'}
+            </Link>
+            {upgrade && (
+              <Link href="/dashboard" className="po-link">
                 Back to Today
               </Link>
-            </p>
-          )}
+            )}
+          </Poster>
         </div>
       </main>
     )

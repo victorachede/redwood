@@ -23,6 +23,7 @@ import {
 } from '@/app/lib/cards'
 import { dueLabel, previewLabel, type Grade } from '@/app/lib/cardSchedule'
 import { onSync } from '@/app/lib/sync'
+import { Art } from '@/components/Poster'
 
 /**
  * Study cards: review what is due, and look after the whole deck.
@@ -196,7 +197,7 @@ export default function CardsPage() {
 
       <div className="mx-auto max-w-2xl px-4 py-5">
         {/* ── Baba Ayo, who keeps the cards ──────────────────────────────── */}
-        <section className="dash-card flex items-center gap-3.5 p-3.5" aria-label="Baba Ayo">
+        <section className="po-box flex items-center gap-3.5 p-4" style={{ background: '#e8e0ff' }} aria-label="Baba Ayo">
           {BABA && <Portrait character={BABA} talking={false} className="dash-face dash-face-lg" />}
           <p className="min-w-0 flex-1 text-[13.5px] leading-snug text-ink-muted">
             <span className="font-semibold text-ink">Baba Ayo: </span>
@@ -305,14 +306,14 @@ export default function CardsPage() {
                 </div>
               </>
             ) : (
-              <div className="dash-card p-7 text-center">
-                <span className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-primary-soft">
-                  <LayersIcon size={22} className="text-primary" />
-                </span>
-                <p className="font-display text-[20px] text-ink">{!cards.length ? 'No cards yet' : done > 0 ? 'Session done' : 'All caught up'}</p>
+              <div className="po">
+                <div className="po-blob" style={{ background: '#ffefc0' }}>
+                  <Art name="cards" />
+                </div>
+                <p className="po-title">{!cards.length ? 'No cards yet' : done > 0 ? 'Session done' : 'All caught up'}</p>
                 <p className="mx-auto mt-2 max-w-sm text-[14px] leading-relaxed text-ink-muted">
                   {!cards.length
-                    ? 'When your teacher spots a fact worth remembering in a lesson, you can save it here. You can also add your own.'
+                    ? 'Save facts from a lesson, or add your own.'
                     : nextDue
                       ? `The next card comes back ${dueLabel(nextDue, now)}. Reviewing a little every day beats a lot the night before.`
                       : 'Nothing else is scheduled.'}

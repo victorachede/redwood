@@ -9,6 +9,7 @@ import { Portrait } from '@/components/cast/Portrait'
 import { getCharacter, defaultTeacher } from '@/app/lib/cast'
 import { ROOM_MATES } from '@/app/lib/roomMates'
 import { canJoinRoom, watchRoomCount } from '@/app/lib/rooms'
+import { Poster, TINTS } from '@/components/Poster'
 
 /**
  * A room for each subject, populated live via Supabase Presence — see
@@ -30,27 +31,14 @@ export default function RoomsPage() {
     <main className="bg-paper text-ink">
       <AppHeader title="Study rooms" back="/dashboard" />
 
-      <div className="mx-auto max-w-2xl px-4 pb-6 pt-6">
-        <header className="mb-6">
-          <p className="margin-label">Right now</p>
-          <h2 className="mt-4 font-display text-[clamp(1.875rem,7vw,2.5rem)] leading-[1.05]">
-            Study alongside
-            <br />
-            <span className="text-primary">someone else.</span>
-          </h2>
-          <p className="mt-4 max-w-md text-[15px] leading-relaxed text-ink-muted">
-            See who else is working on a subject right now. Share a timer, say hello, and get
-            your head down together.
-          </p>
-        </header>
+      <div className="po-page">
+        <div className="mb-6">
+          <Poster art="table" tint="#ffefc0" title="Study together" />
+        </div>
 
         {!joinable && (
-          <section className="mb-6 rounded-2xl border border-line bg-surface p-5">
+          <section className="po-box mb-6 p-5 text-center">
             <p className="text-[14.5px] font-medium text-ink">Sign in to join a room</p>
-            <p className="mt-1.5 text-[13.5px] leading-relaxed text-ink-muted">
-              A room needs a real, stable identity to show who&rsquo;s actually there. You can
-              still see how many people are studying each subject without one.
-            </p>
             <Link
               href="/signup"
               className="press mt-4 inline-block rounded-full bg-primary px-5 py-2.5 text-[13.5px] font-semibold text-on-primary no-underline"
@@ -61,10 +49,10 @@ export default function RoomsPage() {
         )}
 
         <div className="mb-5">
-          <p className="margin-label">Group classes</p>
+          <h3 className="po-head">Group classes</h3>
           <div className="mt-3 grid grid-cols-3 gap-2.5">
             {SUBJECTS.map((s) => (
-              <Link key={s.id} href={`/class/${s.id}`} className="sticker press flex flex-col items-center gap-1.5 px-2 py-3 text-center text-ink no-underline" style={{ '--sticker': s.accent } as React.CSSProperties}>
+              <Link key={s.id} href={`/class/${s.id}`} className="po-tile press" style={{ background: TINTS[SUBJECTS.indexOf(s)] }}>
                 <Portrait character={defaultTeacher(s.id)} className="dash-face dash-face-lg" />
                 <span className="text-[12px] font-bold leading-tight">{s.name}</span>
               </Link>
@@ -72,7 +60,7 @@ export default function RoomsPage() {
           </div>
         </div>
 
-        <p className="margin-label mb-3">Study rooms</p>
+        <h3 className="po-head">Rooms</h3>
         <div className="flex flex-col gap-2.5">
           {SUBJECTS.map((s) => {
             const n = counts[s.id] ?? 0
@@ -80,8 +68,8 @@ export default function RoomsPage() {
               <Link
                 key={s.id}
                 href={`/rooms/${s.id}`}
-                className="press flex items-center gap-3.5 rounded-2xl p-3.5 no-underline"
-                style={{ background: `color-mix(in srgb, ${s.accent} 10%, var(--paper))` }}
+                className="po-box press flex items-center gap-3.5 p-3.5 no-underline"
+                style={{ background: TINTS[SUBJECTS.indexOf(s)] }}
               >
                 <SubjectIcon icon={s.icon} accent={s.accent} size={40} tone="solid" />
                 <div className="min-w-0 flex-1">

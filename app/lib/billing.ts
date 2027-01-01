@@ -42,7 +42,6 @@ export const PLANS: Record<PlanId, Plan> = {
     features: [
       'Everything in Free',
       'Timed JAMB mocks',
-      'Exam-mode filters + score history',
       'Priority tutor responses',
     ],
     cta: 'Upgrade with Paystack',

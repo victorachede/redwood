@@ -1,5 +1,6 @@
 'use client'
 
+import '@/components/poster.css'
 import Link from 'next/link'
 import { use, useEffect, useRef, useState } from 'react'
 import { AppHeader } from '@/components/ui/AppHeader'
@@ -251,7 +252,7 @@ export default function RoomPage({ params }: { params: Promise<{ subjectId: stri
         )}
 
         {/* ── Shared timer ─────────────────────────────────────────────── */}
-        <section className="mt-4 rounded-2xl border border-line bg-surface p-5">
+        <section className="po-box mt-4 p-5">
           {timer ? (
             <>
               <p className="margin-label">
@@ -337,7 +338,7 @@ export default function RoomPage({ params }: { params: Promise<{ subjectId: stri
 
         {/* ── Chat ─────────────────────────────────────────────────────── */}
         {joinable && (
-          <section className="mt-4 rounded-2xl border border-line bg-surface">
+          <section className="po-box mt-4 overflow-hidden">
             <div className="max-h-[340px] min-h-[120px] overflow-y-auto px-4 py-3">
               {visibleMessages.length === 0 ? (
                 <div className="py-3 text-center">

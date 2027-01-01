@@ -5,11 +5,13 @@ import { AppHeader } from '@/components/ui/AppHeader'
 import { Portrait } from '@/components/cast/Portrait'
 import { useCharacterVoice } from '@/components/cast/useCharacterVoice'
 import { StreakPop } from '@/components/StreakPop'
-import { SubjectIcon } from '@/components/SubjectIcon'
 import { teacherFor } from '@/app/lib/cast'
 import { getSubject } from '@/app/lib/subjects'
 import { LESSONS, type Lesson } from '@/app/lib/lessons'
 import { touchStreak } from '@/app/lib/progress'
+import { SUBJECTS } from '@/app/lib/subjects'
+import { TINTS } from '@/components/Poster'
+import { SubjectDrawing } from '@/components/SubjectDrawing'
 
 const SPEEDS = [0.8, 1, 1.25]
 
@@ -109,17 +111,15 @@ export default function ListenPage() {
           </section>
         )}
 
-        <ul className="space-y-3">
+        <ul className="po-tiles">
           {LESSONS.map((l) => {
-            const s = getSubject(l.subjectId)!
+            const n = SUBJECTS.findIndex((s) => s.id === l.subjectId)
             return (
-              <li key={l.subjectId}>
-                <button type="button" onClick={() => open(l)} className="sticker listen-pick press" style={{ '--sticker': s.accent } as React.CSSProperties}>
-                  <SubjectIcon icon={s.icon} accent={s.accent} size={44} tone="solid" />
-                  <span className="min-w-0 flex-1">
-                    <b>{l.title}</b>
-                    <span>{s.name}</span>
-                  </span>
+              <li key={l.subjectId} className="flex">
+                <button type="button" onClick={() => open(l)} className="po-tile press" style={{ background: TINTS[n] }}>
+                  <SubjectDrawing n={n} className="po-art" />
+                  <b>{l.title}</b>
+                  <span>{SUBJECTS[n].name}</span>
                 </button>
               </li>
             )

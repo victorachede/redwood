@@ -7,6 +7,7 @@ import { SiteHeader } from '@/components/SiteHeader'
 import { PLANS, formatNgn, setPlan as savePlan, type PlanId } from '@/app/lib/billing'
 import { getSession, refreshSession } from '@/app/lib/auth'
 import { SiteFooter } from '@/components/SiteFooter'
+import { Art } from '@/components/Poster'
 
 export default function PricingPage() {
   const [interval, setInterval] = useState<'monthly' | 'yearly'>('monthly')
@@ -132,26 +133,29 @@ export default function PricingPage() {
       {/* An inverted surface, so --hero. Using --primary here put white
           text on a light blue band in dark mode, where the action colour
           inverts and the surface pair does not. */}
-      <section className="relative overflow-hidden bg-hero text-on-hero">
+      <section className="po">
         
-        <div className="relative mx-auto max-w-5xl px-5 pb-14 pt-14 text-center sm:px-8">
+        <div className="mx-auto max-w-5xl px-5 pt-8 text-center sm:px-8">
+          <div className="po-blob" style={{ background: '#d6f3e3' }}>
+            <Art name="book" />
+          </div>
           
-            <h1 className="mt-6 font-display text-[clamp(2rem,4.4vw,3rem)] text-on-hero">
+            <h1 className="po-title">
               Simple pricing
             </h1>
-            <p className="mx-auto mt-4 max-w-md text-[15px] leading-relaxed text-on-hero opacity-80">
+            <p className="po-note">
               Free to start. Pro when you want timed mocks for JAMB.
             </p>
 
             {/* Interval toggle */}
-            <div className="mt-8 inline-flex rounded-full border border-white/25 bg-white/10 p-1 text-[13px]">
+            <div className="po-box mt-6 inline-flex p-1 text-[13px]">
               <button
                 type="button"
                 onClick={() => setInterval('monthly')}
                 className={`rounded-full px-5 py-2 font-medium transition-all duration-300 ${
                   interval === 'monthly'
                     ? 'bg-primary text-on-primary'
-                    : 'text-on-hero opacity-70 hover:opacity-100'
+                    : 'text-ink'
                 }`}
               >
                 Monthly
@@ -162,7 +166,7 @@ export default function PricingPage() {
                 className={`rounded-full px-5 py-2 font-medium transition-all duration-300 ${
                   interval === 'yearly'
                     ? 'bg-primary text-on-primary'
-                    : 'text-on-hero opacity-70 hover:opacity-100'
+                    : 'text-ink'
                 }`}
               >
                 Yearly
@@ -173,7 +177,7 @@ export default function PricingPage() {
         </div>
       </section>
 
-      <div className="mx-auto max-w-5xl px-5 py-16 sm:px-8 sm:py-20">
+      <div className="mx-auto max-w-5xl px-5 py-10 sm:px-8">
         {msg && (
           <p className="mx-auto mb-10 max-w-lg rounded-xl border border-streak/30 bg-streak/[0.08] px-4 py-3 text-center text-[13px] text-ink">
             {msg}
@@ -184,9 +188,7 @@ export default function PricingPage() {
           {/* ── Free ─────────────────────────────────────────────────── */}
           
             <div
-              className={`press h-full rounded-2xl border bg-surface p-7 shadow-[var(--shadow-sm)] sm:p-8 ${
-                plan === 'free' ? 'border-primary' : 'border-line'
-              }`}
+              className="po-box h-full p-7 sm:p-8"
             >
               <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-ink-muted">
                 Free
@@ -219,7 +221,7 @@ export default function PricingPage() {
 
           {/* ── Pro ──────────────────────────────────────────────────── */}
           
-            <div className="relative h-full rounded-2xl border-2 border-primary bg-surface p-6 sm:p-7">
+            <div className="po-box relative h-full p-6 sm:p-7" style={{ background: '#ffefc0' }} data-plan="pro">
               <span className="absolute -top-3 left-7 rounded-full bg-primary px-3 py-1 text-[10px] font-bold uppercase tracking-[0.1em] text-on-primary">
                 Most popular
               </span>
@@ -284,9 +286,7 @@ export default function PricingPage() {
           {/* ── Voice ────────────────────────────────────────────────── */}
 
             <div
-              className={`relative h-full rounded-2xl bg-surface p-7 shadow-[var(--shadow-sm)] sm:p-8 ${
-                plan === 'voice' ? 'border-2 border-primary' : 'border border-line'
-              }`}
+              className="po-box relative h-full p-7 sm:p-8" style={{ background: '#e8e0ff' }}
             >
               <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-ink-muted">
                 Voice
@@ -311,7 +311,7 @@ export default function PricingPage() {
               <button
                 type="button"
                 disabled
-                className="mt-8 w-full cursor-not-allowed rounded-xl border border-line py-3 text-[14px] font-medium text-ink-faint"
+                className="mt-8 w-full cursor-not-allowed rounded-xl border border-line py-3 text-[14px] font-medium text-ink-muted"
               >
                 {plan === 'voice' ? 'You are on Voice' : PLANS.voice.cta}
               </button>

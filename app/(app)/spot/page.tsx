@@ -1,5 +1,6 @@
 'use client'
 
+import '@/components/poster.css'
 import Link from 'next/link'
 import { useState } from 'react'
 import { AppHeader } from '@/components/ui/AppHeader'

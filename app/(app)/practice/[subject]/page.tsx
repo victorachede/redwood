@@ -20,6 +20,7 @@ import { canAccessTimedMocks, isPro } from '@/app/lib/billing'
 import { getSession } from '@/app/lib/auth'
 import { Portrait } from '@/components/cast/Portrait'
 import { getCharacter } from '@/app/lib/cast'
+import { Poster, TINTS } from '@/components/Poster'
 
 const ZAINAB = getCharacter('zainab')
 
@@ -152,21 +153,13 @@ export default function PracticePage({ params }: { params: Promise<{ subject: st
   if (phase === 'idle') {
     return (
       <main className="bg-paper text-ink">
-        <AppHeader title={`${subjectLabel} practice`} subtitle="Past-question style" back="/dashboard" />
+        <AppHeader title={`${subjectLabel} practice`} subtitle="JAMB style" back="/dashboard" />
 
-        <div className="mx-auto max-w-2xl px-4 py-5">
-          <div className="flex items-center gap-3.5">
-            {meta && <SubjectIcon icon={meta.icon} accent={accent} size={48} tone="solid" />}
-            <div className="min-w-0">
-              <p className="font-display text-[22px] leading-tight text-ink">{total} questions</p>
-              <p className="text-[13px] text-ink-muted">
-                JAMB style · feedback after each answer
-              </p>
-            </div>
-          </div>
+        <div className="po-page">
+          <Poster subject={subject} title={`${total} questions`} note="Feedback after each answer" />
 
           {/* Timed */}
-          <div className="mt-5 flex items-center justify-between gap-4 rounded-2xl border border-line bg-surface px-4 py-3.5">
+          <div className="po-box mt-6 flex items-center justify-between gap-4 px-5 py-4">
             <div className="min-w-0">
               <p className="text-[14.5px] font-medium text-ink">Timed mode</p>
               <p className="mt-0.5 text-[12.5px] text-ink-muted">
@@ -200,13 +193,7 @@ export default function PracticePage({ params }: { params: Promise<{ subject: st
             </button>
           </div>
 
-          <button
-            type="button"
-            onClick={start}
-            disabled={!total}
-            className="press mt-5 w-full rounded-full py-4 text-[15px] font-semibold text-white disabled:opacity-50"
-            style={{ background: 'var(--primary)' }}
-          >
+          <button type="button" onClick={start} disabled={!total} className="po-go press mt-4">
             Start practice
           </button>
 
@@ -256,7 +243,7 @@ export default function PracticePage({ params }: { params: Promise<{ subject: st
             </div>
 
             {/* Zainab, the cast's quiz challenger, reacts to the score. */}
-            <div className="dash-card mt-5 flex w-full max-w-md items-center gap-3 p-3.5">
+            <div className="po-box mt-5 flex w-full max-w-md items-center gap-3 p-4">
               {ZAINAB && <Portrait character={ZAINAB} className="dash-face dash-face-lg" />}
               <p className="min-w-0 flex-1 text-[14px] leading-snug text-ink-muted">
                 <span className="font-semibold text-ink">Zainab: </span>
@@ -278,7 +265,7 @@ export default function PracticePage({ params }: { params: Promise<{ subject: st
                 {misses.map((m) => (
                   <li
                     key={m.id}
-                    className="rounded-2xl border border-line bg-surface p-4"
+                    className="po-box p-4"
                   >
                     <p className="text-[14.5px] font-medium leading-snug text-ink">{m.question}</p>
                     <p className="mt-2 text-[13.5px] leading-relaxed text-ink-muted">
@@ -303,15 +290,14 @@ export default function PracticePage({ params }: { params: Promise<{ subject: st
                     }`
                   : `/learn/${subject}`
               }
-              className="press rounded-full py-3.5 text-center text-[15px] font-semibold text-white no-underline"
-              style={{ background: accent }}
+              className="po-go press"
             >
               {misses.length ? 'Go over what I missed' : 'Learn with EWIN'}
             </Link>
             <button
               type="button"
               onClick={() => setPhase('idle')}
-              className="press rounded-full border border-line bg-surface py-3.5 text-[15px] font-medium text-ink"
+              className="po-go po-alt press"
             >
               Practise again
             </button>
@@ -390,33 +376,10 @@ export default function PracticePage({ params }: { params: Promise<{ subject: st
                       type="button"
                       disabled={revealed}
                       onClick={() => choose(key)}
-                      className={`flex w-full items-start gap-3 rounded-2xl border px-4 py-3.5 text-left text-[15px] transition-colors ${
-                        showWrong ? 'shake' : ''
-                      } ${revealed && !showCorrect && !showWrong ? 'opacity-50' : 'press'}`}
-                      style={{
-                        background: showCorrect
-                          ? 'var(--correct-soft)'
-                          : showWrong
-                            ? 'var(--wrong-soft)'
-                            : 'var(--surface)',
-                        borderColor: showCorrect
-                          ? 'var(--correct)'
-                          : showWrong
-                            ? 'var(--wrong)'
-                            : 'var(--faded)',
-                      }}
+                      className={`pr-option press ${showWrong ? 'shake' : ''}`}
+                      data-mark={showCorrect ? 'right' : showWrong ? 'wrong' : revealed ? 'dim' : undefined}
                     >
-                      <span
-                        className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[12.5px] font-bold"
-                        style={{
-                          background: showCorrect
-                            ? 'var(--correct)'
-                            : showWrong
-                              ? 'var(--wrong)'
-                              : `color-mix(in srgb, ${accent} 12%, transparent)`,
-                          color: showCorrect || showWrong ? '#fff' : accent,
-                        }}
-                      >
+                      <span className="pr-letter" style={{ background: TINTS[{ A: 0, B: 1, C: 2, D: 5 }[key]] }}>
                         {key}
                       </span>
                       <span className="min-w-0 flex-1 pt-0.5 text-ink">{q.options[key]}</span>
@@ -428,7 +391,7 @@ export default function PracticePage({ params }: { params: Promise<{ subject: st
               </div>
 
               {revealed && (
-                <div className="rise mt-5 rounded-2xl border border-line bg-surface p-4">
+                <div className="po-box rise mt-5 p-4">
                   <p className="margin-label">
                     Why
                   </p>
@@ -446,8 +409,7 @@ export default function PracticePage({ params }: { params: Promise<{ subject: st
             <button
               type="button"
               onClick={next}
-              className="press w-full rounded-full py-3.5 text-[15px] font-semibold text-white"
-              style={{ background: accent }}
+              className="po-go press"
             >
               {index + 1 >= total ? 'See results' : 'Next question'}
             </button>

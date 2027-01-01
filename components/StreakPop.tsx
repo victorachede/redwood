@@ -35,7 +35,7 @@ export function StreakPop() {
   const today = dayKey(new Date())
 
   return (
-    <div className="pop" role="dialog" aria-modal="true" aria-label={`${count} day streak`}>
+    <div className="streak-pop" role="dialog" aria-modal="true" aria-label={`${count} day streak`}>
       <div className="pop-inner">
         <div className="pop-flame">
           {Array.from({ length: 10 }, (_, i) => (

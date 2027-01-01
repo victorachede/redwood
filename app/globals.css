@@ -282,23 +282,10 @@
   color: var(--ink-muted);
 }
 
-.margin-label::before {
-  content: "";
-  display: block;
-  width: 26px;
-  height: 2px;
-  margin-bottom: 0.75rem;
-  background: var(--rule);
-}
-
 @media (min-width: 1024px) {
   .ruled > * > .margin-label,
   .ruled > .margin-label {
     text-align: right;
-  }
-  .ruled > * > .margin-label::before,
-  .ruled > .margin-label::before {
-    margin-left: auto;
   }
 }
 
@@ -1147,8 +1134,8 @@ nav .dash-tile span { font-size: 12.5px; }
 .spot-num { display: flex; width: 26px; height: 26px; flex: none; align-items: center; justify-content: center; border-radius: 50%; background: var(--sunken); font-size: 12.5px; font-weight: 700; }
 
 /* ── The flame celebration ──────────────────────────────────────────── */
-.pop { position: fixed; inset: 0; z-index: 120; display: flex; overflow: hidden auto; padding: 24px; background: #c23b26; animation: pop-fade .25s ease both; }
-.pop::before { content: ''; position: fixed; left: 50%; top: 30%; width: 220vmax; height: 220vmax; margin: -110vmax 0 0 -110vmax; background: repeating-conic-gradient(rgba(255,255,255,.09) 0 9deg, transparent 9deg 20deg); animation: pop-turn 40s linear infinite; pointer-events: none; }
+.streak-pop { position: fixed; inset: 0; z-index: 120; display: flex; overflow: hidden auto; padding: 24px; background: #c23b26; animation: pop-fade .25s ease both; }
+.streak-pop::before { content: ''; position: fixed; left: 50%; top: 30%; width: 220vmax; height: 220vmax; margin: -110vmax 0 0 -110vmax; background: repeating-conic-gradient(rgba(255,255,255,.09) 0 9deg, transparent 9deg 20deg); animation: pop-turn 40s linear infinite; pointer-events: none; }
 .pop-inner { position: relative; display: flex; flex-direction: column; align-items: center; width: 100%; max-width: 360px; margin: auto; text-align: center; color: #ffffff; }
 .pop-flame { position: relative; padding: 14px 22px 6px; border-radius: 50%; background: radial-gradient(circle, #ffe3c2 0 46%, rgba(255,227,194,.35) 58%, transparent 70%); animation: pop-land .65s cubic-bezier(.2, 1.6, .4, 1) both; }
 .pop-flame svg { animation: pop-bob 1.8s ease-in-out .7s infinite; }
@@ -1168,9 +1155,15 @@ nav .dash-tile span { font-size: 12.5px; }
 @keyframes pop-bob { 50% { transform: translateY(-7px) scale(1.03); } }
 @keyframes pop-land { from { opacity: 0; transform: scale(.3) translateY(30px); } }
 @keyframes pop-spark { 0% { opacity: 1; transform: rotate(var(--a)) translateY(-40px); } 100% { opacity: 0; transform: rotate(var(--a)) translateY(-170px); } }
-@media (prefers-reduced-motion: reduce) { .pop, .pop::before, .pop-flame, .pop-flame svg, .pop-count { animation: none; } .pop-spark { display: none; } }
+@media (prefers-reduced-motion: reduce) { .streak-pop, .streak-pop::before, .pop-flame, .pop-flame svg, .pop-count { animation: none; } .pop-spark { display: none; } }
 
 /* ── Stickers: ink line, hard colour shadow. Leagues, podium, profiles ── */
+.set-menu .set-icon { border: 2px solid var(--ink); background: #dcebff; color: var(--ink); }
+.set-menu > :nth-child(2) .set-icon { background: #e8e0ff; }
+.set-menu > :nth-child(3) .set-icon { background: #d6f3e3; }
+.set-menu > :nth-child(4) .set-icon { background: #ffe0d6; }
+.set-menu { border: 2px solid var(--ink); }
+.set-hero { border: 2px solid var(--ink); }
 .sticker { border: 2.5px solid #1a1714; border-radius: var(--r-xl); background: #ffffff; }
 .league-card { display: flex; align-items: center; gap: 14px; padding: 16px; color: #1a1714; }
 .league-bar { display: block; height: 10px; margin-top: 8px; overflow: hidden; border: 2px solid #1a1714; border-radius: var(--r-full); background: #ffffff; }

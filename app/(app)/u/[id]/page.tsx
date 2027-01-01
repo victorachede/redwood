@@ -9,6 +9,7 @@ import { StreakFlame } from '@/components/StreakFlame'
 import { colorForName } from '@/app/lib/avatar'
 import { fetchProfile, type StudentProfile } from '@/app/lib/leaderboard'
 import { leagueFor } from '@/app/lib/leagues'
+import { Poster } from '@/components/Poster'
 
 /** A student as other students see them: first name, flame and scores. */
 export default function ProfilePage({ params }: { params: Promise<{ id: string }> }) {
@@ -50,13 +51,7 @@ export default function ProfilePage({ params }: { params: Promise<{ id: string }
         {profile === undefined && <div className="skeleton h-[320px] rounded-2xl" />}
 
         {(profile === 'private' || profile === null) && (
-          <div className="py-10 text-center">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/illustrations/audience-hands.svg" alt="" className="mx-auto h-[110px]" />
-            <p className="mt-4 text-[14.5px] text-ink-muted">
-              {profile === null ? 'Could not load this profile just now.' : 'This student keeps their profile private.'}
-            </p>
-          </div>
+          <Poster art="table" tint="#dcebff" note={profile === null ? 'Could not load this profile just now.' : 'This student keeps their profile private.'} />
         )}
 
         {p && league && (

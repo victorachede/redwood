@@ -14,6 +14,7 @@ import { recordMastery } from '@/app/lib/progress'
 import { prepareImage, type PreparedImage } from '@/app/lib/image'
 import { consumeWorkTicket, clearWorkTicket, type WorkKind } from '@/app/lib/workGate'
 import { completeLatestOpen } from '@/app/lib/assignments'
+import { Poster } from '@/components/Poster'
 
 type Msg = {
   role: 'tutor' | 'student'
@@ -193,28 +194,16 @@ export default function WorkPage({ params }: { params: Promise<{ slug: string }>
 
   if (allowed === false) {
     return (
-      <main className="flex min-h-dvh items-center justify-center bg-paper px-5 text-ink">
-        <div className="w-full max-w-sm rounded-2xl border border-line bg-surface p-7 text-center">
-          <span className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-primary-soft">
-            <Lock className="h-6 w-6 text-primary" />
-          </span>
-          <h1 className="font-display text-[20px] text-ink">EWIN opens this for you</h1>
-          <p className="mx-auto mt-2.5 max-w-xs text-[14px] leading-relaxed text-ink-muted">
-            Classwork and homework are not a menu. When EWIN decides during a lesson that you are
-            ready to practise, it will open this screen.
-          </p>
-          <Link
-            href="/dashboard"
-            className="press mt-6 inline-block rounded-full bg-primary px-6 py-3 text-[14.5px] font-medium text-on-primary no-underline"
-          >
-            Back to Today
-          </Link>
-          <p className="mt-3.5 text-[13px] text-ink-muted">
-            Or{' '}
-            <Link href="/learn/mathematics" className="font-medium text-primary no-underline">
-              start a lesson
+      <main className="po-full bg-paper text-ink">
+        <div className="po-page w-full">
+          <Poster art="book" tint="#e8e0ff" title="Opens in a lesson" note="Your teacher sets classwork when you are ready for it.">
+            <Link href="/learn/mathematics" className="po-go press">
+              Start a lesson
             </Link>
-          </p>
+            <Link href="/dashboard" className="po-link">
+              Back to Today
+            </Link>
+          </Poster>
         </div>
       </main>
     )
