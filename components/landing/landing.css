@@ -1,0 +1,65 @@
+/* The landing page only: cream paper, ink drawings, one drawing to a screen. */
+.lpx { background: #fff7e8; color: #161613; font-family: var(--font-landing); }
+.lpx > header { background: #fff7e8; }
+.lpx > header a.rounded-full { background: #3547d6; color: #fff; }
+.lpx svg text { font-family: var(--font-landing); }
+.lpx h1, .lpx h2, .lpx h3 { font-family: var(--font-landing); font-weight: 900; text-align: center; text-wrap: balance; }
+.lpx h1 { font-size: clamp(40px, 11vw, 64px); line-height: 1; }
+.lpx h2 { font-size: clamp(32px, 9vw, 48px); line-height: 1.06; padding: 0 16px; }
+.lpx h3 { font-size: clamp(28px, 8vw, 38px); line-height: 1.1; padding: 0 16px; }
+.lpx h1 span, .lpx h2 span { color: #3547d6; }
+.lpx h1 span { display: block; }
+
+.lpx-art { display: block; width: 90%; max-width: 520px; height: auto; margin: 0 auto; overflow: visible; }
+.lpx-tappable { cursor: pointer; }
+
+.lpx-hero { padding: 20px 0 48px; overflow: hidden; }
+.lpx-hero-copy { max-width: 400px; margin: 12px auto 0; padding: 0 18px; text-align: center; }
+.lpx-hero-copy h1 { margin-bottom: 24px; }
+.lpx-hero-copy p { margin-top: 12px; font-size: 14px; color: #6b6459; }
+
+.lpx-btn { display: block; margin-top: 12px; border: 2px solid #161613; border-radius: 99px; background: #fff; padding: 15px 24px; text-align: center; font-size: 17px; font-weight: 900; box-shadow: 3px 4px 0 #161613; text-decoration: none; }
+.lpx-btn-blue { background: #3547d6; color: #fff; }
+
+/* The middle section holds still while the page scrolls past it. */
+.lpx-run { height: 340vh; }
+.lpx-stage { position: sticky; top: 64px; height: calc(100vh - 64px); height: calc(100svh - 64px); display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; }
+.lpx-stage .lpx-art { max-height: 48svh; margin: 14px auto; }
+.lpx-stage h3 { min-height: 2.2em; max-width: 360px; }
+.lpx-dots, .lpx-picks { display: flex; justify-content: center; align-items: center; gap: 10px; margin: 0 0 18px; }
+.lpx-dots i, .lpx-picks button { width: 16px; height: 16px; border: 2.5px solid #161613; border-radius: 99px; background: #fff; padding: 0; transition: width 0.4s; }
+.lpx-picks button { cursor: pointer; }
+.lpx-dots i.on, .lpx-picks button.on { width: 44px; background: #3547d6; }
+.lpx-picks { margin: 22px 0 0; }
+.lpx h3 a { text-decoration: none; color: inherit; }
+
+.lpx-screen { display: flex; flex-direction: column; justify-content: center; align-items: center; min-height: 80svh; padding: 48px 0; overflow: hidden; }
+.lpx-screen .lpx-art { margin: 26px auto; }
+.lpx-lead { max-width: 420px; padding: 0 28px; margin-top: 14px; text-align: center; font-size: 17px; font-weight: 600; line-height: 1.4; color: #6b6459; }
+.lpx-screen .lpx-btn { width: min(360px, calc(100% - 48px)); margin-top: 22px; }
+
+.lpx-wont { max-width: 1120px; margin: 0 auto; padding: 48px 0; overflow: hidden; }
+.lpx-wont ul { display: grid; gap: 40px; margin-top: 30px; }
+.lpx-wont li p { margin: 16px auto 0; max-width: 340px; padding: 0 16px; text-align: center; font-size: 24px; font-weight: 900; line-height: 1.22; }
+
+@media (min-width: 900px) {
+  .lpx-hero { display: grid; grid-template-columns: 1.15fr 1fr; align-items: center; gap: 32px; max-width: 1120px; margin: 0 auto; padding: 56px 32px 72px; overflow: visible; }
+  .lpx-hero-copy { max-width: 480px; margin: 0 auto; }
+  .lpx-hero-copy h1 { font-size: 56px; }
+  .lpx-hero-copy .lpx-btn { max-width: 380px; margin-left: auto; margin-right: auto; }
+  .lpx-wont ul { grid-template-columns: repeat(3, 1fr); gap: 16px; padding: 0 24px; }
+}
+
+/* Small movements inside the still drawings. */
+.lpx .lpx-m { transform-box: fill-box; transform-origin: center; }
+.lpx .lpx-bob { animation: lpx-bob 3s ease-in-out infinite; }
+.lpx .lpx-twk { animation: lpx-twk 1.5s ease-in-out infinite; }
+.lpx .lpx-m.lpx-wig { animation: lpx-wig 3s ease-in-out infinite; }
+.lpx .lpx-m.lpx-ring { animation: lpx-ring 1.5s ease-in-out infinite; transform-origin: 50% 90%; }
+.lpx .lpx-glow { animation: lpx-glow 3s ease-in-out infinite; }
+@keyframes lpx-bob { 50% { transform: translateY(-6px); } }
+@keyframes lpx-twk { 50% { transform: scale(0.45); opacity: 0.35; } }
+@keyframes lpx-wig { 0%, 60%, 100% { transform: none; } 68% { transform: rotate(-7deg); } 78% { transform: rotate(6deg); } 88% { transform: rotate(-3deg); } }
+@keyframes lpx-ring { 0%, 55%, 100% { transform: none; } 60%, 80% { transform: rotate(-6deg); } 70%, 90% { transform: rotate(6deg); } }
+@keyframes lpx-glow { 50% { opacity: 0.4; } }
+@media (prefers-reduced-motion: reduce) { .lpx .lpx-m { animation: none !important; } }

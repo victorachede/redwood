@@ -1,84 +1,26 @@
 'use client'
 
-import Link from 'next/link'
-import { SUBJECTS, type SubjectId } from '@/app/lib/subjects'
+import { Gabarito } from 'next/font/google'
+import { SUBJECTS } from '@/app/lib/subjects'
 import { SiteHeader } from '@/components/SiteHeader'
 import { SiteFooter } from '@/components/SiteFooter'
-import { Motion } from '@/components/marketing/Motion'
-import { Blob } from '@/components/Blob'
-import { PhotoSlot } from '@/components/marketing/PhotoSlot'
-import { SubjectArt } from '@/components/marketing/SubjectArt'
-import { SubjectLive } from '@/components/marketing/SubjectLive'
-import { Doodle } from '@/components/marketing/Doodle'
-import { Hero } from '@/components/marketing/Hero'
-import { useAuthCta } from '@/components/useAuthCta'
-import {
-  CrossIcon,
-  MagnifierIcon,
-  PencilIcon,
-  RingDotIcon,
-  TickIcon,
-} from '@/components/icons'
+import { Hero } from '@/components/landing/Hero'
+import { HowItGoes } from '@/components/landing/HowItGoes'
+import { Subjects } from '@/components/landing/Subjects'
+import { TryFirst } from '@/components/landing/TryFirst'
+import { Closing, WontDo } from '@/components/landing/Closing'
+import '@/components/landing/landing.css'
 
 /**
- * The landing page — third full rebuild.
- *
- * Where this one came from: not a competitor screenshot this time, but a
- * template the founder brought in directly ("Examy") and asked to be
- * matched strictly — the wavy organic blob behind the hero photo, floating
- * info cards, a photo-topped subject grid, a photo/quote/photo trust row,
- * a second wavy-blob close. Rebuilt three times against that reference
- * before this shipped: once adapted too loosely (wrong structure, plain
- * card lists instead of the reference's grey feature cards), once with a
- * CSS border-radius blob that wasn't actually wavy, and this one — a real
- * SVG blob path, and every section matched to the reference's actual
- * layout rather than a reinterpretation of it.
- *
- * What did not get copied from the reference, on purpose:
- * - Their "100+ mentors" and "5.0★" cards are invented trust signals.
- *   Replaced with real content that does the same visual job — a subject
- *   card, the exam-board credential, a "7/10, marked instantly" card that
- *   is actually about what this product does.
- * - Their testimonials (named students, photos, quotes) don't exist here
- *   and won't be invented. The trust-row slot that would hold them instead
- *   carries a pull-quote from the product's own promise.
- * - Their "trusted by LinkedIn / Zoom / GitHub" strip implies partnerships
- *   that don't exist. Swapped for the one credential this product actually
- *   has: the exam boards it's written for.
- *
- * Every photo on the page is a labelled placeholder via <PhotoSlot> —
- * pass `src` at any call site once real photography exists and nothing
- * else about the layout needs to change.
+ * The landing page: one big ink drawing to a screen, and as few words as the
+ * point needs.
  */
 
-const FEATURES = [
-  {
-    icon: RingDotIcon,
-    title: 'One idea. Not a chapter.',
-    body: "A few sentences, plain English, with an example you've actually seen — naira, danfo fares, a market scale.",
-  },
-  {
-    icon: PencilIcon,
-    title: 'Then it makes you answer.',
-    body: 'Typed out, in your own words — guessing is how you find out in the exam hall you never really knew it.',
-  },
-  {
-    icon: MagnifierIcon,
-    title: 'And it names what broke.',
-    body: 'Not "good try" — the exact step that went wrong, and the same question again until it holds.',
-  },
-]
+const face = Gabarito({ variable: '--font-landing', subsets: ['latin'], weight: ['600', '900'], display: 'swap' })
 
-
-const NOTS = [
-  'Give you answers to copy into your assignment',
-  'Replace your teacher, or your textbook',
-  'Sit the exam for you — that part is yours',
-]
-
-/** The subject grid is a real course catalog — JAMB syllabus per
+/** The subject list is a real course catalog — JAMB syllabus per
  *  subject, already modelled in subjects.ts — so it earns Course markup
- *  rather than being decorative. Built from the same data the grid
+ *  rather than being decorative. Built from the same data the page
  *  renders, not a separate copy that could drift out of sync. */
 const courseListSchema = {
   '@context': 'https://schema.org',
@@ -96,189 +38,19 @@ const courseListSchema = {
 }
 
 export default function Home() {
-  const heroCta = useAuthCta('/signup')
-
   return (
-    <main className="bg-paper font-marketing text-ink">
+    <main className={`lpx ${face.variable}`}>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(courseListSchema) }}
       />
-      <Motion />
       <SiteHeader />
-
       <Hero />
-
-      {/* ── How a session goes ───────────────────────────────────────── */}
-      <section id="how-it-works" className="lp-band lp-band-sky">
-        <div className="lp-section relative">
-        <Doodle name="bulb" className="doodle-l" />
-        <Doodle name="pencil" className="doodle-r" />
-        <div data-reveal className="lp-head">
-          <span className="lp-eyebrow">How a session goes</span>
-          <h2 className="mt-4 font-marketing text-[28px] font-bold leading-[1.18] tracking-tight lg:text-[34px]">
-            Ten minutes. One idea. Proof.
-          </h2>
-          <p className="mt-3.5 text-[15.5px] leading-relaxed text-ink-muted">
-            EWIN teaches one topic, checks you actually understood it, then names exactly what
-            broke.
-          </p>
-        </div>
-
-        <div className="lp-how-grid">
-          <PhotoSlot
-            className="lp-how-photo"
-            src="/marketing/how-it-works.jpg"
-            alt="A student working through a problem at a laptop"
-          />
-          <div data-reveal-group className="flex flex-col gap-3.5">
-            {FEATURES.map((f) => (
-              <div key={f.title} className="lp-feature">
-                <div className="lp-f-icon">
-                  <f.icon />
-                </div>
-                <div>
-                  <p className="text-[15.5px] font-bold text-ink">{f.title}</p>
-                  <p className="mt-1 text-[13.5px] leading-relaxed text-ink-muted">{f.body}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-        </div>
-      </section>
-
-      {/* ── Subjects ──────────────────────────────────────────────────── */}
-      <section id="subjects" className="lp-band lp-band-dots">
-        <div className="lp-section relative">
-        <Doodle name="book" className="doodle-l" />
-        <Doodle name="star" className="doodle-r" />
-        <div data-reveal className="lp-head">
-          <span className="lp-eyebrow">What you can study</span>
-          <h2 className="mt-4 font-marketing text-[28px] font-bold leading-[1.18] tracking-tight lg:text-[34px]">
-            Six subjects. Thirty topics.
-          </h2>
-          <p className="mt-3.5 text-[15.5px] leading-relaxed text-ink-muted">
-            Practice written the way JAMB asks it, so what you practise reads like the real objective paper.
-          </p>
-        </div>
-
-        <div data-reveal-group className="lp-subj-grid">
-          {SUBJECTS.map((s) => {
-            return (
-              <Link
-                key={s.id}
-                href={heroCta.signedIn ? `/learn/${s.id}` : '/signup'}
-                className="card card-interactive block overflow-hidden no-underline"
-              >
-                <div className="relative">
-                  <SubjectArt subject={s} className="lp-subj-photo" />
-                  <SubjectLive subject={s.id} accent={s.accent} />
-                </div>
-                <div className="p-[18px]">
-                  <p className="text-[16px] font-bold text-ink">{s.name}</p>
-                  <p className="mt-1 text-[12.5px] text-ink-faint">
-                    {s.topics.length} topics · JAMB
-                  </p>
-                </div>
-              </Link>
-            )
-          })}
-        </div>
-        </div>
-      </section>
-
-      {/* ── Why it's different ──────────────────────────────────────── */}
-      <section className="lp-band lp-band-green">
-        <div className="lp-section">
-        <div data-reveal className="lp-head">
-          <span className="lp-eyebrow">Why it&rsquo;s different</span>
-          <h2 className="mt-4 font-marketing text-[28px] font-bold leading-[1.18] tracking-tight lg:text-[34px]">
-            It refuses to answer until you&rsquo;ve tried.
-          </h2>
-        </div>
-
-        <div data-reveal-group className="lp-trust-row">
-          <PhotoSlot
-            className="lp-trust-photo"
-            src="/marketing/trust-left.jpg"
-            alt="A student studying in the evening, focused on their notebook"
-          />
-          <div className="lp-quote-card">
-            <p className="text-[16.5px] font-medium leading-snug text-[#16305c]">
-              &ldquo;Reading a topic and knowing it are different things. EWIN only counts the
-              second one.&rdquo;
-            </p>
-            <div className="mt-6 flex items-center gap-2.5">
-              <div className="lp-swatch h-[30px] w-[30px] rounded-[9px]">
-                <TickIcon size={14} />
-              </div>
-              <div>
-                <p className="text-[13px] font-bold text-ink">EWIN</p>
-                <p className="text-[11.5px] text-[#5c6b8a]">
-                  On what makes it different from a search engine
-                </p>
-              </div>
-            </div>
-          </div>
-          <PhotoSlot
-            className="lp-trust-photo"
-            src="/marketing/trust-right.jpg"
-            alt="A student writing in a notebook, laptop open beside them"
-          />
-        </div>
-
-        </div>
-      </section>
-
-      {/* ── Where it stops ───────────────────────────────────────────── */}
-      <section className="lp-band lp-band-coral relative">
-        <Doodle name="pencil" className="doodle-l" />
-        <Doodle name="book" className="doodle-r" />
-        <div data-reveal-group className="mx-auto grid max-w-xl gap-2.5 px-5 py-16">
-          {NOTS.map((n) => (
-            <div key={n} className="flex items-center gap-3 rounded-2xl bg-surface px-5 py-4">
-              <span className="flex h-[26px] w-[26px] shrink-0 items-center justify-center rounded-lg bg-wrong-soft">
-                <CrossIcon />
-              </span>
-              <p className="text-[14.5px] font-semibold text-ink">{n}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* ── Closing CTA ───────────────────────────────────────────────── */}
-      <section className="lp-band lp-band-violet relative overflow-hidden pt-24 text-center">
-        <div data-reveal className="relative z-[3] mx-auto max-w-[600px] px-5">
-          <span className="lp-eyebrow">Before the exam, not the night before</span>
-          <h2 className="mt-5 font-marketing text-[28px] font-bold leading-[1.18] tracking-tight lg:text-[34px]">
-            The exam is coming either way.
-          </h2>
-          <p className="mt-3.5 text-[15px] leading-relaxed text-ink-muted">
-            Ten honest minutes tonight beat three hours of cramming the week before.
-          </p>
-          <div className="mt-7 flex justify-center">
-            <Link href={heroCta.href} className="lp-cta press no-underline">
-              {heroCta.signedIn ? 'Back to Today' : 'Start with one topic'}
-            </Link>
-          </div>
-        </div>
-
-        <div className="lp-close-stage">
-          <Blob id="close-blob" from="#5b86c9" to="#16305c" className="lp-close-blob" />
-
-          <div className="lp-shape lp-shape-a rotate-[18deg] rounded-[10px]" aria-hidden />
-          <div className="lp-shape lp-shape-b -rotate-[12deg] rounded-[8px]" aria-hidden />
-          <div className="lp-shape lp-shape-c rotate-[10deg]" aria-hidden />
-
-          <PhotoSlot
-            className="absolute bottom-[50px] left-1/2 z-[3] h-[290px] w-[230px] -translate-x-1/2 rounded-t-[20px]"
-            src="/marketing/closing.jpg"
-            alt="A student reading over their notes"
-          />
-        </div>
-      </section>
-
+      <HowItGoes />
+      <Subjects />
+      <TryFirst />
+      <WontDo />
+      <Closing />
       <SiteFooter />
     </main>
   )

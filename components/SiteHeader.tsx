@@ -1,17 +1,9 @@
 'use client'
 
 import Link from 'next/link'
-import { Mark } from '@/components/Mark'
 import { useAuthCta } from '@/components/useAuthCta'
 
-/**
- * Header for the marketing and legal pages.
- *
- * The wordmark text is set in Sora here rather than through the shared
- * <Wordmark>, which stays in Instrument Serif for the app shell and auth
- * screens — this header is marketing-only, and the landing page rebuild is
- * what moved to Sora, not the whole product.
- */
+/** Header for the marketing and legal pages. */
 export function SiteHeader() {
   const cta = useAuthCta('/signup')
 
@@ -19,10 +11,8 @@ export function SiteHeader() {
     <header className="sticky top-0 z-40 border-b border-line bg-paper">
       <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-5 lg:px-8">
         <Link href="/" className="flex items-center gap-2.5 no-underline">
-          <Mark size={28} />
-          <span className="font-marketing text-[19px] font-bold leading-none tracking-tight text-ink">
-            EWIN
-          </span>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/ewin-logo.svg" alt="EWIN" width={104} height={29} />
         </Link>
 
         <nav className="ml-8 hidden items-center gap-7 font-marketing text-[14px] font-medium text-ink-muted lg:flex">
