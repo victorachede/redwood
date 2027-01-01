@@ -2,7 +2,9 @@
 
 import { useEffect } from 'react'
 import Link from 'next/link'
-import { Art } from '@/components/Drawings'
+import { SnappedPencil } from '@/components/PageArt'
+import '@/components/pages.css'
+import '@/components/pick.css'
 
 export default function Error({
   error,
@@ -16,31 +18,24 @@ export default function Error({
   }, [error])
 
   return (
-    <main className="flex min-h-dvh items-center justify-center bg-paper px-5 text-ink">
-      <div className="w-full max-w-sm rounded-2xl border border-line bg-surface p-7 text-center">
-        <div className="po-blob mb-4" style={{ background: '#ffe0d6' }}><Art name="plug" /></div>
-        <h1 className="font-display text-[20px] text-ink">Something broke on our side</h1>
-        <p className="mx-auto mt-2.5 max-w-xs text-[14px] leading-relaxed text-ink-muted">
-          Not your fault. Try again — and if it keeps happening, tell us on Discord.
-        </p>
-        <div className="mt-6 flex flex-col gap-2.5">
-          <button
-            type="button"
-            onClick={reset}
-            className="press rounded-full bg-primary py-3.5 text-[15px] font-medium text-on-primary"
-          >
+    <main className="flex min-h-dvh flex-col bg-paper text-ink">
+      <div className="pg-lost">
+        <div className="pg-top">
+          <h1>
+            Something broke on <em>our side.</em>
+          </h1>
+          <SnappedPencil />
+          <p>Not your fault. Try again — and if it keeps happening, tell us on Discord.</p>
+        </div>
+        <div className="mt-6">
+          <button type="button" onClick={reset} className="pk-go press">
             Try again
           </button>
-          <Link
-            href="/dashboard"
-            className="press rounded-full border border-line py-3.5 text-[15px] font-medium text-ink no-underline"
-          >
+          <Link href="/dashboard" className="pk-go pk-alt press">
             Back to Today
           </Link>
         </div>
-        {error.digest && (
-          <p className="mt-4 font-mono text-[11px] text-ink-faint">ref {error.digest}</p>
-        )}
+        {error.digest && <p className="mt-4 font-mono text-[11px] text-ink-faint">ref {error.digest}</p>}
       </div>
     </main>
   )

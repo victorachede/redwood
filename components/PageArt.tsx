@@ -65,3 +65,49 @@ export function LoosePlug() {
     </Frame>
   )
 }
+
+export function Signpost() {
+  return (
+    <Frame>
+      <path fill="#FFCB45" d="M145 60h11l2 108h-14Z" />
+      <g className="pg-swing">
+        <path fill="#2FA86E" stroke="none" d="M99 37h104l24 20-24 20H99Z" />
+        <path fill="#6FD39B" d="M93 32C128 29 165 35 196 32L221 52L197 72C160 69 128 75 95 71Z" />
+        <path fill="none" strokeWidth="3" d="M140 44c2-9 22-9 21 1 0 7-10 6-10 13M151 64v1" />
+      </g>
+      <path fill="#8FC2FF" d="M207 86C180 84 140 90 103 87L80 105L104 124C140 121 175 127 206 123Z" />
+      <path fill="none" strokeWidth="3" d="M118 106c20-3 50 3 72-1" />
+    </Frame>
+  )
+}
+
+export function SnappedPencil() {
+  return (
+    <Frame>
+      <g className="pg-left">
+        <path fill="#E8A100" stroke="none" d="M68 101l67-14-6 14 12 8-64 13Z" />
+        <path fill="#FFCB45" d="M62 96l70-15-6 15 12 8-68 15Z" />
+        <path fill="#FF9E7D" d="M62 96l-16 4q-8 13 2 26l22-7Z" />
+      </g>
+      <g className="pg-right">
+        <path fill="#FFCB45" d="M158 76l60-13 8 23-62 13 6-13Z" />
+        <path fill="#fff" d="M218 63l38 3-30 20Z" />
+        <path fill="#161613" d="M244 65l12 1-10 7Z" />
+      </g>
+      <path className="pg-spark" fill="none" strokeWidth="3" d="M146 66l-4-18M158 62l10-15M146 120l-6 16" />
+    </Frame>
+  )
+}
+
+export function Writing() {
+  return (
+    <Frame>
+      <path className="pg-line" pathLength={100} fill="none" stroke="#22457f" strokeWidth="4" d="M70 148c14-16 24 10 38-4s24 8 40-4 26 10 42-2 26 2 40-4" />
+      <g className="pg-write">
+        <path fill="#FFCB45" d="M70 148l6-26 58-70 20 17-58 70Z" />
+        <path fill="#FF9E7D" d="M134 52l10-12q14 0 20 17l-10 12Z" />
+        <path fill="#161613" d="M70 148l3-13 9 8Z" />
+      </g>
+    </Frame>
+  )
+}
