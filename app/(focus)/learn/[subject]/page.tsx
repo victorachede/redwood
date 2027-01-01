@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { use, useEffect, useRef, useState } from 'react'
 import { authHeaders } from '@/app/lib/authHeaders'
-import { ArrowLeft, Camera, FileText, Plus, Reply, X, Phone } from '@/components/icons'
+import { ArrowLeft, Camera, Lock, FileText, Plus, Reply, X, Phone } from '@/components/icons'
 import { getSubject } from '@/app/lib/subjects'
 import {
   saveSession,
@@ -12,6 +12,7 @@ import {
   loadTutorMessages,
   loadSessions,
   type TutorMessage,
+  loadMastery,
 } from '@/app/lib/progress'
 import { addCard } from '@/app/lib/cards'
 import { readTutorStream, type TutorEvent } from '@/app/lib/tutorProtocol'
@@ -31,6 +32,9 @@ import { ListenButton } from '@/components/ListenButton'
 import { ChatMessage, DateDivider, type ReplySnapshot } from '@/components/ChatMessage'
 import '@/components/lesson.css'
 import { Signpost } from '@/components/TopicArt'
+import { TopicTest } from '@/components/TopicTest'
+import { openUpTo, passedIndex, savePass, testFor } from '@/app/lib/topicGate'
+import { questionsForSubject } from '@/app/lib/questions'
 import { Portrait } from '@/components/cast/Portrait'
 import { defaultTeacher, teacherFor, type Character } from '@/app/lib/cast'
 
@@ -148,6 +152,10 @@ export default function LearnPage({ params }: { params: Promise<{ subject: strin
   const [suggestedCards, setSuggestedCards] = useState<{ front: string; back: string }[]>([])
   const [pendingWork, setPendingWork] = useState<AssignWorkInput | null>(null)
   const clarifyUsedRef = useRef(false)
+  const [solid, setSolid] = useState<Set<string>>(() => new Set())
+  const [passed, setPassed] = useState(0)
+  /** The locked topic being tested for, by its place in the list. */
+  const [testing, setTesting] = useState<number | null>(null)
   const [savedTopics, setSavedTopics] = useState<Record<string, boolean>>({})
   const [docs, setDocs] = useState<DocAttach[]>([])
   const [photos, setPhotos] = useState<PreparedImage[]>([])
@@ -176,6 +184,8 @@ export default function LearnPage({ params }: { params: Promise<{ subject: strin
       map[tpc] = loadMessages(subject, tpc).length > 0
     }
     setSavedTopics(map)
+    setSolid(new Set(loadMastery().filter((m) => m.subjectId === subject && m.level === 'solid').map((m) => m.topic)))
+    setPassed(passedIndex(subject))
 
     // A conversation started on another device should show as resumable here.
     void loadSessions().forEach((sess) => {
@@ -439,7 +449,23 @@ export default function LearnPage({ params }: { params: Promise<{ subject: strin
   // ── Topic picker ──────────────────────────────────────────────────────────
   if (!started) {
     const topics = meta?.topics ?? ['General foundations']
-    const nextIdx = topics.findIndex((t) => !savedTopics[t])
+    const started = new Set(topics.filter((t) => savedTopics[t]))
+    const open = openUpTo(topics, solid, started, passed)
+    const bank = questionsForSubject(subject)
+
+    if (testing !== null) {
+      return (
+        <TopicTest
+          topic={topics[testing]}
+          questions={testFor(topics, testing, bank)}
+          onPass={() => {
+            savePass(subject, testing)
+            setPassed(testing)
+          }}
+          onClose={() => setTesting(null)}
+        />
+      )
+    }
 
     return (
       <main className="min-h-dvh bg-paper text-ink">
@@ -480,25 +506,20 @@ export default function LearnPage({ params }: { params: Promise<{ subject: strin
             {topics.map((t, idx) => {
               const saved = !!savedTopics[t]
               const right = idx % 2 === 1
-              const state = saved ? 'tp-done' : idx === nextIdx ? 'tp-next' : ''
+              const locked = idx > open
+              const state = locked ? 'tp-locked' : idx === open ? 'tp-next' : 'tp-done'
+              const go = () => (locked ? setTesting(idx) : void startSession(t))
               return (
                 <li key={t} className={`${state} ${right ? 'tp-right' : ''}`}>
-                  {idx < topics.length - 1 && (
-                    <svg className={`tp-way ${saved ? 'tp-walked' : ''}`} viewBox="0 0 100 122" preserveAspectRatio="none" aria-hidden>
-                      <path
-                        vectorEffect="non-scaling-stroke"
-                        d={right ? 'M100 0 C100 74 0 48 0 122' : 'M0 0 C0 74 100 48 100 122'}
-                      />
-                    </svg>
-                  )}
-                  <button type="button" disabled={loading} onClick={() => void startSession(t)} className="tp-stop press" aria-label={`Start ${t}`}>
-                    {idx + 1}
+                  <button type="button" disabled={loading} onClick={go} className="tp-stop press" aria-label={locked ? `${t}, locked. Take a test to open it` : `Start ${t}`}>
+                    {locked ? <Lock className="h-7 w-7" /> : idx + 1}
                   </button>
                   <div className="tp-label">
-                    <button type="button" disabled={loading} onClick={() => void startSession(t)} className="tp-name">
+                    <button type="button" disabled={loading} onClick={go} className="tp-name">
                       {t}
                     </button>
-                    {idx === nextIdx && <small>Start here</small>}
+                    {locked && <small>Take a test to jump here</small>}
+                    {idx === open && !saved && <small>You are here</small>}
                     {saved && (
                       <button type="button" disabled={loading} onClick={() => void startSession(t, { resume: true })} className="tp-resume press">
                         Resume

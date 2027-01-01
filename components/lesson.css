@@ -64,11 +64,8 @@
 .tp-teacher b { display: block; font-size: 16px; }
 .tp-teacher a.ln-change { display: inline-flex; align-items: center; min-height: 44px; padding-right: 12px; font-size: 14px; font-weight: 700; color: var(--primary); text-decoration: none; }
 .tp-path { margin-top: 18px; list-style: none; text-align: left; }
-.tp-path > li { position: relative; display: flex; align-items: flex-start; min-height: 122px; }
+.tp-path > li { position: relative; display: flex; align-items: flex-start; min-height: 100px; }
 .tp-path > li.tp-right { flex-direction: row-reverse; text-align: right; }
-.tp-way { position: absolute; left: 36px; top: 36px; width: calc(100% - 72px); height: 122px; overflow: visible; pointer-events: none; }
-.tp-way path { fill: none; stroke: var(--ink); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 2 11; }
-.tp-way.tp-walked path { stroke: #2fa86e; stroke-dasharray: none; }
 .tp-stop { position: relative; display: grid; place-items: center; flex: none; width: 72px; height: 72px; border: 2px solid var(--ink); border-radius: 99px; background: #fff; box-shadow: none; color: var(--ink); font: inherit; font-size: 24px; font-weight: 700; cursor: pointer; }
 .tp-done .tp-stop { background: #6fd39b; }
 .tp-next .tp-stop { background: #ffcb45; animation: tp-hop 1.5s ease-in-out infinite; }
@@ -81,3 +78,7 @@
 @keyframes tp-drift { to { transform: translateX(14px); } }
 @keyframes tp-hop { 0%, 60%, 100% { transform: translateY(0); } 30% { transform: translateY(-8px); } }
 @media (prefers-reduced-motion: reduce) { .tp * { animation: none !important; } }
+
+/* Stops that are still shut. */
+.tp-locked .tp-stop { background: #efede8; color: var(--ink-muted); }
+.tp-locked .tp-name { color: var(--ink-muted); }

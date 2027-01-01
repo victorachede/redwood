@@ -49,6 +49,7 @@ export type PracticeRecord = {
   timed?: boolean
 }
 
+import { UNLOCK_KEY } from '@/app/lib/topicGate'
 const SESSIONS_KEY = 'ewin-sessions'
 const PRACTICE_KEY = 'ewin-practice'
 const STREAK_KEY = 'ewin-streak'
@@ -271,6 +272,7 @@ export function clearStudyData() {
   localStorage.removeItem(PRACTICE_KEY)
   localStorage.removeItem(STREAK_KEY)
   localStorage.removeItem(DAYS_KEY)
+  localStorage.removeItem(UNLOCK_KEY)
 }
 
 /** Pull remote practice/sessions into local cache (best-effort). */
