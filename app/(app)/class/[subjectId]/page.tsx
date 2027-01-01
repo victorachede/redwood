@@ -3,7 +3,12 @@
 import Link from 'next/link'
 import { FormEvent, use, useEffect, useMemo, useRef, useState } from 'react'
 import { Filter } from 'bad-words'
-import { AppHeader } from '@/components/ui/AppHeader'
+import '@/components/pick.css'
+import '@/components/duo.css'
+import { Ink } from '@/components/Ink'
+import { HandsUp } from '@/components/DuoArt'
+import { Squiggle } from '@/components/Wave'
+import { Finish } from '@/components/QuizScene'
 import { Avatar } from '@/components/ui/Avatar'
 import { Portrait } from '@/components/cast/Portrait'
 import { useCharacterVoice } from '@/components/cast/useCharacterVoice'
@@ -143,119 +148,150 @@ export default function ClassPage({ params }: { params: Promise<{ subjectId: str
   const total = questionCount(state.students.length, bank.length)
 
   return (
-    <main className="min-h-dvh bg-paper text-ink">
-      <AppHeader title={`${subject.name} class`} subtitle={lesson.title} back="/rooms" />
-      <div className="mx-auto max-w-2xl px-4 pb-10 pt-4">
-        {/* ── The teacher ─────────────────────────────────────────────── */}
-        <section className="sticker class-board" style={{ '--sticker': subject.accent, background: teacher.bg } as React.CSSProperties}>
-          <Portrait character={teacher} talking={talking} className="class-teacher" />
-          <p className="class-teacher-name">{teacher.name}</p>
-          <p className="class-speech" aria-live="polite">{speech}</p>
-          {names && (
-            <button type="button" className="class-mute press" aria-pressed={muted} onClick={() => { if (!muted) stop(); setMuted(!muted) }}>
-              {muted ? 'Voice off' : 'Voice on'}
-            </button>
-          )}
-        </section>
-
-        {!names && (
-          <form onSubmit={join} className="mt-5 space-y-2.5">
-            {drafts.map((n, i) => (
-              <input
-                key={i}
-                value={n}
-                onChange={(e) => setDrafts(drafts.map((d, j) => (j === i ? e.target.value : d)))}
-                maxLength={20}
-                aria-label={i === 0 ? 'Your name' : `Name of person ${i + 1}`}
-                placeholder={i === 0 ? 'Your name' : 'Their name'}
-                className="class-input"
-              />
-            ))}
-            {drafts.length < 6 && (
-              <button type="button" onClick={() => setDrafts([...drafts, ''])} className="press text-[13px] font-semibold text-primary">
-                Add someone sitting with you
-              </button>
-            )}
-            {problem && <p role="alert" className="text-[13px] font-medium text-wrong">{problem}</p>}
-            <button type="submit" className="class-go press">Join the class</button>
-          </form>
-        )}
-
-        {/* ── Who is here, and how they are doing ─────────────────────── */}
-        {names && (
-          <ul className="class-roster">
-            {state.students.map((s) => (
-              <li key={s.id} data-turn={s.id === state.turnId && state.phase !== 'recap'}>
-                <Avatar name={s.name} size={38} color={colorForName(s.name)} />
-                <span>{s.name}</span>
-                <b className="tnum">{s.score}</b>
-              </li>
-            ))}
-          </ul>
-        )}
-
-        {names && state.phase === 'lobby' && (
-          <div className="mt-5 space-y-3">
-            <button type="button" onClick={invite} className="class-second press">{copied ? 'Link copied' : 'Invite friends to this class'}</button>
-            <button type="button" onClick={() => send({ type: 'start' })} disabled={!state.students.length} className="class-go press">
-              Start the class
-            </button>
-          </div>
-        )}
-
-        {state.phase === 'teach' && (
+    <main className="pk">
+      <div className="pk-in">
+        <div className="pk-bar">
+          <Link href="/rooms" className="pk-back press" aria-label="Back">
+            <Ink name="back" />
+          </Link>
+        </div>
+        {!names ? (
           <>
-            <p className="mt-4 text-center text-[12.5px] text-ink-muted">Point {state.line + 1} of {lesson.lines.length}</p>
-            <button type="button" onClick={() => send({ type: 'next' })} className="class-go press mt-2">
-              {state.line + 1 < lesson.lines.length ? 'Next point' : 'Ask us questions'}
-            </button>
-          </>
-        )}
-
-        {(state.phase === 'ask' || state.phase === 'feedback') && q && (
-          <section className="mt-5">
-            <p className="margin-label">Question {state.question + 1} of {total}</p>
-            <p className="mt-2 font-display text-[19px] leading-snug">{q.question}</p>
-            <div className="mt-3 space-y-2.5">
-              {(['A', 'B', 'C', 'D'] as const).map((letter) => {
-                const mark = state.phase !== 'feedback' ? 'open' : letter === q.answer ? 'right' : letter === state.picked ? 'wrong' : 'open'
-                return (
-                  <button
-                    key={letter}
-                    type="button"
-                    className="class-option press"
-                    data-mark={mark}
-                    disabled={state.phase !== 'ask' || !myTurn}
-                    onClick={() => send({ type: 'answer', device, letter })}
-                  >
-                    <b>{letter}</b>
-                    {q.options[letter]}
-                  </button>
-                )
-              })}
-            </div>
-            {state.phase === 'ask' && !myTurn && <p className="mt-3 text-center text-[13px] text-ink-muted">Waiting for {turn?.name}…</p>}
-            <button type="button" onClick={() => send({ type: 'next' })} className={state.phase === 'feedback' ? 'class-go press mt-4' : 'class-second press mt-4'}>
-              {state.phase === 'feedback' ? (state.question + 1 < total ? 'Next person' : 'See how we did') : 'Skip this one'}
-            </button>
-          </section>
-        )}
-
-        {state.phase === 'recap' && (
-          <section className="mt-5">
-            <StreakPop />
-            <ol className="space-y-2.5">
-              {[...state.students].sort((a, b) => b.score - a.score).map((s, i) => (
-                <li key={s.id} className="sticker class-result" style={{ '--sticker': i === 0 ? '#f2c14e' : '#a9d5b5' } as React.CSSProperties}>
-                  {i === 0 ? <Crown /> : <span className="w-[34px] text-center font-display text-[20px]">{i + 1}</span>}
-                  <Avatar name={s.name} size={38} color={colorForName(s.name)} />
-                  <span className="min-w-0 flex-1 truncate font-semibold">{s.name}</span>
-                  <b className="tnum">{s.score} of {s.asked}</b>
-                </li>
+            <h1>
+              Class is <em>on.</em>
+            </h1>
+            <HandsUp />
+            <p className="pk-topic">{lesson.title}</p>
+            <p className="pk-sub">
+              {teacher.name} · {subject.name}
+            </p>
+            <form onSubmit={join}>
+              {drafts.map((n, i) => (
+                <input
+                  key={i}
+                  value={n}
+                  onChange={(e) => setDrafts(drafts.map((d, j) => (j === i ? e.target.value : d)))}
+                  maxLength={20}
+                  aria-label={i === 0 ? 'Your name' : `Name of person ${i + 1}`}
+                  placeholder={i === 0 ? 'Your name' : 'Their name'}
+                  className="gc-input"
+                />
               ))}
-            </ol>
-            <button type="button" onClick={() => send({ type: 'again' })} className="class-go press mt-5">Run it again</button>
-          </section>
+              {drafts.length < 6 && (
+                <button type="button" onClick={() => setDrafts([...drafts, ''])} className="gc-add press">
+                  Add someone sitting with you
+                </button>
+              )}
+              {problem && <p role="alert" className="gc-note text-wrong">{problem}</p>}
+              <button type="submit" className="pk-go press">Join the class</button>
+            </form>
+          </>
+        ) : (
+          <>
+            {state.phase !== 'recap' && (
+              <>
+                <Portrait character={teacher} talking={talking} className="gc-teacher" />
+                <p className="gc-name">
+                  {teacher.name} · {lesson.title}
+                </p>
+                <p className="gc-speech" aria-live="polite">
+                  {state.phase === 'ask' ? `${turn?.name ?? 'Next'}, this one is yours.` : state.phase === 'feedback' ? (right ? `Correct, ${turn?.name}!` : `Not quite, ${turn?.name}.`) : speech}
+                </p>
+                <button type="button" className="gc-voice press" aria-pressed={muted} onClick={() => { if (!muted) stop(); setMuted(!muted) }}>
+                  <Squiggle on={talking && !muted} />
+                  {muted ? 'Voice off' : 'Voice on'}
+                </button>
+                <ul className="gc-roster">
+                  {state.students.map((s) => (
+                    <li key={s.id} data-turn={s.id === state.turnId}>
+                      <Avatar name={s.name} size={46} color={colorForName(s.name)} />
+                      <span>{s.name}</span>
+                      <b className="tnum">{s.score}</b>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
+
+            {state.phase === 'lobby' && (
+              <>
+                <button type="button" onClick={() => send({ type: 'start' })} disabled={!state.students.length} className="pk-go press">
+                  Start the class
+                </button>
+                <button type="button" onClick={invite} className="pk-go pk-alt press">{copied ? 'Link copied' : 'Invite friends'}</button>
+              </>
+            )}
+
+            {state.phase === 'teach' && (
+              <>
+                <p className="gc-note">
+                  Point {state.line + 1} of {lesson.lines.length}
+                </p>
+                <button type="button" onClick={() => send({ type: 'next' })} className="pk-go press">
+                  {state.line + 1 < lesson.lines.length ? 'Next point' : 'Ask us questions'}
+                </button>
+              </>
+            )}
+
+            {(state.phase === 'ask' || state.phase === 'feedback') && q && (
+              <section>
+                <p className="gc-note">
+                  Question {state.question + 1} of {total}
+                </p>
+                <h2 className="sp-q">{q.question}</h2>
+                <div className="pq-options">
+                  {(['A', 'B', 'C', 'D'] as const).map((letter) => {
+                    const mark = state.phase !== 'feedback' ? undefined : letter === q.answer ? 'right' : letter === state.picked ? 'wrong' : undefined
+                    return (
+                      <button
+                        key={letter}
+                        type="button"
+                        className="pq-option press"
+                        data-mark={mark}
+                        disabled={state.phase !== 'ask' || !myTurn}
+                        onClick={() => send({ type: 'answer', device, letter })}
+                      >
+                        <b>{letter}</b>
+                        <span>{q.options[letter]}</span>
+                      </button>
+                    )
+                  })}
+                </div>
+                {state.phase === 'feedback' && (
+                  <div className="pq-why">
+                    <p>{q.explanation}</p>
+                  </div>
+                )}
+                {state.phase === 'ask' && !myTurn && <p className="gc-note">Waiting for {turn?.name}…</p>}
+                <button type="button" onClick={() => send({ type: 'next' })} className={state.phase === 'feedback' ? 'pk-go press' : 'pk-go pk-alt press'}>
+                  {state.phase === 'feedback' ? (state.question + 1 < total ? 'Next person' : 'See how we did') : 'Skip this one'}
+                </button>
+              </section>
+            )}
+
+            {state.phase === 'recap' && (
+              <section>
+                <StreakPop />
+                <h1>
+                  Well <em>done.</em>
+                </h1>
+                <Finish />
+                <ol className="gc-scores">
+                  {[...state.students].sort((a, b) => b.score - a.score).map((s, i) => (
+                    <li key={s.id}>
+                      {i === 0 ? <Crown /> : <span style={{ flex: '0 0 34px', textAlign: 'center' }}>{i + 1}</span>}
+                      <Avatar name={s.name} size={40} color={colorForName(s.name)} />
+                      <span>{s.name}</span>
+                      <b className="tnum">
+                        {s.score} of {s.asked}
+                      </b>
+                    </li>
+                  ))}
+                </ol>
+                <button type="button" onClick={() => send({ type: 'again' })} className="pk-go press">Run it again</button>
+              </section>
+            )}
+          </>
         )}
       </div>
     </main>
