@@ -7,7 +7,9 @@ import { SiteHeader } from '@/components/SiteHeader'
 import { PLANS, formatNgn, setPlan as savePlan, type PlanId } from '@/app/lib/billing'
 import { getSession, refreshSession } from '@/app/lib/auth'
 import { SiteFooter } from '@/components/SiteFooter'
-import { Art } from '@/components/Poster'
+import { CoinJar } from '@/components/LastArt'
+import '@/components/pick.css'
+import '@/components/last.css'
 
 export default function PricingPage() {
   const [interval, setInterval] = useState<'monthly' | 'yearly'>('monthly')
@@ -129,51 +131,19 @@ export default function PricingPage() {
     <main className="min-h-dvh bg-paper text-ink">
       <SiteHeader />
 
-      {/* ═══ Hero band ═══════════════════════════════════════════════════ */}
-      {/* An inverted surface, so --hero. Using --primary here put white
-          text on a light blue band in dark mode, where the action colour
-          inverts and the surface pair does not. */}
-      <section className="po">
-        
-        <div className="mx-auto max-w-5xl px-5 pt-8 text-center sm:px-8">
-          <div className="po-blob" style={{ background: '#d6f3e3' }}>
-            <Art name="book" />
-          </div>
-          
-            <h1 className="po-title">
-              Simple pricing
-            </h1>
-            <p className="po-note">
-              Free to start. Pro when you want timed mocks for JAMB.
-            </p>
-
-            {/* Interval toggle */}
-            <div className="po-box mt-6 inline-flex p-1 text-[13px]">
-              <button
-                type="button"
-                onClick={() => setInterval('monthly')}
-                className={`rounded-full px-5 py-2 font-medium transition-all duration-300 ${
-                  interval === 'monthly'
-                    ? 'bg-primary text-on-primary'
-                    : 'text-ink'
-                }`}
-              >
-                Monthly
-              </button>
-              <button
-                type="button"
-                onClick={() => setInterval('yearly')}
-                className={`rounded-full px-5 py-2 font-medium transition-all duration-300 ${
-                  interval === 'yearly'
-                    ? 'bg-primary text-on-primary'
-                    : 'text-ink'
-                }`}
-              >
-                Yearly
-                <span className="ml-1.5 text-[11px] opacity-75">save ~33%</span>
-              </button>
-            </div>
-          
+      <section className="px-5 pt-8 text-center">
+        <h1 className="lz-h">
+          Free to <em>start.</em>
+        </h1>
+        <CoinJar />
+        <p className="lz-sub">Pro when you want timed mocks for JAMB.</p>
+        <div className="lz-toggle" role="group" aria-label="Billing">
+          <button type="button" aria-pressed={interval === 'monthly'} onClick={() => setInterval('monthly')}>
+            Monthly
+          </button>
+          <button type="button" aria-pressed={interval === 'yearly'} onClick={() => setInterval('yearly')}>
+            Yearly · save ~33%
+          </button>
         </div>
       </section>
 
@@ -188,9 +158,8 @@ export default function PricingPage() {
           {/* ── Free ─────────────────────────────────────────────────── */}
           
             <div
-              className="po-box h-full p-7 sm:p-8"
+              className="lz-plan"
             >
-              <div className="po-blob po-small mb-3" style={{ background: '#d6f3e3' }}><Art name="sprout" /></div>
               <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-ink-muted">
                 Free
               </p>
@@ -213,7 +182,7 @@ export default function PricingPage() {
               <button
                 type="button"
                 onClick={stayFree}
-                className="mt-8 w-full rounded-xl border border-line py-3 text-[14px] font-medium transition-colors hover:bg-sunken"
+                className="pk-go pk-alt press"
               >
                 {plan === 'free' ? 'Current plan' : PLANS.free.cta}
               </button>
@@ -222,12 +191,11 @@ export default function PricingPage() {
 
           {/* ── Pro ──────────────────────────────────────────────────── */}
           
-            <div className="po-box relative h-full p-6 sm:p-7" style={{ background: '#ffefc0' }} data-plan="pro">
+            <div className="lz-plan relative" style={{ background: '#ffefc0' }} data-plan="pro">
               <span className="absolute -top-3 left-7 rounded-full bg-primary px-3 py-1 text-[10px] font-bold uppercase tracking-[0.1em] text-on-primary">
                 Most popular
               </span>
 
-              <div className="po-blob po-small mb-3" style={{ background: '#fff' }}><Art name="rocket" /></div>
               <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-primary">
                 Pro
               </p>
@@ -260,7 +228,7 @@ export default function PricingPage() {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="you@email.com"
-                    className="mt-1.5 w-full rounded-xl border border-line bg-paper px-3.5 py-3 text-[14.5px] outline-none transition-shadow focus:border-streak focus:shadow-[0_0_0_4px_rgba(201,168,76,0.15)]"
+                    className="mt-1.5 min-h-[52px] w-full rounded-full border-0 bg-surface px-5 text-[15px]"
                   />
                 </label>
               )}
@@ -269,7 +237,7 @@ export default function PricingPage() {
                 type="button"
                 disabled={loading || hasPro}
                 onClick={upgrade}
-                className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-primary py-3 text-[14px] font-semibold text-on-primary shadow-[var(--shadow-md)] transition-transform duration-200 hover:scale-[1.01] active:scale-100 disabled:opacity-60 disabled:hover:scale-100"
+                className="pk-go press disabled:opacity-60"
               >
                 {loading && <Loader2 className="h-4 w-4 animate-spin" />}
                 {plan === 'pro'
@@ -288,9 +256,8 @@ export default function PricingPage() {
           {/* ── Voice ────────────────────────────────────────────────── */}
 
             <div
-              className="po-box relative h-full p-7 sm:p-8" style={{ background: '#e8e0ff' }}
+              className="lz-plan relative" style={{ background: '#e8e0ff' }}
             >
-              <div className="po-blob po-small mb-3" style={{ background: '#fff' }}><Art name="voice" /></div>
               <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-ink-muted">
                 Voice
               </p>
@@ -314,7 +281,7 @@ export default function PricingPage() {
               <button
                 type="button"
                 disabled
-                className="mt-8 w-full cursor-not-allowed rounded-xl border border-line py-3 text-[14px] font-medium text-ink-muted"
+                className="pk-go pk-alt cursor-not-allowed text-ink-muted"
               >
                 {plan === 'voice' ? 'You are on Voice' : PLANS.voice.cta}
               </button>

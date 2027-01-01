@@ -29,7 +29,10 @@ import {
   type RoomPresence,
   type RoomReaction,
 } from '@/app/lib/rooms'
-import { Art } from '@/components/Drawings'
+import { Ink } from '@/components/Ink'
+import '@/components/pick.css'
+import '@/components/last.css'
+import { Hourglass } from '@/components/LastArt'
 
 type Bubble = RoomReaction & { id: string }
 
@@ -186,14 +189,18 @@ export default function RoomPage({ params }: { params: Promise<{ subjectId: stri
           Reported — thanks for flagging it.
         </div>
       )}
-      <AppHeader title={`${subject.name} room`} subtitle={ready ? undefined : 'Connecting…'} back="/rooms" />
-
-      <div className="mx-auto max-w-2xl px-4 pb-8 pt-6">
+      <div className="mx-auto max-w-md px-5 pb-8">
+        <div className="lz-bar">
+          <Link href="/rooms" className="pk-back press" aria-label="Back">
+            <Ink name="back" />
+          </Link>
+        </div>
+        <h1 className="lz-h">
+          The <em>{subject.name.toLowerCase()}</em> table.
+        </h1>
+        {!ready && <p className="lz-sub">Connecting…</p>}
         {/* ── The table: who is sitting at it right now ─────────────────── */}
-        <section
-          className="sticker p-4"
-          style={{ background: `color-mix(in srgb, ${subject.accent} 18%, var(--paper))`, '--sticker': subject.accent } as React.CSSProperties}
-        >
+        <section className="mt-6">
           <div className="flex items-baseline justify-between gap-3">
             <p className="margin-label">
               {!ready
@@ -243,7 +250,7 @@ export default function RoomPage({ params }: { params: Promise<{ subjectId: stri
         </section>
 
         {joinable && (
-          <Link href={`/class/${subject.id}`} className="sticker class-result mt-5 text-ink no-underline press" style={{ '--sticker': '#f2c14e' } as React.CSSProperties}>
+          <Link href={`/class/${subject.id}`} className="lz-link press">
             <Portrait character={teacherFor(subject.id)} className="dash-face dash-face-lg" />
             <span className="min-w-0 flex-1">
               <span className="block font-semibold">Group class with {teacherFor(subject.id).name}</span>
@@ -253,31 +260,32 @@ export default function RoomPage({ params }: { params: Promise<{ subjectId: stri
         )}
 
         {/* ── Shared timer ─────────────────────────────────────────────── */}
-        <section className="po-box mt-4 p-5">
+        <section className="lz-text">
           {timer ? (
             <>
               <p className="margin-label">
                 {timer.userId === meId ? 'Your session' : `${timer.name.split(' ')[0]}'s session`}
               </p>
-              <p className="tnum mt-2 font-display text-[40px] leading-none text-ink">{remaining}</p>
+              <Hourglass />
+              <p className="lz-clock tnum">{remaining}</p>
               <p className="mt-1.5 text-[13px] text-ink-muted">
                 {timer.timerMinutes}-minute focus session — everyone here sees the same clock.
               </p>
             </>
           ) : joinable ? (
             <>
-              <div className="po-blob po-small mb-3" style={{ background: '#dcebff' }}><Art name="lamp" /></div>
-              <p className="margin-label">Start a focus session</p>
+              <Hourglass />
+              <h2>Start a focus session</h2>
               <p className="mt-1.5 text-[13px] text-ink-muted">
                 Everyone in the room sees the same countdown once it starts.
               </p>
-              <div className="mt-3.5 flex gap-2">
+              <div className="lz-times">
                 {TIMER_MINUTES.map((m) => (
                   <button
                     key={m}
                     type="button"
                     onClick={() => handleRef.current?.startTimer(m)}
-                    className="press flex-1 rounded-xl border border-line py-2.5 text-[14px] font-semibold text-ink hover:border-primary"
+                    className="lz-pill press"
                   >
                     {m}m
                   </button>
@@ -293,7 +301,7 @@ export default function RoomPage({ params }: { params: Promise<{ subjectId: stri
               </p>
               <Link
                 href="/signup"
-                className="press mt-4 inline-block rounded-full bg-primary px-5 py-2.5 text-[13.5px] font-semibold text-on-primary no-underline"
+                className="pk-go press"
               >
                 Create an account
               </Link>
@@ -304,13 +312,13 @@ export default function RoomPage({ params }: { params: Promise<{ subjectId: stri
         {/* ── Reactions ────────────────────────────────────────────────── */}
         {joinable && (
           <section className="mt-4">
-            <div className="flex gap-2">
+            <div className="lz-react">
               {REACTIONS.map((r) => (
                 <button
                   key={r.mark}
                   type="button"
                   onClick={() => handleRef.current?.sendReaction(r.mark, r.label)}
-                  className="press flex flex-1 flex-col items-center gap-1 rounded-xl border border-line bg-surface py-3 text-[11px] font-medium text-ink-muted"
+                  className="lz-pill press"
                   aria-label={r.label}
                 >
                   <Mark name={r.mark} size={24} />
@@ -338,11 +346,10 @@ export default function RoomPage({ params }: { params: Promise<{ subjectId: stri
 
         {/* ── Chat ─────────────────────────────────────────────────────── */}
         {joinable && (
-          <section className="po-box mt-4 overflow-hidden">
+          <section className="lz-chat">
             <div className="max-h-[340px] min-h-[120px] overflow-y-auto px-4 py-3">
               {visibleMessages.length === 0 ? (
                 <div className="py-3 text-center">
-                  <div className="po-blob po-small mb-2" style={{ background: '#ffefc0' }}><Art name="table" /></div>
                   <p className="text-[13px] text-ink-muted">No messages yet. Say hello.</p>
                 </div>
               ) : (
@@ -396,18 +403,18 @@ export default function RoomPage({ params }: { params: Promise<{ subjectId: stri
                 </div>
               )}
             </div>
-            <form onSubmit={send} className="flex items-center gap-2 border-t border-line p-2.5">
+            <form onSubmit={send} className="lz-form">
               <input
                 value={draft}
                 onChange={(e) => setDraft(e.target.value)}
                 placeholder="Say something…"
                 maxLength={240}
-                className="min-w-0 flex-1 rounded-full border border-line bg-paper px-4 py-2.5 text-[13.5px] text-ink outline-none focus:border-primary"
+                aria-label="Message"
               />
               <button
                 type="submit"
                 disabled={!draft.trim()}
-                className="press shrink-0 rounded-full bg-primary px-4 py-2.5 text-[13px] font-semibold text-on-primary disabled:opacity-40"
+                className="press"
               >
                 Send
               </button>

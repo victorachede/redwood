@@ -6,7 +6,6 @@ import { Lock } from '@/components/icons'
 import { Medal, Crown } from '@/components/ui/Medal'
 import { LEAGUES, leagueFor, nextLeague } from '@/app/lib/leagues'
 import { SUBJECTS, type SubjectId } from '@/app/lib/subjects'
-import { AppHeader } from '@/components/ui/AppHeader'
 import { Avatar } from '@/components/ui/Avatar'
 import { colorForName } from '@/app/lib/avatar'
 import {
@@ -21,7 +20,10 @@ import {
 } from '@/app/lib/leaderboard'
 import { onSync } from '@/app/lib/sync'
 import '@/components/screens.css'
-import { Art } from '@/components/Drawings'
+import { Ink } from '@/components/Ink'
+import '@/components/pick.css'
+import '@/components/last.css'
+import { Podium } from '@/components/LastArt'
 
 type Tab = 'all' | 'flames' | SubjectId
 type Row = { rank: number; userId: string; name: string; avatarColor: string | null; isMe: boolean; score: number; sub: string; streak: number }
@@ -97,12 +99,19 @@ export default function LeaderboardPage() {
 
   return (
     <main className="lb">
-      <AppHeader title="Leaderboard" back="/dashboard" />
-
       <div className="lb-in">
+        <div className="lz-bar">
+          <Link href="/dashboard" className="pk-back press" aria-label="Back">
+            <Ink name="back" />
+          </Link>
+        </div>
+        <h1 className="lz-h">
+          This week&rsquo;s <em>race.</em>
+        </h1>
+        <Podium />
         <header className="lb-league">
           <span className="lb-medal">
-            <Medal league={league} size={132} />
+            <Medal league={league} size={72} />
           </span>
           <h2>{league.name} league</h2>
           <p>
@@ -184,7 +193,6 @@ export default function LeaderboardPage() {
           </ul>
         ) : list.length === 0 ? (
           <div className="lb-empty">
-            <div className="po-blob mb-3" style={{ background: '#ffefc0' }}><Art name="trophy" /></div>
             <p>
               {unreachable
                 ? 'Could not reach the board just now.'

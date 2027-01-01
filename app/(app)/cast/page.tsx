@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
-import { AppHeader } from '@/components/ui/AppHeader'
 import { Check, Phone } from '@/components/icons'
 import { Portrait } from '@/components/cast/Portrait'
 import { useCharacterVoice } from '@/components/cast/useCharacterVoice'
@@ -17,6 +16,9 @@ import {
 } from '@/app/lib/cast'
 import { getSubject } from '@/app/lib/subjects'
 import '@/components/screens.css'
+import { Ink } from '@/components/Ink'
+import '@/components/pick.css'
+import '@/components/last.css'
 
 /**
  * Meet the cast, and pick who teaches you.
@@ -86,12 +88,16 @@ export default function CastPage() {
 
   return (
     <main className="cs">
-      <AppHeader
-        title={subjectName ? `Who teaches ${subjectName}?` : 'Your teachers'}
-        back={subjectId ? `/call/${subjectId}` : '/settings'}
-      />
-
       <div className="cs-in">
+        <div className="lz-bar">
+          <Link href={subjectId ? `/call/${subjectId}` : '/settings'} className="pk-back press" aria-label="Back">
+            <Ink name="back" />
+          </Link>
+        </div>
+        <h1 className="lz-h">
+          Pick your <em>teacher.</em>
+        </h1>
+        {subjectName && <p className="lz-sub">Who teaches {subjectName}?</p>}
         <div className="cs-tabs" role="group" aria-label="Show">
           {FILTERS.map((f) => (
             <button key={f.id} type="button" onClick={() => setFilter(f.id)} aria-pressed={filter === f.id}>
@@ -118,7 +124,9 @@ export default function CastPage() {
               </span>
             ))}
           </p>
-          <Portrait character={selected} talking={voice.talking} className="cs-stage" />
+          <div className="cs-spot">
+            <Portrait character={selected} talking={voice.talking} className="cs-stage" />
+          </div>
           <div className="cs-name">
             <h2>{selected.name}</h2>
             <p>

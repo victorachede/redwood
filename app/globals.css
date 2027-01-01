@@ -1121,7 +1121,7 @@ nav .dash-tile span { font-size: 12.5px; }
 .room-seat em { font-style: normal; font-size: 10px; font-weight: 700; padding: 1px 5px; border-radius: var(--r-full); background: var(--ink); color: var(--paper); }
 .room-mate-face { width: 56px; height: 56px; flex: none; border-radius: 50%; }
 .room-mate-face svg { width: 150%; bottom: -30%; }
-.room-say { margin-top: 12px; padding: 10px 14px; border-radius: var(--r-lg); background: var(--surface); font-size: 13.5px; line-height: 1.45; color: var(--ink); }
+.room-say { margin-top: 16px; padding: 12px 20px; border-radius: 26px; background: #f3f2ee; font-size: 13.5px; line-height: 1.45; color: var(--ink); }
 .room-say b { display: block; font-size: 11.5px; color: var(--ink-muted); }
 .spot-chip { padding: 7px 13px; border-radius: var(--r-full); border: 1px solid var(--line); background: var(--surface); font-size: 13px; font-weight: 600; color: var(--ink-muted); }
 .spot-chip[aria-pressed='true'] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
