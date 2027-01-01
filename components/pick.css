@@ -61,3 +61,41 @@
 .pz-switch::before { content: ''; position: absolute; inset: -8px -2px; }
 .pz-switch span { position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border: 2px solid var(--ink); border-radius: 99px; background: #fff; transition: transform .25s cubic-bezier(.2, 1.5, .4, 1); }
 .pz-switch[aria-checked='true'] span { transform: translateX(26px); }
+
+/* Practice, while answering: one question, nothing else to tap. */
+body:has(.pq) .tb, body:has(.pq) .h-tabbar { display: none; }
+.pq { display: flex; flex-direction: column; height: 100dvh; overflow: hidden; }
+.pq-top { display: flex; align-items: center; gap: 12px; width: 100%; max-width: 30rem; min-height: 72px; margin: 0 auto; padding: 0 18px; }
+.pq-top .pk-back { flex: none; cursor: pointer; }
+.pq-line { flex: 1; min-width: 0; height: 24px; overflow: visible; }
+.pq-time { min-width: 44px; font-size: 18px; font-weight: 700; }
+.pq-low { color: var(--wrong); }
+.pq-body { flex: 1; overflow-y: auto; }
+.pq-card { display: flex; flex-direction: column; justify-content: center; min-height: 100%; max-width: 30rem; margin: 0 auto; padding: 12px 22px 20px; }
+.pq-card h2 { font-size: 30px; font-weight: 700; line-height: 1.22; }
+.pq-options { display: grid; gap: 14px; margin-top: 30px; }
+.pq-option { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 66px; padding: 12px 22px; border: 2px solid var(--ink); border-radius: 99px; background: #fff; color: var(--ink); font: inherit; font-size: 19px; text-align: left; cursor: pointer; }
+.pq-option span { flex: 1; min-width: 0; }
+.pq-option b { color: var(--primary); font-weight: 700; }
+.pq-option:disabled { cursor: default; }
+.pq-option[data-mark='right'] { background: #6fd39b; }
+.pq-option[data-mark='wrong'] { background: #ff9e7d; }
+.pq-option[data-mark] b { color: var(--ink); }
+.pq-why { margin-top: 22px; }
+.pq-why h3 { font-size: 26px; font-weight: 700; }
+.pq-why p { margin-top: 6px; font-size: 16px; line-height: 1.55; color: var(--ink-muted); }
+.pq-verdict { display: block; width: 120px; height: 120px; margin: 0 auto 6px; overflow: visible; }
+.pq-blob { transform-origin: 60px 60px; animation: pq-pop .45s cubic-bezier(.2, 1.7, .4, 1) both; }
+.pq-stroke { stroke-dasharray: 1 2; animation: pq-draw .35s .25s ease-out both; }
+.pq-sparks { animation: pz-twk 1.4s ease-in-out infinite; transform-origin: 60px 60px; }
+.pq-foot { width: 100%; max-width: 30rem; margin: 0 auto; padding-left: 22px; padding-right: 22px; }
+.pq-art { width: min(250px, 72%); margin: 26px auto 0; }
+.pq-art svg { width: 100%; height: auto; overflow: visible; }
+.pq-missed { margin-top: 34px; text-align: left; }
+.pq-missed h2 { font-size: 22px; font-weight: 700; }
+.pq-missed li { padding: 16px 0; border-top: 2px solid var(--ink); margin-top: 12px; font-size: 15px; line-height: 1.5; list-style: none; }
+.pq-missed li p + p { margin-top: 4px; color: var(--ink-muted); }
+.pq-missed strong { color: var(--ink); }
+@keyframes pq-pop { from { transform: scale(0) rotate(-25deg); } }
+@keyframes pq-draw { from { stroke-dashoffset: 1; opacity: 0; } 1% { opacity: 1; } to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) { .pq-blob, .pq-stroke, .pq-sparks { animation: none; } }

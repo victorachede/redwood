@@ -12,20 +12,14 @@ import {
 } from '@/app/lib/questions'
 import { StreakPop } from '@/components/StreakPop'
 import { savePractice, saveMisses } from '@/app/lib/progress'
-import { SubjectIcon } from '@/components/SubjectIcon'
-import { AppHeader } from '@/components/ui/AppHeader'
 import { MilestonePopup, useMilestoneCheck } from '@/components/MilestonePopup'
 import { Diagram } from '@/components/Diagram'
 import { canAccessTimedMocks, isPro } from '@/app/lib/billing'
 import { getSession } from '@/app/lib/auth'
-import { Portrait } from '@/components/cast/Portrait'
-import { getCharacter } from '@/app/lib/cast'
-import { TINTS } from '@/components/Poster'
 import { Art } from '@/components/Drawings'
 import { PracticeScene } from '@/components/PracticeScene'
+import { ProgressLine, Verdict } from '@/components/QuizArt'
 import '@/components/pick.css'
-
-const ZAINAB = getCharacter('zainab')
 
 type Phase = 'idle' | 'active' | 'done'
 
@@ -43,7 +37,6 @@ export default function PracticePage({ params }: { params: Promise<{ subject: st
   const { subject } = use(params)
   const meta = getSubject(subject)
   const subjectLabel = meta?.name ?? subject
-  const accent = meta?.accent ?? '#0e1b3a'
 
   const [timed, setTimed] = useState(false)
   const [secondsLeft, setSecondsLeft] = useState(0)
@@ -94,6 +87,7 @@ export default function PracticePage({ params }: { params: Promise<{ subject: st
 
   function start() {
     if (!bank.length) return
+    window.scrollTo(0, 0)
     setPhase('active')
     setIndex(0)
     setPicked(null)
@@ -207,220 +201,129 @@ export default function PracticePage({ params }: { params: Promise<{ subject: st
   }
 
   if (phase === 'done') {
-    const pct = total ? Math.round((correctCount / total) * 100) : 0
-    const tone = pct >= 70 ? 'var(--correct)' : pct >= 50 ? 'var(--streak)' : 'var(--wrong)'
-    const R = 52
-    const C = 2 * Math.PI * R
+    const attempted = Math.max(index + (revealed ? 1 : 0), 1)
+    const pct = Math.round((correctCount / attempted) * 100)
 
     return (
-      <main className="bg-paper text-ink">
+      <main className="pk min-h-dvh">
         <StreakPop />
         {milestone && <MilestonePopup milestone={milestone} onDismiss={dismissMilestone} />}
-        <AppHeader title="Results" subtitle={subjectLabel} back="/dashboard" />
 
-        <div className="mx-auto max-w-2xl px-4 py-8">
-          <div className="flex flex-col items-center">
-            <div className="po-blob mb-5" style={{ background: pct >= 70 ? '#ffefc0' : pct >= 50 ? '#dcebff' : '#d6f3e3' }}>
-              <Art name={pct >= 70 ? 'trophy' : pct >= 50 ? 'target' : 'sprout'} />
-            </div>
-            <div className="relative h-32 w-32">
-              <svg viewBox="0 0 128 128" className="h-full w-full -rotate-90">
-                <circle cx="64" cy="64" r={R} fill="none" stroke="var(--sunken)" strokeWidth="10" />
-                <circle
-                  cx="64"
-                  cy="64"
-                  r={R}
-                  fill="none"
-                  stroke={tone}
-                  strokeWidth="10"
-                  strokeLinecap="round"
-                  strokeDasharray={C}
-                  strokeDashoffset={C - (C * pct) / 100}
-                  style={{ transition: 'stroke-dashoffset 600ms var(--ease)' }}
-                />
-              </svg>
-              <div className="absolute inset-0 flex flex-col items-center justify-center">
-                <span className="tnum font-display text-[30px] leading-none" style={{ color: tone }}>
-                  {pct}%
-                </span>
-                <span className="tnum mt-1 text-[12px] text-ink-muted">
-                  {correctCount} of {total}
-                </span>
-              </div>
-            </div>
-
-            {/* Zainab, the cast's quiz challenger, reacts to the score. */}
-            <div className="po-box mt-5 flex w-full max-w-md items-center gap-3 p-4">
-              {ZAINAB && <Portrait character={ZAINAB} className="dash-face dash-face-lg" />}
-              <p className="min-w-0 flex-1 text-[14px] leading-snug text-ink-muted">
-                <span className="font-semibold text-ink">Zainab: </span>
-                {pct >= 70
-                  ? 'Okay, okay. That was strong. Rematch tomorrow?'
-                  : pct >= 50
-                    ? 'Halfway there. The misses below are exactly where the marks are.'
-                    : 'Tough round. Go over the misses below, then come back and beat me.'}
-              </p>
-            </div>
+        <div className="pk-in">
+          <div className="pq-art">
+            <Art name={pct >= 70 ? 'trophy' : pct >= 50 ? 'target' : 'sprout'} />
           </div>
+          <h1>
+            {correctCount} of <em>{attempted}.</em>
+          </h1>
+          <p className="pk-sub">
+            {pct >= 70 ? 'That was strong.' : pct >= 50 ? 'Halfway there.' : 'Tough round. Go again.'}
+          </p>
+
+          <Link
+            href={
+              misses.length
+                ? `/learn/${subject}?focus=${encodeURIComponent(misses[0].question)}${
+                    misses[0].topic ? `&topic=${encodeURIComponent(misses[0].topic)}` : ''
+                  }`
+                : `/learn/${subject}`
+            }
+            className="pk-go press"
+          >
+            {misses.length ? 'Go over what I missed' : 'Learn with EWIN'}
+          </Link>
+          <button type="button" onClick={() => setPhase('idle')} className="pk-go pk-alt press">
+            Practise again
+          </button>
 
           {misses.length > 0 && (
-            <div className="mt-8">
-              <h2 className="margin-label">
-                What you missed
-              </h2>
-              <ul className="mt-2.5 space-y-2.5">
+            <section className="pq-missed">
+              <h2>What you missed</h2>
+              <ul>
                 {misses.map((m) => (
-                  <li
-                    key={m.id}
-                    className="po-box p-4"
-                  >
-                    <p className="text-[14.5px] font-medium leading-snug text-ink">{m.question}</p>
-                    <p className="mt-2 text-[13.5px] leading-relaxed text-ink-muted">
-                      Answer{' '}
-                      <span className="font-semibold text-correct">{m.answer}</span> — {m.explanation}
+                  <li key={m.id}>
+                    <p>
+                      <b>{m.question}</b>
                     </p>
-                    {m.topic && (
-                      <p className="mt-2 text-[12px] text-ink-faint">{m.topic}</p>
-                    )}
+                    <p>
+                      <strong>{m.options[m.answer]}</strong>. {m.explanation}
+                    </p>
                   </li>
                 ))}
               </ul>
-            </div>
+            </section>
           )}
-
-          <div className="mt-8 flex flex-col gap-2.5">
-            <Link
-              href={
-                misses.length
-                  ? `/learn/${subject}?focus=${encodeURIComponent(misses[0].question)}${
-                      misses[0].topic ? `&topic=${encodeURIComponent(misses[0].topic)}` : ''
-                    }`
-                  : `/learn/${subject}`
-              }
-              className="po-go press"
-            >
-              {misses.length ? 'Go over what I missed' : 'Learn with EWIN'}
-            </Link>
-            <button
-              type="button"
-              onClick={() => setPhase('idle')}
-              className="po-go po-alt press"
-            >
-              Practise again
-            </button>
-          </div>
         </div>
       </main>
     )
   }
 
   // ── Active ────────────────────────────────────────────────────────────────
-  const progress = total ? ((index + (revealed ? 1 : 0)) / total) * 100 : 0
+  const progress = total ? (index + (revealed ? 1 : 0)) / total : 0
+  const right = !!q && picked === q.answer
 
   return (
-    <main className="flex h-[calc(100dvh-var(--tabbar-h)-env(safe-area-inset-bottom))] flex-col overflow-hidden bg-paper text-ink md:h-dvh">
-      <header className="relative shrink-0 border-b border-line bg-paper">
-        <div className="absolute inset-x-0 top-0 h-[3px] bg-sunken">
-          <div
-            className="h-full transition-[width] duration-300"
-            style={{ width: `${progress}%`, background: accent }}
-          />
-        </div>
-        <div className="mx-auto flex h-14 max-w-2xl items-center justify-between px-4">
-          <button
-            type="button"
-            onClick={finishEarly}
-            className="press text-[13.5px] text-ink-muted"
-          >
-            End
-          </button>
-          <p className="tnum text-[13.5px] font-medium text-ink">
-            {index + 1} / {total}
-          </p>
-          {subject !== 'english' && <Calculator />}
-          {timed ? (
-            <span
-              className="tnum rounded-full px-2.5 py-1 font-mono text-[13px] font-medium"
-              style={{
-                background: secondsLeft <= 10 ? 'var(--wrong-soft)' : 'var(--sunken)',
-                color: secondsLeft <= 10 ? 'var(--wrong)' : 'var(--ink)',
-              }}
-            >
-              {secondsLeft}s
-            </span>
-          ) : (
-            <span className="w-9" />
-          )}
-        </div>
+    <main className="pk pq">
+      <header className="pq-top">
+        <button type="button" onClick={finishEarly} aria-label="End practice" className="pk-back press">
+          <X className="h-5 w-5" />
+        </button>
+        <ProgressLine value={progress} label={`Question ${index + 1} of ${total}`} />
+        {timed && <span className={`pq-time tnum ${secondsLeft <= 10 ? 'pq-low' : ''}`}>{secondsLeft}s</span>}
+        {subject !== 'english' && <Calculator />}
       </header>
 
-      <div className="flex-1 overflow-y-auto">
-        <div className="mx-auto max-w-2xl px-4 py-5">
-          {q && (
-            <>
-              <p className="text-[12px] font-medium uppercase tracking-wide text-ink-faint">
-                JAMB style
-                {q.topic ? ` · ${q.topic}` : ''}
-              </p>
-              <h2 className="mt-2 font-display text-[20px] leading-snug text-ink">{q.question}</h2>
+      <div className="pq-body">
+        {q && (
+          <div key={q.id} className="pq-card rise">
+            <h2>{q.question}</h2>
 
-              {q.figure && (
-                <div className="mt-3.5">
-                  <Diagram spec={q.figure} />
-                </div>
-              )}
-
-              <div className="mt-5 space-y-2.5">
-                {(['A', 'B', 'C', 'D'] as const).map((key) => {
-                  const selected = picked === key
-                  const isAnswer = q.answer === key
-                  const showCorrect = revealed && isAnswer
-                  const showWrong = revealed && selected && !isAnswer
-
-                  return (
-                    <button
-                      key={key}
-                      type="button"
-                      disabled={revealed}
-                      onClick={() => choose(key)}
-                      className={`pr-option press ${showWrong ? 'shake' : ''}`}
-                      data-mark={showCorrect ? 'right' : showWrong ? 'wrong' : revealed ? 'dim' : undefined}
-                    >
-                      <span className="pr-letter" style={{ background: TINTS[{ A: 0, B: 1, C: 2, D: 5 }[key]] }}>
-                        {key}
-                      </span>
-                      <span className="min-w-0 flex-1 pt-0.5 text-ink">{q.options[key]}</span>
-                      {showCorrect && <Check className="pop mt-1 h-4 w-4 shrink-0 text-correct" />}
-                      {showWrong && <X className="mt-1 h-4 w-4 shrink-0 text-wrong" />}
-                    </button>
-                  )
-                })}
+            {q.figure && (
+              <div className="mt-3.5">
+                <Diagram spec={q.figure} />
               </div>
+            )}
 
-              {revealed && (
-                <div className="po-box rise mt-5 p-4">
-                  <p className="margin-label">
-                    Why
-                  </p>
-                  <p className="mt-1.5 text-[14.5px] leading-relaxed text-ink">{q.explanation}</p>
-                </div>
-              )}
-            </>
-          )}
-        </div>
+            <div className="pq-options">
+              {(['A', 'B', 'C', 'D'] as const).map((key) => {
+                const isAnswer = q.answer === key
+                const showWrong = revealed && picked === key && !isAnswer
+                // Once answered, only what you picked and the answer stay.
+                if (revealed && !isAnswer && !showWrong) return null
+
+                return (
+                  <button
+                    key={key}
+                    type="button"
+                    disabled={revealed}
+                    onClick={() => choose(key)}
+                    className={`pq-option press ${showWrong ? 'shake' : ''}`}
+                    data-mark={revealed ? (isAnswer ? 'right' : 'wrong') : undefined}
+                  >
+                    <b>{key}</b>
+                    <span>{q.options[key]}</span>
+                    {revealed && (isAnswer ? <Check className="h-6 w-6 shrink-0" /> : <X className="h-6 w-6 shrink-0" />)}
+                  </button>
+                )
+              })}
+            </div>
+
+            {revealed && (
+              <div className="pq-why" aria-live="polite">
+                <Verdict right={right} />
+                <h3>{right ? 'Correct!' : picked ? 'Not quite.' : 'Time up.'}</h3>
+                <p>{q.explanation}</p>
+              </div>
+            )}
+          </div>
+        )}
       </div>
 
       {revealed && (
-        <div className="shrink-0 border-t border-line bg-paper px-4 pb-safe pt-2.5">
-          <div className="mx-auto max-w-2xl">
-            <button
-              type="button"
-              onClick={next}
-              className="po-go press"
-            >
-              {index + 1 >= total ? 'See results' : 'Next question'}
-            </button>
-          </div>
+        <div className="pq-foot pb-safe">
+          <button type="button" onClick={next} className="pk-go press">
+            {index + 1 >= total ? 'See results' : 'Next question'}
+          </button>
         </div>
       )}
     </main>
